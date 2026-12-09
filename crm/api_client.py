@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import logging
 from collections.abc import Mapping
+from http import HTTPStatus
 
 import requests
 
@@ -127,7 +128,7 @@ class ApiClient:
     def authenticate(self, user: UserData) -> str:
         """Sign ``user`` in and keep the access token and the account id for the next calls."""
         response = self.sign_in(user.email, user.password)
-        if response.status_code != requests.codes.created:
+        if response.status_code != HTTPStatus.CREATED:
             raise SetupError(
                 f"Precondition failed: sign-in of {user.email} gave {response.status_code}"
             )
@@ -206,4 +207,4 @@ class ServerHooks:
 
     def available(self) -> bool:
         """Whether the application has the helper (it answers 400, not 404, to a bad request)."""
-        return self.age("access_token", "", -1).status_code != requests.codes.not_found
+        return self.age("access_token", "", -1).status_code != HTTPStatus.NOT_FOUND

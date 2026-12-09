@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from http import HTTPStatus
+
 import pytest
 import requests
 
@@ -19,7 +21,7 @@ def contract(settings: Settings) -> Contract:
         response = requests.get(f"{settings.base_url}{API_PREFIX}/openapi.json", timeout=10)
     except requests.ConnectionError as error:
         raise SystemUnderTestUnavailableError(f"Cannot reach {settings.base_url}") from error
-    if response.status_code == requests.codes.not_found:
+    if response.status_code == HTTPStatus.NOT_FOUND:
         pytest.skip("This deployment has no JSON API (/api/v1)")
     response.raise_for_status()
     return Contract(response.json())
@@ -45,7 +47,7 @@ def api_user(api: ApiClient) -> UserData:
     """An account registered through the API."""
     user = DataFactory.user()
     response = api.register(user)
-    assert response.status_code == requests.codes.created, (
+    assert response.status_code == HTTPStatus.CREATED, (
         f"Precondition failed: registration of {user.email} answered {response.status_code}"
     )
     return user
@@ -63,6 +65,6 @@ def second_signed_in_api(settings: Settings, contract: Contract) -> ApiClient:
     """A second account, registered and signed in through the API (another user's data)."""
     client = ApiClient(settings.base_url, contract=contract)
     user = DataFactory.user()
-    assert client.register(user).status_code == requests.codes.created
+    assert client.register(user).status_code == HTTPStatus.CREATED
     client.authenticate(user)
     return client
