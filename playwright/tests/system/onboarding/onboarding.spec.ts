@@ -49,7 +49,7 @@ test.describe('Subscription and onboarding', () => {
       await subscriptionPage.open();
       await subscriptionPage.chooseButton('Standard').click();
 
-      await expect(page).toHaveURL(/checkout\.stripe\.com/);
+      await expect(page).toHaveURL(/^https:\/\/checkout\.stripe\.com\//);
     },
   );
 });
