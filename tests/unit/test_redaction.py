@@ -1,6 +1,6 @@
 import json
 
-from utils.redaction import (
+from framework.redaction import (
     MASK,
     mask_text,
     redact_headers,

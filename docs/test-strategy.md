@@ -32,10 +32,10 @@ Highest risk, hence smoke: login with valid credentials, registration, company c
 
 | Feature | Tests | Folder |
 |---|---|---|
-| Login | 15 | `tests/login_tests/` |
-| User registration | 22 | `tests/register_user_tests/` |
-| Company registration | 17 | `tests/register_company_tests/` |
-| Forgot / reset password | 14 | `tests/reset_password_tests/` |
+| Login | 15 | `tests/functional/login/` |
+| User registration | 22 | `tests/functional/register_user/` |
+| Company registration | 17 | `tests/functional/register_company/` |
+| Forgot / reset password | 14 | `tests/functional/reset_password/` |
 | Framework (config, redaction, drivers, mail, reporting, demo app), incl. property-based tests | 105 unit tests | `tests/unit/` |
 
 ## 5. Test data

@@ -4,15 +4,15 @@ from typing import Any
 
 import pytest
 
-import utils.locators as locators_package
-from utils.locators import Locator
-from utils.locators.subscription_page_locators import SubscriptionPageLocators
+import crm.locators as locators_package
+from crm.locators.subscription_page_locators import SubscriptionPageLocators
+from framework.locators import Locator
 
 
 def _all_locators() -> list[Any]:
     found: list[Any] = []
     for module_info in pkgutil.iter_modules(locators_package.__path__):
-        module = importlib.import_module(f"utils.locators.{module_info.name}")
+        module = importlib.import_module(f"crm.locators.{module_info.name}")
         for class_name, cls in vars(module).items():
             if not class_name.endswith("Locators"):
                 continue

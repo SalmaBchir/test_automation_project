@@ -11,17 +11,17 @@ from collections.abc import Iterator
 import pytest
 from selenium.webdriver.remote.webdriver import WebDriver
 
-from pages.dashboard_page import DashboardPage
-from pages.forgot_password_page import ForgotPasswordPage
-from pages.login_page import LoginPage
-from pages.register_company_page import RegisterCompanyPage
-from pages.register_page import RegisterPage
-from pages.reset_password_page import ResetPasswordPage
-from pages.subscription_page import SubscriptionPage
-from utils.config import ConfigError, Settings, get_settings
-from utils.driver_factory import create_driver
-from utils.mail_client import Mailbox, build_mailbox
-from utils.test_data import CompanyData, DataFactory, UserData
+from crm.data import CompanyData, DataFactory, UserData
+from crm.mailbox import Mailbox, build_mailbox
+from crm.pages.dashboard_page import DashboardPage
+from crm.pages.forgot_password_page import ForgotPasswordPage
+from crm.pages.login_page import LoginPage
+from crm.pages.register_company_page import RegisterCompanyPage
+from crm.pages.register_page import RegisterPage
+from crm.pages.reset_password_page import ResetPasswordPage
+from crm.pages.subscription_page import SubscriptionPage
+from framework.browser import create_driver
+from framework.config import ConfigError, Settings, get_settings
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

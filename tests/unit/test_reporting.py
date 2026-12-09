@@ -5,8 +5,7 @@ from typing import cast
 
 import pytest
 
-from utils.redaction import MASK
-from utils.reporting import (
+from framework.plugins.reporting import (
     artifact_name,
     build_summary,
     describe,
@@ -14,6 +13,7 @@ from utils.reporting import (
     parse_network_log,
     pytest_terminal_summary,
 )
+from framework.redaction import MASK
 
 
 def test_artifact_name_keeps_parametrized_cases_apart() -> None:

@@ -6,11 +6,11 @@ import pytest
 from flask.testing import FlaskClient
 from werkzeug.test import TestResponse
 
+from crm.data import DataFactory
+from crm.messages.forgot_password_page_messages import ForgotPasswordPageMessages
+from crm.messages.login_page_messages import LoginPageMessages
+from crm.messages.register_page_messages import RegisterPageMessages
 from demo_app import create_app
-from utils.test_data import DataFactory
-from utils.validation_messages.forgot_password_page_messages import ForgotPasswordPageMessages
-from utils.validation_messages.login_page_messages import LoginPageMessages
-from utils.validation_messages.register_page_messages import RegisterPageMessages
 
 
 @pytest.fixture

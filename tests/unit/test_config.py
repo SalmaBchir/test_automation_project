@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from utils.config import DEFAULT_BASE_URL, ConfigError, load_settings
+from framework.config import DEFAULT_BASE_URL, ConfigError, load_settings
 
 
 def test_defaults_target_the_demo_app() -> None:

@@ -1,7 +1,7 @@
 import pytest
 
-from utils.assertions import assert_message
-from utils.validation_messages.login_page_messages import LoginPageMessages
+from crm.assertions import assert_message
+from crm.messages.login_page_messages import LoginPageMessages
 
 
 def test_passes_when_the_expected_message_is_contained() -> None:

@@ -1,6 +1,6 @@
 import pytest
 
-from utils.test_data import MIN_PASSWORD_LENGTH, TOO_SHORT_PASSWORDS, DataFactory
+from crm.data import MIN_PASSWORD_LENGTH, TOO_SHORT_PASSWORDS, DataFactory
 
 
 def test_generated_emails_are_unique_and_use_a_reserved_domain() -> None:

@@ -1,5 +1,5 @@
-from utils.config import load_settings
-from utils.driver_factory import build_chrome_options
+from framework.browser import build_chrome_options
+from framework.config import load_settings
 
 
 def _arguments(**env: str) -> list[str]:

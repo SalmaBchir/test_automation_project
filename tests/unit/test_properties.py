@@ -10,9 +10,9 @@ from urllib.parse import urlencode
 from hypothesis import given
 from hypothesis import strategies as st
 
-from utils.redaction import MASK, redact_headers, redact_post_data
-from utils.reporting import artifact_name
-from utils.test_data import MIN_PASSWORD_LENGTH, DataFactory
+from crm.data import MIN_PASSWORD_LENGTH, DataFactory
+from framework.plugins.reporting import artifact_name
+from framework.redaction import MASK, redact_headers, redact_post_data
 
 # Long enough that it cannot appear by chance in the fixed, non-secret parts of a body.
 secrets_ = st.text(alphabet=string.ascii_letters + string.digits, min_size=12, max_size=40)

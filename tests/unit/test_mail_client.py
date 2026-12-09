@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from utils.config import ImapSettings
-from utils.mail_client import HttpMailbox, ImapMailbox, extract_reset_link
+from crm.mailbox import HttpMailbox, ImapMailbox, extract_reset_link
+from framework.config import ImapSettings
 
 LINK = "http://app.test/reset-password/abc123?email=a%40b.com"
 
