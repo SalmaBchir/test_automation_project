@@ -4,35 +4,14 @@ from utils.urls import Urls
 
 
 class ForgotPasswordPage(BasePage):
-    """Page object for the forgot password page"""
+    """Form that e-mails a password-reset link."""
 
-    def open(self):
-        """Open the forgot password page using the predefined URL"""
+    def open(self) -> None:
         self.open_url(Urls.FORGOT_PASSWORD)
 
-    def enter_email(self, email):
-        """Enter email in the email field
-        Args:
-            email: Email to be entered
-        """
-        email_field = self.find_element(ForgotPasswordPageLocators.EMAIL_FIELD)
-        self.input_text(email_field, email)
+    def request_password_reset(self, email: str) -> None:
+        self.type_text(ForgotPasswordPageLocators.EMAIL_FIELD, email)
+        self.click(ForgotPasswordPageLocators.SEND_BUTTON)
 
-    def click_send_button(self):
-        """Click on the send button"""
-        login_button = self.find_element(ForgotPasswordPageLocators.SEND_BUTTON)
-        self.click_element(login_button)
-
-    def request_password_reset(self,email):
-        """Request a password reset by entering the email and submitting the form.
-
-           Args:
-               email: The user's email address
-           """
-        self.enter_email(email)
-        self.click_send_button()
-
-    def get_validation_message(self):
-        element = self.find_element(ForgotPasswordPageLocators.VALIDATION_MESSAGE)
-        return self.get_text(element)
-
+    def get_message(self) -> str:
+        return self.text_of(ForgotPasswordPageLocators.MESSAGE)
