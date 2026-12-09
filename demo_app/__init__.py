@@ -5,6 +5,6 @@ It reproduces the registration, onboarding, login, password-reset and subscripti
 It is a test double: in-memory data, no persistence, not meant for production use.
 """
 
-from demo_app.app import create_app
+from demo_app.app import DEFECTS, create_app
 
-__all__ = ["create_app"]
+__all__ = ["DEFECTS", "create_app"]

@@ -5,11 +5,11 @@
 <h1>Choisissez votre offre</h1>
 <div class="offers">
   {% for offer_id, name in offers.items() %}
-  <form method="post">
+  <form method="post" data-testid="offer-{{ name|lower|replace(' ', '-') }}">
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
     <input type="hidden" name="abonnement_id" value="{{ offer_id }}">
-    <h4>{{ name }}</h4>
-    <button type="submit">Choisir</button>
+    <h4 data-testid="offer-title">{{ name }}</h4>
+    <button type="submit" data-testid="offer-select">Choisir</button>
   </form>
   {% endfor %}
 </div>

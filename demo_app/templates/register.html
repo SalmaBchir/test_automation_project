@@ -8,11 +8,11 @@
                                ("email", "E-mail", "text"), ("password", "Mot de passe", "password"),
                                ("password_confirmation", "Confirmation du mot de passe", "password")] %}
   <label>{{ label }}
-    <input type="{{ kind }}" name="{{ name }}"{% if kind == "text" %} value="{{ values.get(name, '') }}"{% endif %}>
+    <input type="{{ kind }}" name="{{ name }}" data-testid="{{ name }}"{% if kind == "text" %} value="{% if unescaped %}{{ values.get(name, '')|safe }}{% else %}{{ values.get(name, '') }}{% endif %}"{% endif %}>
   </label>
-  {% if errors.get(name) %}<span class="invalid-feedback">{{ errors[name] }}</span>{% endif %}
+  {% if errors.get(name) %}<span class="invalid-feedback" role="alert" data-testid="field-error">{{ errors[name] }}</span>{% endif %}
   {% endfor %}
-  <button type="submit" class="btn">Suivant</button>
+  <button type="submit" class="btn" data-testid="submit">Suivant</button>
 </form>
-<p>Déjà inscrit ? <a href="{{ url_for('login', _external=True) }}">s’identifier</a></p>
+<p>Déjà inscrit ? <a href="{{ url_for('login', _external=True) }}" data-testid="login-link">s’identifier</a></p>
 {% endblock %}

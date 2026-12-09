@@ -22,6 +22,20 @@ from werkzeug.wrappers import Response
 MIN_PASSWORD_LENGTH = 8
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$")
 
+# Defects that can be switched on to check that the test suite really detects them
+# (``DEMO_APP_DEFECTS=password-min-7,no-csrf-check``). The application is correct by default.
+DEFECTS = {
+    "password-min-7": "a 7-character password is accepted (boundary off by one)",
+    "duplicate-email": "an already registered e-mail address can register again",
+    "session-survives-logout": "logging out does not end the session",
+    "reset-link-reusable": "a password-reset link can be used several times",
+    "no-csrf-check": "forms are accepted without a valid CSRF token",
+    "xss-reflected-name": "submitted values are echoed back without escaping",
+    "login-user-enumeration": "login tells unknown e-mails and wrong passwords apart",
+    "no-cache-control": "authenticated pages can be restored from the browser cache",
+    "open-dashboard": "the dashboard is reachable without signing in",
+}
+
 OFFERS = {1: "Essai", 2: "Standard", 3: "Medium", 4: "Premium"}
 CHECKOUT_URL = "https://checkout.stripe.com/c/pay/demo"
 
@@ -51,6 +65,7 @@ class Store:
     accounts: dict[str, Account] = field(default_factory=dict)
     company_emails: set[str] = field(default_factory=set)
     reset_tokens: dict[str, str] = field(default_factory=dict)
+    sessions: dict[str, str] = field(default_factory=dict)  # session id -> account e-mail
     outbox: list[dict[str, str]] = field(default_factory=list)
 
 
@@ -68,11 +83,20 @@ def _valid_email(value: str) -> bool:
     return bool(_EMAIL.match(value))
 
 
-def create_app(secret_key: str | None = None) -> Flask:
-    """Build the demo application; ``secret_key`` defaults to a random per-process key."""
+def create_app(secret_key: str | None = None, defects: frozenset[str] = frozenset()) -> Flask:
+    """Build the demo application.
+
+    ``secret_key`` defaults to a random per-process key. ``defects`` switches on deliberate
+    defects (see :data:`DEFECTS`) so the test suite can be checked for detection power.
+    """
+    unknown = defects - DEFECTS.keys()
+    if unknown:
+        raise ValueError(f"Unknown defects: {sorted(unknown)}")
+    min_length = 7 if "password-min-7" in defects else MIN_PASSWORD_LENGTH
     app = Flask(__name__)
     app.config["SECRET_KEY"] = secret_key or secrets.token_hex(32)
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
     store = Store()
 
     def csrf_token() -> str:
@@ -84,6 +108,8 @@ def create_app(secret_key: str | None = None) -> Flask:
 
     @app.before_request
     def protect_forms() -> None:
+        if "no-csrf-check" in defects:
+            return
         if request.method == "POST" and not request.path.startswith("/_dev/"):
             expected = session.get("_csrf")
             if not expected or not secrets.compare_digest(expected, request.form.get("_csrf", "")):
@@ -93,10 +119,30 @@ def create_app(secret_key: str | None = None) -> Flask:
     def security_headers(response: Response) -> Response:
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; style-src 'unsafe-inline'"
+        )
+        response.headers["Referrer-Policy"] = "same-origin"
+        if current_account() is not None and "no-cache-control" not in defects:
+            response.headers["Cache-Control"] = (
+                "no-store"  # nothing private in the back/forward cache
+            )
         return response
 
     def current_account() -> Account | None:
-        return store.accounts.get(session.get("email", ""))
+        email = store.sessions.get(session.get("sid", ""))
+        return store.accounts.get(email) if email else None
+
+    def sign_in(email: str) -> None:
+        """Server-side session: the cookie only holds an id, so logging out can revoke it."""
+        sid = secrets.token_urlsafe(24)
+        store.sessions[sid] = email
+        session["sid"] = sid
+
+    def sign_out() -> None:
+        if "session-survives-logout" in defects:
+            return
+        store.sessions.pop(session.pop("sid", ""), None)
 
     def landing_for(account: Account) -> str:
         if account.company is None:
@@ -141,11 +187,11 @@ def create_app(secret_key: str | None = None) -> Flask:
                 errors["email"] = MSG_EMAIL_REQUIRED
             elif not _valid_email(email):
                 errors["email"] = MSG_EMAIL_INVALID
-            elif email in store.accounts:
+            elif email in store.accounts and "duplicate-email" not in defects:
                 errors["email"] = "L'adresse e-mail est déjà utilisée."
             if not password.strip():
                 errors["password"] = MSG_PASSWORD_REQUIRED
-            elif len(password) < MIN_PASSWORD_LENGTH:
+            elif len(password) < min_length:
                 errors["password"] = MSG_PASSWORD_SHORT
             if password.strip() and password != confirmation:
                 errors["password_confirmation"] = MSG_PASSWORD_MISMATCH
@@ -153,9 +199,14 @@ def create_app(secret_key: str | None = None) -> Flask:
                 store.accounts[email] = Account(
                     lastname, firstname, generate_password_hash(password)
                 )
-                session["email"] = email
+                sign_in(email)
                 return redirect(url_for("register_company"))
-        return render_template("register.html", errors=errors, values=request.form)
+        return render_template(
+            "register.html",
+            errors=errors,
+            values=request.form,
+            unescaped="xss-reflected-name" in defects,
+        )
 
     @app.route("/register/company", methods=["GET", "POST"])
     def register_company() -> str | Response:
@@ -200,14 +251,16 @@ def create_app(secret_key: str | None = None) -> Flask:
                 message = MSG_PASSWORD_REQUIRED
             elif account is None or not check_password_hash(account.password_hash, password):
                 message = "Votre compte n'a pas été trouvé. Veuillez réessayer svp"
+                if account is not None and "login-user-enumeration" in defects:
+                    message = "Mot de passe incorrect."
             else:
-                session["email"] = email
+                sign_in(email)
                 return redirect(landing_for(account))
         return render_template("login.html", message=message, category=category)
 
     @app.get("/logout")
     def logout() -> Response:
-        session.pop("email", None)
+        sign_out()
         return redirect(url_for("login"))
 
     @app.route("/forgot-password", methods=["GET", "POST"])
@@ -240,7 +293,7 @@ def create_app(secret_key: str | None = None) -> Flask:
             password, confirmation = _secret("password"), _secret("password_confirmation")
             if not password.strip():
                 message = MSG_PASSWORD_REQUIRED
-            elif len(password) < MIN_PASSWORD_LENGTH:
+            elif len(password) < min_length:
                 message = MSG_PASSWORD_SHORT
             elif not confirmation.strip():
                 message = MSG_CONFIRMATION_REQUIRED
@@ -248,7 +301,8 @@ def create_app(secret_key: str | None = None) -> Flask:
                 message = MSG_PASSWORD_MISMATCH
             else:
                 store.accounts[address].password_hash = generate_password_hash(password)
-                del store.reset_tokens[token]
+                if "reset-link-reusable" not in defects:
+                    del store.reset_tokens[token]
                 session["flash"] = "Votre mot de passe a été modifié !"
                 return redirect(url_for("login"))
         return render_template("reset_password.html", message=message)
@@ -275,6 +329,10 @@ def create_app(secret_key: str | None = None) -> Flask:
     def dashboard() -> str | Response:
         account = current_account()
         if account is None:
+            if "open-dashboard" in defects:
+                return render_template(
+                    "page.html", heading="Tableau de bord", title="Tableau de bord"
+                )
             return redirect(url_for("login"))
         if not account.subscribed:
             return redirect(landing_for(account))

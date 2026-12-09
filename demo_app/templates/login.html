@@ -2,13 +2,13 @@
 {% block title %}Connexion{% endblock %}
 {% block content %}
 <h1>Connexion</h1>
-{% if message %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endif %}
+{% if message %}<div class="alert alert-{{ category }}" role="alert" data-testid="form-message">{{ message }}</div>{% endif %}
 <form method="post" novalidate>
   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-  <label>E-mail <input type="text" name="email"></label>
-  <label>Mot de passe <input type="password" name="password"></label>
-  <button type="submit" class="btn">Connexion</button>
+  <label>E-mail <input type="text" name="email" data-testid="email"></label>
+  <label>Mot de passe <input type="password" name="password" data-testid="password"></label>
+  <button type="submit" class="btn" data-testid="submit">Connexion</button>
 </form>
-<p><a href="{{ url_for('forgot_password', _external=True) }}">Mot de passe oublié ?</a></p>
-<p>Pas de compte ? <a href="{{ url_for('register', _external=True) }}">créer un compte</a></p>
+<p><a href="{{ url_for('forgot_password', _external=True) }}" data-testid="forgot-password-link">Mot de passe oublié ?</a></p>
+<p>Pas de compte ? <a href="{{ url_for('register', _external=True) }}" data-testid="create-account-link">créer un compte</a></p>
 {% endblock %}
