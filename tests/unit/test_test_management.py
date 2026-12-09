@@ -363,6 +363,23 @@ def test_the_test_case_sheet_has_one_row_per_case_with_its_result(tmp_path: Path
     assert load_workbook(target).sheetnames == ["About", "Test cases"]
 
 
+def test_control_characters_sent_by_a_test_do_not_break_the_workbooks(tmp_path: Path) -> None:
+    results = _load(
+        tmp_path,
+        _document(
+            *ALL_PASS, _test("test_f", "failed", "REQ-AUTH-01", message="got \x00\x1f\ufeff")
+        ),
+    )
+    cases, matrix = tmp_path / "test-cases.xlsx", tmp_path / "matrix.xlsx"
+
+    write_test_cases(results, cases)
+    write_traceability(results, matrix)
+
+    rows = list(load_workbook(cases)["Test cases"].iter_rows(values_only=True))
+    actual = rows[0].index("Actual result")
+    assert any(row[actual] == "got \\x00\\x1f\ufeff" for row in rows[1:])
+
+
 def test_the_matrix_links_requirements_and_cases_both_ways(tmp_path: Path) -> None:
     results = _load(
         tmp_path,
