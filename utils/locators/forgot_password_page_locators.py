@@ -1,13 +1,9 @@
 from selenium.webdriver.common.by import By
 
-from utils.urls import Urls
+from utils.locators import Locator
 
 
 class ForgotPasswordPageLocators:
-    """
-    locators for the forgot password page elements
-    """
-    VALIDATION_MESSAGE =  (By.CLASS_NAME, "alert")
-    EMAIL_FIELD = (By.XPATH, "//input[@name='email']")
-    SEND_BUTTON = (By.CLASS_NAME, "btn")
-    CREATE_ACCOUNT_LINK = (By.XPATH, f"//*[@href='{Urls.CREATE_ACCOUNT}']")
+    EMAIL_FIELD: Locator = (By.XPATH, "//input[@name='email']")
+    SEND_BUTTON: Locator = (By.CLASS_NAME, "btn")
+    MESSAGE: Locator = (By.CLASS_NAME, "alert")

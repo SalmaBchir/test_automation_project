@@ -1,12 +1,10 @@
 from selenium.webdriver.common.by import By
 
+from utils.locators import Locator
 
 
 class ResetPasswordPageLocators:
-    """
-   locators for the forgot password page elements
-   """
-    PASSWORD_FIELD = (By.XPATH, "//input[@name='password']")
-    PASSWORD_CONFIRMATION_FIELD = (By.XPATH, "//input[@name='password_confirmation']")
-    RESET_BUTTON =  (By.CLASS_NAME, "btn")
-    ERROR_MESSAGE = (By.CLASS_NAME, "alert")
+    PASSWORD_FIELD: Locator = (By.XPATH, "//input[@name='password']")
+    PASSWORD_CONFIRMATION_FIELD: Locator = (By.XPATH, "//input[@name='password_confirmation']")
+    RESET_BUTTON: Locator = (By.CLASS_NAME, "btn")
+    MESSAGE: Locator = (By.CLASS_NAME, "alert")

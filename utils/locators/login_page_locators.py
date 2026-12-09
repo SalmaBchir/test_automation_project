@@ -1,14 +1,13 @@
-from utils.urls import Urls
 from selenium.webdriver.common.by import By
 
-class LoginPageLocators:
-    """
-    locators for login page elements
-    """
+from utils.locators import Locator
+from utils.urls import Urls
 
-    EMAIL_FIELD = (By.XPATH, "//input[@name='email']")
-    PASSWORD_FIELD = (By.XPATH, "//input[@name='password']")
-    LOGIN_BUTTON = (By.XPATH, "//button[@type='submit']")
-    VALIDATION_MESSAGE = (By.CLASS_NAME, "alert")
-    FORGOT_PASSWORD_LINK= (By.XPATH, f"//*[@href='{Urls.FORGOT_PASSWORD}']")
-    CREATE_ACCOUNT_LINK = (By.XPATH, f"//*[@href='{Urls.CREATE_ACCOUNT}']")
+
+class LoginPageLocators:
+    EMAIL_FIELD: Locator = (By.XPATH, "//input[@name='email']")
+    PASSWORD_FIELD: Locator = (By.XPATH, "//input[@name='password']")
+    LOGIN_BUTTON: Locator = (By.XPATH, "//button[@type='submit']")
+    MESSAGE: Locator = (By.CLASS_NAME, "alert")
+    FORGOT_PASSWORD_LINK: Locator = (By.XPATH, f"//*[@href='{Urls.FORGOT_PASSWORD}']")
+    CREATE_ACCOUNT_LINK: Locator = (By.XPATH, f"//*[@href='{Urls.CREATE_ACCOUNT}']")
