@@ -4,6 +4,7 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra --strict-markers --strict-config -p utils.reporting -p utils.demo_server"
 log_level = "INFO"
+timeout = 120  # a hung browser test fails instead of blocking the pipeline
 log_format = "%(asctime)s [%(levelname)-7s] %(name)s: %(message)s"
 log_date_format = "%H:%M:%S"
 markers = [
@@ -21,14 +22,34 @@ target-version = "py311"
 extend-exclude = ["reports"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "C4", "PT", "RUF", "S", "T20"]
+select = [
+    "E", "F", "W", "I", "N", "UP", "B", "SIM", "C4", "PT", "RUF", "S", "T20",
+    "A", "ANN401", "ARG", "C90", "D", "FBT", "PERF", "PIE", "PL", "RET", "TRY",
+]
+ignore = [
+    "D203", "D213",  # conflict with D211 / D212 (Google style)
+    "D100", "D104", "D105", "D107",  # modules hold one documented class; magic methods and __init__ add noise
+    "TRY003",  # long messages in exceptions are fine here
+    "TRY400",  # errors are logged for the step log, then re-raised: pytest prints the traceback
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]  # asserts and throw-away test credentials
+"tests/**" = [
+    "S101", "S105", "S106",  # asserts and throw-away test credentials
+    "D",  # test names and one-line docstrings already describe each case
+    "PLR0913", "PLR0917", "PLR2004",  # fixtures make long signatures; literals are expected values
+]
+"tests/unit/test_mail_client.py" = ["A002", "ANN401", "ARG002"]  # fakes mirror imaplib signatures
 "utils/test_data.py" = ["S105", "S106"]
 "utils/validation_messages/*" = ["S105"]  # UI message texts, not credentials
 "utils/ui_texts/*" = ["S105", "RUF001"]  # UI labels (typographic apostrophes are intentional)
-"demo_app/app.py" = ["S105"]  # message constants, not credentials
+"demo_app/app.py" = [
+    "S105",  # message constants, not credentials
+    "C901", "PLR0915",  # route registration inside the app factory (stand-in system under test)
+]
 "utils/mail_client.py" = ["S110"]
 
 [tool.ruff.lint.isort]

@@ -21,3 +21,4 @@ htmlcov/
 # Editors
 .idea/
 .vscode/
+.hypothesis/
