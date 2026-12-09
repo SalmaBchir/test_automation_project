@@ -5,6 +5,10 @@ table per requirement, each listing the tests that verify it as *selectors*. Kee
 one reviewable file, rather than on every test, shows at a glance what a requirement is verified
 by and makes a missing link a failing check instead of a forgotten marker.
 
+A requirement can also be verified by the Playwright suite (``playwright/``). Its specs are listed
+under ``playwright`` as paths relative to the repository root (a spec file or a folder); the test
+itself names the requirement with ``trace('REQ-...')``, and a unit test keeps both sides equal.
+
 A selector is a path or a path with a test name, in pytest node-id syntax:
 
 * ``tests/functional/login``                      a folder: every test below it;
@@ -27,8 +31,8 @@ from framework.errors import ConfigError
 ID_PATTERN = re.compile(r"^REQ-[A-Z0-9]+-\d{2}$")
 TYPES = ("functional", "non-functional")
 MIN_RISK, MAX_RISK = 1, 9
-_REQUIRED = ("id", "area", "title", "type", "risk", "source", "acceptance", "tests")
-_OPTIONAL = ("gap",)
+_REQUIRED = ("id", "area", "title", "type", "risk", "source", "acceptance")
+_OPTIONAL = ("gap", "tests", "playwright")
 
 
 @dataclass(frozen=True)
@@ -42,8 +46,9 @@ class Requirement:
     risk: int
     source: str
     acceptance: str
-    tests: tuple[str, ...]
+    tests: tuple[str, ...] = ()
     gap: str = ""
+    playwright: tuple[str, ...] = ()
 
     @property
     def priority(self) -> str:
@@ -106,9 +111,15 @@ def _build(entry: dict[str, Any], position: int) -> Requirement:
     risk = entry["risk"]
     if not isinstance(risk, int) or not MIN_RISK <= risk <= MAX_RISK:
         raise ConfigError(f"Requirement {label}: risk must be a whole number {MIN_RISK}-{MAX_RISK}")
-    if not entry["tests"]:
+    if not entry.get("tests") and not entry.get("playwright"):
         raise ConfigError(f"Requirement {label}: lists no test, so it cannot be verified")
-    return Requirement(**{**entry, "tests": tuple(entry["tests"])})
+    return Requirement(
+        **{
+            **entry,
+            "tests": tuple(entry.get("tests", ())),
+            "playwright": tuple(entry.get("playwright", ())),
+        }
+    )
 
 
 def load_requirements(path: Path) -> list[Requirement]:

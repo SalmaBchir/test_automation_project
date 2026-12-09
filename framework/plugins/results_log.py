@@ -257,7 +257,12 @@ def build_document(config: pytest.Config, run: RunLog, exit_status: int) -> dict
             "platform": platform.platform(),
         },
         "requirements": [
-            {**vars(one), "tests": list(one.tests), "priority": one.priority}
+            {
+                **vars(one),
+                "tests": list(one.tests),
+                "playwright": list(one.playwright),
+                "priority": one.priority,
+            }
             for one in config.stash.get(REQUIREMENTS_KEY, [])
         ],
         "tests": [record.to_dict() for _, record in sorted(run.records.items())],

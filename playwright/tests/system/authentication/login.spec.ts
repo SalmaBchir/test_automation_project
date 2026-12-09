@@ -47,7 +47,7 @@ test.describe('Login', () => {
 
   test(
     'a wrong password is refused with the same message as an unknown account',
-    trace('REQ-AUTH-02'),
+    trace(['REQ-AUTH-02', 'REQ-SEC-05']),
     async ({ app, loginPage, page }) => {
       const { user } = await app.advanceTo(AccountStage.Registered);
 
