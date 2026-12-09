@@ -31,7 +31,7 @@ tests ──▶ crm ──▶ framework          demo_app and tools depend on no
 | Implementation and maintainability | Typed code (`mypy --strict`), `ruff`, docstrings enforced, stable selectors policy (`framework/locators/strategies.py`), API set-up, no sleeps |
 | CI/CD integration | `.github/workflows/`: lint, types, unit, security, E2E, defect detection, flakiness check, CodeQL, dependency review |
 | Reporting | **Allure report** (steps, categories, environment), screenshot, network log, **console log (WebDriver BiDi)**, redacted DOM snapshot attached to each failure, GitHub job summary, JUnit XML |
-| Verification of the automation solution itself | 264 unit tests of the framework (coverage ≥ 80 %), architecture test, selector policy test, **defect injection** (`python -m tools.defect_detection`) |
+| Verification of the automation solution itself | 360 unit tests of the framework (coverage ≥ 80 %), architecture test, selector policy test, **defect injection** (`python -m tools.defect_detection`) |
 | Continuous improvement | Scheduled flakiness check, Dependabot, `pip-audit`, re-run only on infrastructure errors so that flaky tests stay visible |
 
 ## 3. Metrics worth tracking
@@ -68,5 +68,7 @@ tests ──▶ crm ──▶ framework          demo_app and tools depend on no
 | `pytest_sessionfinish` | `framework/plugins/reporting.py` | Write the environment, failure categories and CI executor next to the results |
 | `pytest_bdd_before_step`, `pytest_bdd_after_step`, `pytest_bdd_step_error` | `tests/acceptance/conftest.py` | Show each Gherkin step (Soit / Quand / Alors) as an Allure step, failed when the step fails |
 | `pytest_terminal_summary` | `framework/plugins/reporting.py` | Markdown summary in the GitHub Actions job page |
+| `pytest_configure`, `pytest_collection_modifyitems`, `pytest_runtest_setup` | `framework/plugins/traceability.py` | Load the requirements catalogue, mark each test with its requirement(s), stop the run if a test has none, label the Allure result with requirement and severity |
+| `pytest_fixture_setup`, `pytest_runtest_makereport`, `pytest_runtest_logreport`, `pytest_sessionfinish` | `framework/plugins/results_log.py` | Describe each test (preconditions, steps, expected result), merge its phases into one record (worker side, pytest-xdist safe) and write `reports/results.json` (controller side) |
 
 Errors are typed (`framework/errors.py`): a bad setting (`ConfigError`), a precondition that could not be created (`SetupError`, reported as an *error*, not a failure) and an application that is down (`SystemUnderTestUnavailableError`) are never confused with an assertion failing.

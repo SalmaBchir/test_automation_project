@@ -2,10 +2,18 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from demo_app import DEFECTS
-from tools.defect_detection import DETECTORS, PROJECT_ROOT, Outcome, markdown
+from tools.defect_detection import (
+    DETECTORS,
+    FAILED_LINE,
+    PROJECT_ROOT,
+    Outcome,
+    markdown,
+    to_json,
+)
 
 
 def test_every_defect_has_detectors() -> None:
@@ -31,3 +39,37 @@ def test_markdown_flags_a_missed_defect() -> None:
     table = markdown([Outcome("no-csrf-check", detected=False, first_failure="")])
     assert "**NO**" in table
     assert "no-csrf-check" in table
+
+
+def test_the_failure_message_is_kept_with_the_failing_test() -> None:
+    line = "FAILED tests/a.py::test_b[x] - AssertionError: expected 400, got 200"
+
+    match = FAILED_LINE.search(line)
+
+    assert match is not None
+    assert match.groups() == ("tests/a.py::test_b[x]", "AssertionError: expected 400, got 200")
+
+
+def test_a_failure_line_without_a_message_is_still_found() -> None:
+    match = FAILED_LINE.search("FAILED tests/a.py::test_b")
+
+    assert match is not None
+    assert match.groups() == ("tests/a.py::test_b", None)
+
+
+def test_the_outcomes_are_written_as_evidence_for_the_defect_reports() -> None:
+    written = json.loads(
+        to_json(
+            [Outcome("no-csrf-check", detected=True, first_failure="tests/a.py::t", message="boom")]
+        )
+    )
+
+    assert written == [
+        {
+            "defect": "no-csrf-check",
+            "description": DEFECTS["no-csrf-check"],
+            "detected": True,
+            "first_failure": "tests/a.py::t",
+            "message": "boom",
+        }
+    ]

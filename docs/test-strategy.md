@@ -44,22 +44,22 @@ Highest risk, hence smoke (the ratings are in [risk-assessment.md](risk-assessme
 
 ## 4. Traceability
 
-| Feature / quality | Tests | Folder |
-|---|---|---|
-| Login | 15 | `tests/functional/login/` |
-| User registration | 22 | `tests/functional/register_user/` |
-| Company registration | 17 | `tests/functional/register_company/` |
-| Forgot / reset password | 14 | `tests/functional/reset_password/` |
-| Registration, pairwise combinations | 14 | `tests/functional/combinatorial/` |
-| Security (black-box) | 45 | `tests/non_functional/security/` |
-| Session handling (back button, several tabs, cookie deleted) | 4 | `tests/functional/session/` |
-| Complete customer journeys through the UI only | 2 | `tests/functional/journeys/` |
-| Accessibility (WCAG 2.x A/AA) | 9 | `tests/non_functional/accessibility/` |
-| Usability (keyboard, responsive, console and JavaScript errors) | 15 | `tests/non_functional/usability/` |
-| Robustness (boundaries, random input) | 8 | `tests/non_functional/robustness/` |
-| Maintainability of the tests (selector fallbacks) | 3 | `tests/non_functional/maintainability/` |
-| Acceptance scenarios in French (Gherkin) | 31 | `tests/acceptance/` |
-| Framework (config, HTTP client, redaction, drivers, mail, reporting, demo app, defect tool), incl. property-based tests | 264 unit tests | `tests/unit/` |
+Every test is linked to a requirement. The links are not maintained in a table by hand: [`docs/test-management/requirements.toml`](test-management/requirements.toml) lists the requirements (risk, acceptance criterion) and, for each, the tests that verify it. At collection time the `traceability` plugin marks each test with its requirement(s) and **stops the run if a test has none** (`strict_traceability`), so a test cannot exist without a reason. After each run the matrix, the test cases and the reports are generated from the real results (`python -m tools.test_management`); see the [test plan](test-management/test-plan.md) §5.
+
+| Requirement area | Requirements | Priority |
+|---|:-:|:-:|
+| Authentication, session, access control | 4 | High |
+| Registration | 3 | High |
+| Subscription and onboarding | 2 | High |
+| Password reset | 2 | High |
+| Security (black-box) | 6 | High |
+| Robustness | 1 | High |
+| Company registration | 3 | Medium |
+| Accessibility (automated) | 1 | Medium |
+| Test tooling | 1 | Medium |
+| Usability and page content | 5 | Low |
+
+Tests of the framework itself (`tests/unit/`) verify the tooling and are excluded from the requirement check.
 
 ## 5. Test data and stability policy
 
@@ -87,11 +87,11 @@ Data are generated per test (`DataFactory`, Faker `fr_FR`) with unique, throw-aw
 
 ## 7. Reporting and defect evidence
 
-Each run writes one human-readable report, Allure (`reports/allure-report`), and one machine-readable file, `reports/junit.xml`. Every failed browser test carries its screenshot, browser console, network log (secrets redacted), redacted DOM snapshot and step log inside the report; failures are grouped as product defects, timeouts, test defects or infrastructure problems. CI uploads the folder as an artifact. Defects are reported with `.github/ISSUE_TEMPLATE/bug_report.md` (steps, expected/actual, severity vs. priority, evidence).
+Each run writes one human-readable report, Allure (`reports/allure-report`), and two machine-readable files: `reports/junit.xml` (for CI tools) and `reports/results.json` (the run log: every test with its requirement, preconditions, steps, expected result and outcome, used to generate the test-management documents). Every failed browser test carries its screenshot, browser console, network log (secrets redacted), redacted DOM snapshot and step log inside the report; failures are grouped as product defects, timeouts, test defects or infrastructure problems. CI uploads the folder as an artifact. Defects are reported with `.github/ISSUE_TEMPLATE/bug_report.md` (steps, expected/actual, severity vs. priority, evidence).
 
 ## 8. Exit criteria
 
-Merge only when lint, type checks, unit tests (coverage ≥ 80 %), security scans, the E2E suite and the defect-detection job are green. The E2E suite also runs every weekday morning, with the flakiness check.
+The exit criteria of a test run are listed in the [test plan](test-management/test-plan.md) §4 and evaluated automatically in the generated [test summary](test-management/test-summary.md). Merge only when lint, type checks, unit tests (coverage ≥ 80 %), security scans, the E2E suite and the defect-detection job are green. The E2E suite also runs every weekday morning, with the flakiness check.
 
 ## 9. Do the tests really detect defects? (defect injection)
 

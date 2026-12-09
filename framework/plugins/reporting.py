@@ -188,12 +188,20 @@ def environment_properties() -> dict[str, str]:
     }
 
 
+def ci_run_url(env: Mapping[str, str]) -> str:
+    """URL of the running GitHub Actions workflow run, or "" outside CI."""
+    if env.get("GITHUB_ACTIONS") != "true":
+        return ""
+    server = env.get("GITHUB_SERVER_URL", "https://github.com")
+    repository, run_id = env.get("GITHUB_REPOSITORY", ""), env.get("GITHUB_RUN_ID", "")
+    return f"{server}/{repository}/actions/runs/{run_id}"
+
+
 def executor_info(env: Mapping[str, str]) -> dict[str, str] | None:
     """Allure "executor" block describing the GitHub Actions run, or ``None`` outside CI."""
-    if env.get("GITHUB_ACTIONS") != "true":
+    run_url = ci_run_url(env)
+    if not run_url:
         return None
-    server = env.get("GITHUB_SERVER_URL", "https://github.com")
-    run_url = f"{server}/{env.get('GITHUB_REPOSITORY', '')}/actions/runs/{env.get('GITHUB_RUN_ID')}"
     return {
         "name": "GitHub Actions",
         "type": "github",

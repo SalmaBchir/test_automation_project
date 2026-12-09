@@ -7,11 +7,13 @@ on the correct application must stay green, otherwise a "detection" could be a f
 
     python -m tools.defect_detection            # every defect
     python -m tools.defect_detection no-csrf-check password-min-7
+    python -m tools.defect_detection --json reports/defect-detection.json   # evidence for reports
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess  # nosec B404
@@ -41,7 +43,7 @@ DETECTORS: dict[str, tuple[str, ...]] = {
     ),
     "open-dashboard": ("tests/non_functional/security/test_access_control.py",),
 }
-FAILED_LINE = re.compile(r"^FAILED (\S+)", re.MULTILINE)
+FAILED_LINE = re.compile(r"^FAILED (\S+)(?: - (.*))?$", re.MULTILINE)
 
 
 @dataclass(frozen=True)
@@ -51,10 +53,12 @@ class Outcome:
     defect: str
     detected: bool
     first_failure: str
+    message: str = ""
 
 
 def _run_pytest(selection: tuple[str, ...], port: int, defect: str | None) -> tuple[int, str]:
-    env = {**os.environ, "BASE_URL": f"http://127.0.0.1:{port}"}
+    # COLUMNS: wide enough for pytest to keep the failure message on the "FAILED ..." line
+    env = {**os.environ, "BASE_URL": f"http://127.0.0.1:{port}", "COLUMNS": "400"}
     env.pop("DEMO_APP_DEFECTS", None)
     if defect:
         env["DEMO_APP_DEFECTS"] = defect
@@ -84,7 +88,9 @@ def check_defect(defect: str, port: int) -> Outcome:
     if code not in {0, 1}:
         raise RuntimeError(f"pytest could not run for {defect} (exit code {code}):\n{output}")
     failed = FAILED_LINE.search(output)
-    return Outcome(defect, code == 1, failed.group(1) if failed else "")
+    if not failed:
+        return Outcome(defect, code == 1, "")
+    return Outcome(defect, code == 1, failed.group(1), (failed.group(2) or "").strip())
 
 
 def markdown(outcomes: list[Outcome]) -> str:
@@ -100,17 +106,34 @@ def markdown(outcomes: list[Outcome]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def to_json(outcomes: list[Outcome]) -> str:
+    """Evidence for the defect reports of ``tools.test_management``: one entry per defect."""
+    entries = [
+        {
+            "defect": o.defect, "description": DEFECTS[o.defect], "detected": o.detected,
+            "first_failure": o.first_failure, "message": o.message,
+        }
+        for o in outcomes
+    ]  # fmt: skip
+    return json.dumps(entries, indent=2, ensure_ascii=False) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     """Entry point: exit code 0 only if the baseline is green and every defect is caught."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else "")
     parser.add_argument("defects", nargs="*", choices=[*DEFECTS, []], default=[])
-    chosen = parser.parse_args(argv).defects or list(DEFECTS)
+    parser.add_argument("--json", type=Path, help="also write the outcomes to this JSON file")
+    arguments = parser.parse_args(argv)
+    chosen = arguments.defects or list(DEFECTS)
 
     if not check_baseline(FIRST_PORT):
         return 2
     outcomes = [check_defect(defect, FIRST_PORT + 1 + i) for i, defect in enumerate(chosen)]
     report = markdown(outcomes)
     print(report)
+    if arguments.json:
+        arguments.json.parent.mkdir(parents=True, exist_ok=True)
+        arguments.json.write_text(to_json(outcomes), encoding="utf-8")
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with Path(summary).open("a", encoding="utf-8") as handle:
             handle.write("### Defect detection\n\n" + report)

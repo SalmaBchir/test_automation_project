@@ -25,18 +25,34 @@ Settings come from environment variables; see [.env.example](.env.example).
 
 ## Reports
 
-One human-readable report ([Allure](https://allurereport.org)) and one machine-readable file (JUnit XML), both written to `reports/`:
-
 | File | For | Content |
 |---|---|---|
-| `reports/allure-report/` | People | Results by suite, feature and Gherkin step; failures grouped by category; for each failed browser test: screenshot, console, network log, redacted DOM, step log |
+| `reports/allure-report/` | People | [Allure](https://allurereport.org) report: results by suite, feature and Gherkin step; failures grouped by category; for each failed browser test: screenshot, console, network log, redacted DOM, step log |
 | `reports/junit.xml` | CI and tools | Standard test results |
+| `reports/results.json` | Tools | Run log: every test with its requirement, preconditions, steps, expected result and outcome |
 
 ```bash
 npm ci                                   # once: installs the Allure command line (Node 20+)
 pytest --demo-app -n 4
 npm run report && npm run report:open    # build and open the Allure report
+python -m tools.test_management          # test-management documents (see below)
 ```
+
+## Test management
+
+[`docs/test-management/`](docs/test-management/) holds the documents a test manager expects. Requirements are listed once in `requirements.toml`; every test is linked to one (a test without a requirement stops the run), and the reports below are generated from the real results of a run.
+
+| Document | Content | Source |
+|---|---|---|
+| [test-plan.md](docs/test-management/test-plan.md) | Scope, approach, pass/fail and exit criteria, environment, roles, risks, defect management | by hand |
+| [requirements.toml](docs/test-management/requirements.toml) | 28 requirements with risk, acceptance criterion and the tests that verify them | by hand |
+| [requirements-traceability.xlsx](docs/test-management/requirements-traceability.xlsx) | Requirement ↔ test cases, both directions, coverage and gaps | generated |
+| [test-cases.xlsx](docs/test-management/test-cases.xlsx) | Test cases: preconditions, data, steps, expected, actual, result | generated |
+| [test-execution-report.md](docs/test-management/test-execution-report.md) | Results by requirement and priority, failures, known defects | generated |
+| [test-summary.md](docs/test-management/test-summary.md) | Completion report: exit criteria, deviations, known defects, residual risks | generated |
+| [defect-report-examples.md](docs/test-management/defect-report-examples.md) | Defect reports with evidence from the defect-injection run | generated |
+
+The generated files in the repository are a snapshot of one run (commit and date in each file); CI regenerates them on every run and attaches them to the `e2e-reports` artifact.
 
 ## Layout
 
@@ -46,7 +62,7 @@ npm run report && npm run report:open    # build and open the Allure report
 | `crm/` | What knows the application: pages, selectors, expected messages, test data, HTTP and mailbox clients |
 | `tests/functional/`, `non_functional/`, `acceptance/`, `unit/` | Tests by ISTQB type (acceptance = Gherkin in French) |
 | `demo_app/` | Flask app used as the system under test, with switchable defects |
-| `tools/` | Defect-detection script |
+| `tools/` | Defect-detection script, test-management document generator |
 | `docs/` | Test strategy, architecture, risk assessment, exploratory charters |
 | `.github/` | CI, CodeQL, dependency review, Dependabot, PR and bug-report templates |
 

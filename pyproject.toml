@@ -2,8 +2,12 @@
 minversion = "8.0"
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra --strict-markers --strict-config -p framework.plugins.reporting -p framework.plugins.demo_server -p framework.plugins.environment"
+addopts = "-ra --strict-markers --strict-config -p framework.plugins.reporting -p framework.plugins.traceability -p framework.plugins.results_log -p framework.plugins.demo_server -p framework.plugins.environment"
 log_level = "INFO"
+requirements_file = "docs/test-management/requirements.toml"
+traceability_exclude = ["tests/unit/"]
+strict_traceability = true
+precondition_fixtures = ["registered_user", "registered_user_with_company", "opened_login_page", "browser_session"]
 junit_family = "xunit2"
 junit_suite_name = "test_automation_project"
 timeout = 120  # a hung browser test fails instead of blocking the pipeline

@@ -1,0 +1,406 @@
+# Requirements catalogue: what the system under test must do, and which tests verify it.
+#
+# One [[requirement]] per requirement. `tests` lists selectors in pytest node-id syntax (a folder,
+# a file, `file::test_function` or `file::TestClass`); a selector covers every parameter of the
+# test it names. `risk` is likelihood x impact (1-9) from docs/risk-assessment.md and drives the
+# priority: 6 and above High, 4-5 Medium, below Medium Low. `gap` states honestly what is NOT
+# verified. A test that is linked to no requirement stops the run (strict_traceability).
+#
+# The reports in this folder are generated from this file and from a real test run:
+#     python -m tools.test_management
+
+# ---- Authentication and session -------------------------------------------------------------
+
+[[requirement]]
+id = "REQ-AUTH-01"
+area = "Authentication"
+title = "A registered user can log in and resumes where the onboarding stopped"
+type = "functional"
+risk = 6
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "With valid credentials the user lands on company registration, offer choice or dashboard, depending on how far the account got."
+tests = [
+    "tests/functional/login/test_login_valid.py",
+    "tests/functional/login/test_redirects_from_login_page.py",
+    "tests/acceptance/test_connexion.py::test_la_connexion_mène_à_létape_suivante_de_linscription",
+]
+
+[[requirement]]
+id = "REQ-AUTH-02"
+area = "Authentication"
+title = "A login attempt that cannot succeed is refused with a clear message"
+type = "functional"
+risk = 6
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "A wrong password, an unknown account, a malformed e-mail or an empty field leaves the user on the login page with the expected message."
+tests = [
+    "tests/functional/login/test_login_invalid.py",
+    "tests/functional/login/test_login_unregistered.py",
+    "tests/functional/login/test_login_empty.py",
+    "tests/acceptance/test_connexion.py::test_mot_de_passe_erroné",
+    "tests/acceptance/test_connexion.py::test_compte_inconnu",
+    "tests/acceptance/test_connexion.py::test_champ_de_connexion_non_renseigné",
+]
+
+[[requirement]]
+id = "REQ-SES-01"
+area = "Authentication"
+title = "A session lasts until the user logs out, then cannot be used any more"
+type = "functional"
+risk = 6
+source = "OWASP: insufficient session expiration (CWE-613)"
+acceptance = "The session survives a reload; after logout, the back button, another tab, a replayed cookie and a deleted cookie all lead to the login page."
+tests = [
+    "tests/functional/session",
+    "tests/acceptance/test_controle_acces.py::test_après_la_déconnexion_le_bouton_retour_ne_montre_pas_la_page_privée",
+    "tests/non_functional/security/test_access_control.py::test_a_session_cannot_be_replayed_after_logout",
+]
+
+[[requirement]]
+id = "REQ-ACC-01"
+area = "Authentication"
+title = "Each page opens only for the account stage that may see it"
+type = "non-functional"
+risk = 6
+source = "OWASP: missing authentication for a critical function (CWE-306)"
+acceptance = "An anonymous visitor is sent to the login page; a registered user, a user with a company and a subscriber can each open only their own pages."
+tests = [
+    "tests/non_functional/security/test_access_control.py::test_access_depends_on_how_far_the_account_has_progressed",
+    "tests/acceptance/test_controle_acces.py::test_un_visiteur_non_connecté_est_renvoyé_vers_la_connexion",
+    "tests/functional/register_company/test_direct_access.py",
+]
+gap = "Only the account stages of the demo app are modelled; roles and permissions inside a company do not exist yet."
+
+[[requirement]]
+id = "REQ-UI-01"
+area = "Pages"
+title = "Each public page shows its title, labels and links"
+type = "functional"
+risk = 2
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "Login, registration and company registration pages show the expected heading, field labels and navigation links."
+tests = [
+    "tests/functional/login/test_login_page_ui.py",
+    "tests/functional/register_user/test_register_page_ui.py",
+    "tests/functional/register_company/test_company_register_page_ui.py",
+]
+
+# ---- Registration -----------------------------------------------------------------------------
+
+[[requirement]]
+id = "REQ-REG-01"
+area = "Registration"
+title = "A visitor can create an account and continues with the company"
+type = "functional"
+risk = 6
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "Valid first name, last name, e-mail and password create the account and open company registration."
+tests = [
+    "tests/functional/register_user/test_register_valid.py",
+    "tests/functional/register_user/test_redirects_from_register_page.py",
+    "tests/acceptance/test_inscription.py::test_inscription_avec_des_informations_valides",
+]
+
+[[requirement]]
+id = "REQ-REG-02"
+area = "Registration"
+title = "The registration form validates every field"
+type = "functional"
+risk = 6
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "Each mandatory field, the e-mail format, a password of at least 8 characters and a matching confirmation are enforced, with the expected message."
+tests = [
+    "tests/functional/register_user/test_register_empty.py",
+    "tests/functional/register_user/test_register_invalid.py",
+    "tests/functional/combinatorial",
+    "tests/acceptance/test_inscription.py::test_champ_obligatoire_non_renseigné",
+    "tests/acceptance/test_inscription.py::test_adresse_email_mal_formée",
+    "tests/acceptance/test_inscription.py::test_confirmation_différente_du_mot_de_passe",
+    "tests/acceptance/test_inscription.py::test_longueur_du_mot_de_passe_valeurs_limites",
+]
+
+[[requirement]]
+id = "REQ-REG-03"
+area = "Registration"
+title = "An e-mail address that is already registered cannot register again"
+type = "functional"
+risk = 6
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "Registering with an existing e-mail is refused with the expected message and creates nothing."
+tests = [
+    "tests/functional/register_user/test_already_registered.py",
+    "tests/acceptance/test_inscription.py::test_adresse_email_déjà_utilisée",
+]
+
+[[requirement]]
+id = "REQ-COM-01"
+area = "Company"
+title = "A registered user can register their company and continues with the offer"
+type = "functional"
+risk = 4
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "Valid company data create the company and open the subscription page."
+tests = [
+    "tests/functional/register_company/test_company_register_valid.py",
+    "tests/functional/register_company/test_redirects_from_company_register_page.py",
+]
+
+[[requirement]]
+id = "REQ-COM-02"
+area = "Company"
+title = "The company form validates its fields"
+type = "functional"
+risk = 4
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "Empty mandatory fields and invalid values are refused with the expected message."
+tests = [
+    "tests/functional/register_company/test_company_register_empty.py",
+    "tests/functional/register_company/test_company_register_invalid.py",
+]
+
+[[requirement]]
+id = "REQ-COM-03"
+area = "Company"
+title = "A company that is already registered cannot be registered again"
+type = "functional"
+risk = 4
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "Registering a company with an existing e-mail or name is refused with the expected message."
+tests = ["tests/functional/register_company/test_already_registered_company.py"]
+
+# ---- Onboarding journey -----------------------------------------------------------------------
+
+[[requirement]]
+id = "REQ-SUB-01"
+area = "Subscription"
+title = "A customer can choose the trial offer and reach the dashboard"
+type = "functional"
+risk = 6
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "On the offer page the customer selects the trial offer and arrives on the dashboard."
+tests = [
+    "tests/functional/journeys",
+    "tests/acceptance/test_parcours_integration.py",
+]
+gap = "The offer choice is only exercised inside the end-to-end journeys, not offer by offer. The payment on the provider's page is out of scope."
+
+[[requirement]]
+id = "REQ-ONB-01"
+area = "Subscription"
+title = "A customer can finish the whole onboarding, leave, and come back where they stopped"
+type = "functional"
+risk = 6
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "Registration, company, trial offer and dashboard can be completed in one go, or resumed after logging out and in again."
+tests = [
+    "tests/functional/journeys",
+    "tests/acceptance/test_parcours_integration.py",
+]
+
+# ---- Password reset ---------------------------------------------------------------------------
+
+[[requirement]]
+id = "REQ-PWD-01"
+area = "Password reset"
+title = "A user can ask for a password reset link by e-mail"
+type = "functional"
+risk = 6
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "A known address receives a link; an empty, malformed or unknown address is handled with the expected message."
+tests = [
+    "tests/functional/reset_password/test_forgot_password_empty.py",
+    "tests/functional/reset_password/test_forgot_password_invalid.py",
+    "tests/functional/reset_password/test_forgot_password_unregistered.py",
+    "tests/acceptance/test_mot_de_passe_oublie.py::test_demande_sans_adresse",
+    "tests/acceptance/test_mot_de_passe_oublie.py::test_demande_pour_une_adresse_inconnue",
+]
+
+[[requirement]]
+id = "REQ-PWD-02"
+area = "Password reset"
+title = "With the link, the user can choose a new password and log in with it"
+type = "functional"
+risk = 6
+source = "RapidoCRM behaviour (inherited from the first version of the suite)"
+acceptance = "A valid new password is accepted and works at login; empty, short or mismatching passwords are refused."
+tests = [
+    "tests/functional/reset_password/test_reset_password_empty.py",
+    "tests/functional/reset_password/test_reset_password_invalid.py",
+    "tests/functional/reset_password/test_reset_password_valid.py",
+    "tests/acceptance/test_mot_de_passe_oublie.py::test_réinitialisation_complète_du_mot_de_passe",
+]
+gap = "The e-mail is read from the demo app's HTTP outbox; delivery through a real mail server is only checked when MAILBOX_BACKEND=imap is configured."
+
+# ---- Security (black box) ---------------------------------------------------------------------
+
+[[requirement]]
+id = "REQ-SEC-01"
+area = "Security"
+title = "Responses carry the protective HTTP headers and reveal nothing about the server"
+type = "non-functional"
+risk = 6
+source = "OWASP: security misconfiguration; CWE-693, CWE-1021, CWE-525, CWE-200"
+acceptance = "Pages declare a Content-Security-Policy, forbid MIME sniffing and framing, private pages are not cached, and the server does not disclose its version."
+tests = [
+    "tests/non_functional/security/test_http_hardening.py::test_pages_declare_a_content_security_policy",
+    "tests/non_functional/security/test_http_hardening.py::test_pages_forbid_mime_sniffing_and_framing",
+    "tests/non_functional/security/test_http_hardening.py::test_private_pages_are_never_cached",
+    "tests/non_functional/security/test_http_hardening.py::test_server_does_not_disclose_its_software_version",
+]
+
+[[requirement]]
+id = "REQ-SEC-02"
+area = "Security"
+title = "The session cookie is protected against scripts, cross-site requests and plain HTTP"
+type = "non-functional"
+risk = 6
+source = "OWASP: CWE-1004 (HttpOnly), CWE-614 (Secure), CWE-1275 (SameSite)"
+acceptance = "The session cookie is HttpOnly and restricted to same-site requests; over HTTPS it is also Secure."
+tests = [
+    "tests/non_functional/security/test_http_hardening.py::test_session_cookie_cannot_be_read_by_scripts",
+    "tests/non_functional/security/test_http_hardening.py::test_session_cookie_is_secure_over_https",
+]
+gap = "The Secure flag can only be checked when the system under test is served over HTTPS; the check is skipped on the plain-HTTP demo app."
+
+[[requirement]]
+id = "REQ-SEC-03"
+area = "Security"
+title = "A form posted without a valid CSRF token is rejected"
+type = "non-functional"
+risk = 6
+source = "OWASP: cross-site request forgery (CWE-352)"
+acceptance = "The login, registration and forgot-password forms refuse a missing or forged token."
+tests = [
+    "tests/non_functional/security/test_http_hardening.py::test_form_without_csrf_token_is_rejected",
+    "tests/non_functional/security/test_http_hardening.py::test_form_with_a_forged_csrf_token_is_rejected",
+]
+
+[[requirement]]
+id = "REQ-SEC-04"
+area = "Security"
+title = "Submitted values cannot inject script or SQL"
+type = "non-functional"
+risk = 6
+source = "OWASP: injection (CWE-79 cross-site scripting, CWE-89 SQL injection)"
+acceptance = "Values echoed by a page are escaped, and SQL payloads in the e-mail or password do not authenticate."
+tests = [
+    "tests/non_functional/security/test_injection.py::test_reflected_values_are_escaped",
+    "tests/non_functional/security/test_injection.py::test_sql_injection_in_the_email_does_not_authenticate",
+    "tests/non_functional/security/test_injection.py::test_sql_injection_in_the_password_does_not_authenticate",
+]
+
+[[requirement]]
+id = "REQ-SEC-05"
+area = "Security"
+title = "The application does not reveal which e-mail addresses have an account"
+type = "non-functional"
+risk = 6
+source = "OWASP: observable response discrepancy (CWE-204)"
+acceptance = "Login and forgot-password answer the same way for a known and an unknown address."
+tests = [
+    "tests/non_functional/security/test_injection.py::test_login_does_not_reveal_whether_an_email_is_registered",
+    "tests/non_functional/security/test_password_reset_security.py::test_forgot_password_does_not_reveal_whether_an_email_is_registered",
+]
+gap = "Known issue inherited from RapidoCRM: the forgot-password screen tells known and unknown addresses apart. The test is a strict expected failure (xfail) until the behaviour is changed."
+
+[[requirement]]
+id = "REQ-SEC-06"
+area = "Security"
+title = "A password reset link works only once"
+type = "non-functional"
+risk = 6
+source = "OWASP: weak password recovery mechanism (CWE-640)"
+acceptance = "Using a reset link a second time is refused."
+tests = ["tests/non_functional/security/test_password_reset_security.py::test_reset_link_can_only_be_used_once"]
+
+# ---- Quality characteristics ------------------------------------------------------------------
+
+[[requirement]]
+id = "REQ-A11Y-01"
+area = "Accessibility"
+title = "Pages have no serious automatically detectable accessibility violation"
+type = "non-functional"
+risk = 4
+source = "WCAG 2.x level A and AA, checked with axe-core"
+acceptance = "axe-core reports no serious or critical violation (labels, contrast, language, titles) on the public and private pages."
+tests = [
+    "tests/non_functional/accessibility/test_axe.py::test_public_pages_have_no_serious_accessibility_violation",
+    "tests/non_functional/accessibility/test_axe.py::test_private_pages_have_no_serious_accessibility_violation",
+]
+gap = "Automated checks find only part of the possible problems. A complete review also needs manual keyboard, focus, contrast and screen-reader checks."
+
+[[requirement]]
+id = "REQ-USA-01"
+area = "Usability"
+title = "The forms can be used with the keyboard"
+type = "non-functional"
+risk = 2
+source = "WCAG 2.1.1 Keyboard and 2.4.3 Focus Order"
+acceptance = "Tab moves through the login form in reading order and Enter submits it."
+tests = [
+    "tests/non_functional/usability/test_usability.py::test_tab_key_moves_through_the_login_form_in_reading_order",
+    "tests/non_functional/usability/test_usability.py::test_enter_key_submits_the_login_form",
+]
+
+[[requirement]]
+id = "REQ-USA-02"
+area = "Usability"
+title = "Form fields use the right input type and the password is masked"
+type = "non-functional"
+risk = 2
+source = "Usability practice: HTML input types, WCAG 1.3.5 Identify Input Purpose"
+acceptance = "The registration fields use the expected input types (e-mail, password...), and a password is never shown while typing."
+tests = [
+    "tests/non_functional/usability/test_usability.py::test_password_is_masked_while_typing",
+    "tests/non_functional/usability/test_usability.py::test_registration_fields_have_the_expected_input_types",
+]
+
+[[requirement]]
+id = "REQ-USA-03"
+area = "Usability"
+title = "Pages fit a phone screen"
+type = "non-functional"
+risk = 2
+source = "WCAG 1.4.10 Reflow"
+acceptance = "No page needs horizontal scrolling on a phone-sized window."
+tests = [
+    "tests/non_functional/usability/test_usability.py::test_public_pages_fit_a_phone_screen",
+    "tests/non_functional/usability/test_usability.py::test_private_page_fits_a_phone_screen",
+]
+
+[[requirement]]
+id = "REQ-USA-04"
+area = "Usability"
+title = "Pages run without JavaScript errors or console errors"
+type = "non-functional"
+risk = 2
+source = "Browser console, captured through WebDriver BiDi"
+acceptance = "Loading the public pages raises no uncaught JavaScript error and writes no error to the console."
+tests = [
+    "tests/non_functional/usability/test_usability.py::test_public_pages_throw_no_uncaught_javascript_error",
+    "tests/non_functional/usability/test_usability.py::test_public_pages_write_no_error_to_the_browser_console",
+]
+
+[[requirement]]
+id = "REQ-ROB-01"
+area = "Robustness"
+title = "Boundary, random and very long inputs never break the application"
+type = "non-functional"
+risk = 6
+source = "Error guessing and fuzzing of every form (Hypothesis, Faker)"
+acceptance = "No form answers with a server error (HTTP 5xx) or crashes whatever it receives."
+tests = ["tests/non_functional/robustness/test_form_robustness.py"]
+
+[[requirement]]
+id = "REQ-TST-01"
+area = "Test tooling"
+title = "The test tools themselves are trustworthy"
+type = "non-functional"
+risk = 4
+source = "ISTQB CTAL-TAE: verify the test automation solution"
+acceptance = "The accessibility audit detects a known violation, the console recorder catches a JavaScript error, and elements are still found when every test id is removed."
+tests = [
+    "tests/non_functional/accessibility/test_axe.py::test_the_audit_itself_detects_violations",
+    "tests/non_functional/usability/test_usability.py::test_the_console_recorder_catches_an_uncaught_javascript_error",
+    "tests/non_functional/maintainability/test_selector_fallbacks.py",
+]

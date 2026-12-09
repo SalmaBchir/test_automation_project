@@ -25,6 +25,7 @@ from crm.pages.subscription_page import Offer, SubscriptionPage
 from crm.urls import Urls
 from framework.base_page import BasePage
 from framework.config import Settings
+from framework.plugins.results_log import GHERKIN_KEY
 
 # The Allure step that is open while a Gherkin step runs (closed by the success or error hook).
 _OPEN_STEP = pytest.StashKey[Any]()
@@ -35,6 +36,10 @@ def pytest_bdd_before_step(request: pytest.FixtureRequest, step: Any) -> None:  
     context: Any = allure.step(f"{step.keyword} {step.name}")
     context.__enter__()
     request.node.stash[_OPEN_STEP] = context
+    # The same steps feed the test cases sheet (preconditions, steps, expected result).
+    request.node.stash.setdefault(GHERKIN_KEY, []).append(
+        (step.type, f"{step.keyword} {step.name}")
+    )
 
 
 def _close_step(request: pytest.FixtureRequest, *error: Any) -> None:  # noqa: ANN401
