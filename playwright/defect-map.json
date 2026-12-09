@@ -1,0 +1,11 @@
+{
+  "password-min-7": ["tests/system/authentication/registration.spec.ts"],
+  "duplicate-email": ["tests/system/authentication/registration.spec.ts"],
+  "session-survives-logout": ["tests/system/authentication/access-control.spec.ts"],
+  "reset-link-reusable": ["tests/system/authentication/password-reset.spec.ts"],
+  "no-csrf-check": ["tests/system/non-functional/security.spec.ts"],
+  "xss-reflected-name": ["tests/system/non-functional/security.spec.ts"],
+  "login-user-enumeration": ["tests/system/authentication/login.spec.ts"],
+  "no-cache-control": ["tests/system/non-functional/security.spec.ts"],
+  "open-dashboard": ["tests/system/authentication/access-control.spec.ts"]
+}

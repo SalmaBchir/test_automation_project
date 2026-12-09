@@ -1,0 +1,43 @@
+{
+  "name": "rapidocrm-playwright-tests",
+  "private": true,
+  "description": "Playwright + TypeScript end-to-end tests of the RapidoCRM demo application.",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:smoke": "playwright test --project=chromium --grep @smoke",
+    "test:unit": "vitest run",
+    "test:unit:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test:unit:coverage",
+    "report": "playwright show-report",
+    "merge-reports": "playwright merge-reports --config=merge.config.ts blob-reports",
+    "qa-summary": "tsx scripts/qa-summary.ts",
+    "defect-detection": "tsx scripts/defect-detection.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@faker-js/faker": "10.6.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "dotenv": "18.0.10",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-playwright": "2.12.2",
+    "prettier": "3.10.2",
+    "smol-toml": "1.9.1",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  }
+}
