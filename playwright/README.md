@@ -5,7 +5,7 @@ A second, independent end-to-end framework for the same application as the Selen
 |                  |                                                                                                             |
 | ---------------- | ----------------------------------------------------------------------------------------------------------- |
 | Tests            | 82 end-to-end tests (6 `@smoke`), 25 of the 28 catalogue requirements; 48 unit tests of the supporting code |
-| Browsers         | Chromium, Firefox, WebKit (all three run in GitHub Actions)                                                 |
+| Browsers         | Chromium, Firefox, WebKit: 82 of 82 tests pass in each in GitHub Actions                                    |
 | Defect detection | 9 of 9 injected defects of the demo app caught (see [below](#does-the-suite-catch-defects))                 |
 | Reports          | HTML (with traces), JUnit XML, JSON, QA indicators in the job summary                                       |
 
@@ -131,7 +131,7 @@ Workflows in [`.github/workflows/`](../.github/workflows/); the setup steps are 
 Choices worth knowing:
 
 - **Stability first.** Two workers on the shared runners, one retry (reported as flaky), `forbidOnly`, timeouts on every job, concurrency groups that cancel superseded runs.
-- **Pull requests run all three browsers** because the suite takes about a minute per browser. When it grows, keep Chromium and smoke on pull requests and leave Firefox and WebKit to the nightly run; sharding (`--shard=1/4`) and `merge-reports` are already how the reports are assembled.
+- **Pull requests run all three browsers** because the suite takes under a minute of test time per browser (18 to 46 seconds on the runners). When it grows, keep Chromium and smoke on pull requests and leave Firefox and WebKit to the nightly run; sharding (`--shard=1/4`) and `merge-reports` are already how the reports are assembled.
 - **Least privilege.** `contents: read` only, no secrets, checkout without persisted credentials.
 - **Not done yet** (roadmap): pinning actions to commit SHAs, zizmor and Gitleaks scans, and a real staging deployment to run `workflow_call` against. They are listed here instead of claimed.
 
@@ -139,6 +139,6 @@ Branch protection (pull request required, the **Playwright gate** and the Python
 
 ## Known limits
 
-- Firefox and WebKit could not be run on the machine where this was written (browser downloads are blocked there): their first runs are the GitHub Actions runs.
+- Firefox and WebKit could not be run on the machine where this was written (browser downloads are blocked there): they only run in GitHub Actions.
 - The payment provider (checkout.stripe.com) is stubbed with `page.route`; only the redirect is checked.
 - Automated accessibility (axe-core, WCAG 2.x A/AA, serious and critical) finds part of the problems; the manual campaign is separate.
