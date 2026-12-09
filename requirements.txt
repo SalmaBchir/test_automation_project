@@ -10,3 +10,4 @@ requests==2.34.2
 faker==40.69.0
 allpairspy==2.5.1
 axe-selenium-python==3.0.0
+jsonschema==4.26.0

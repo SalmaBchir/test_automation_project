@@ -6,9 +6,13 @@ Flask==3.1.3
 # Test-management documents (tools/test_management)
 openpyxl==3.1.5
 
+# The OpenAPI document of the demo API must itself be valid
+openapi-spec-validator==0.9.0
+
 # Test tooling
 types-requests==2.33.0.20261030
 types-openpyxl==3.1.5.20261204
+types-jsonschema==4.26.0.20261006
 hypothesis==6.170.35
 pytest-randomly==5.1.0
 pytest-timeout==2.4.0
