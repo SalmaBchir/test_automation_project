@@ -4,7 +4,7 @@ A second, independent end-to-end framework for the same application as the Selen
 
 |                  |                                                                                                                  |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Tests            | 87 end-to-end tests (6 `@smoke`), 27 of the 29 catalogue requirements; 50 component tests of the supporting code |
+| Tests            | 87 end-to-end tests (6 `@smoke`), 27 of the 38 catalogue requirements (the 9 API requirements are verified by the pytest API suite); 50 component tests of the supporting code |
 | Browsers         | Chromium, Firefox, WebKit: 87 of 87 tests pass in each in GitHub Actions (261 runs, 0 flaky)                     |
 | Defect detection | 9 of 9 injected defects of the demo app caught (see [below](#does-the-suite-catch-defects))                      |
 | Reports          | HTML (with traces), JUnit XML, JSON, QA indicators in the job summary                                            |
@@ -89,7 +89,7 @@ ISTQB: the **level** is the folder (`system`, `component`), the **type** (functi
 
 ## One catalogue for both frameworks
 
-`docs/test-management/requirements.toml` lists, for each requirement, the pytest tests (`tests`) and the Playwright spec files (`playwright`) that verify it. Playwright verifies 27 of the 29 requirements: 26 of them are also verified by pytest, and REQ-CMP-01 (compatibility) by Playwright only, because only Playwright runs the same tests in Chromium, Firefox and WebKit. The other two (REQ-ROB-01 property-based fuzzing, REQ-TST-01 the Python framework itself) have no Playwright equivalent.
+`docs/test-management/requirements.toml` lists, for each requirement, the pytest tests (`tests`) and the Playwright spec files (`playwright`) that verify it. Playwright verifies 27 of the 38 requirements: 26 of them are also verified by pytest, and REQ-CMP-01 (compatibility) by Playwright only, because only Playwright runs the same tests in Chromium, Firefox and WebKit. Of the other eleven, two (REQ-ROB-01 property-based fuzzing, REQ-TST-01 the Python framework itself) have no Playwright equivalent and nine (REQ-API-01 to 09) are verified by the pytest API suite, which has no browser.
 
 ```bash
 cd playwright && npm run test:chromium     # writes test-results/results.json
