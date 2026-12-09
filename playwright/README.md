@@ -2,12 +2,12 @@
 
 A second, independent end-to-end framework for the same application as the Selenium suite: **Playwright Test 1.65, TypeScript (strict), Page Object Model, fixtures, Chromium + Firefox + WebKit**. It verifies the same requirements (`docs/test-management/requirements.toml`) with a different tool, so the two suites can be compared and a defect has to slip past both to go unnoticed.
 
-|                  |                                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
+|                  |                                                                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Tests            | 87 end-to-end tests (6 `@smoke`), 27 of the 38 catalogue requirements (the 9 API requirements are verified by the pytest API suite); 50 component tests of the supporting code |
-| Browsers         | Chromium, Firefox, WebKit: 87 of 87 tests pass in each in GitHub Actions (261 runs, 0 flaky)                     |
-| Defect detection | 9 of 9 injected defects of the demo app caught (see [below](#does-the-suite-catch-defects))                      |
-| Reports          | HTML (with traces), JUnit XML, JSON, QA indicators in the job summary                                            |
+| Browsers         | Chromium, Firefox, WebKit: 87 of 87 tests pass in each in GitHub Actions (261 runs, 0 flaky)                                                                                   |
+| Defect detection | 9 of 9 injected defects of the demo app caught (see [below](#does-the-suite-catch-defects))                                                                                    |
+| Reports          | HTML (with traces), JUnit XML, JSON, QA indicators in the job summary                                                                                                          |
 
 ## Run it
 
