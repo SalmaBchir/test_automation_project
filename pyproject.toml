@@ -2,23 +2,29 @@
 minversion = "8.0"
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra --strict-markers --strict-config -p framework.plugins.reporting -p framework.plugins.demo_server"
+addopts = "-ra --strict-markers --strict-config -p framework.plugins.reporting -p framework.plugins.demo_server -p framework.plugins.environment"
 log_level = "INFO"
 timeout = 120  # a hung browser test fails instead of blocking the pipeline
 log_format = "%(asctime)s [%(levelname)-7s] %(name)s: %(message)s"
 log_date_format = "%H:%M:%S"
 markers = [
-    "e2e: browser test that needs a running system under test (added automatically)",
+    "e2e: needs a running system under test (added automatically to everything but unit tests)",
     "smoke: critical-path checks, run first on every change",
     "regression: full functional coverage",
     "negative: invalid input and error handling",
     "ui: static page content (titles, labels, links)",
     "mailbox: needs access to a mailbox (HTTP outbox of the demo app, or IMAP)",
+    "security: black-box security checks (headers, cookies, CSRF, injection, access control)",
+    "a11y: automated accessibility audit (WCAG 2.x A/AA)",
+    "usability: keyboard, responsive layout and browser-console checks",
+    "robustness: boundary and random inputs must never crash the application",
+    "maintainability: how well the tests survive changes of the page (selector fallbacks)",
+    "bdd: Gherkin scenarios (business-readable acceptance tests)",
 ]
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py312"
 extend-exclude = ["reports"]
 
 [tool.ruff.lint]
@@ -39,10 +45,12 @@ convention = "google"
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [
     "S101", "S105", "S106",  # asserts and throw-away test credentials
-    "D",  # test names and one-line docstrings already describe each case
     "PLR0913", "PLR0917", "PLR2004",  # fixtures make long signatures; literals are expected values
 ]
+"tests/unit/**" = ["D"]  # unit test names describe each case
+"tests/acceptance/conftest.py" = ["D103"]  # step names are the Gherkin sentences
 "tests/unit/test_mail_client.py" = ["A002", "ANN401", "ARG002"]  # fakes mirror imaplib signatures
+"tools/*" = ["T201"]  # command-line tools report on stdout/stderr
 "crm/data.py" = ["S105", "S106"]
 "crm/messages/*" = ["S105"]  # UI message texts, not credentials
 "crm/ui_texts/*" = ["S105", "RUF001"]  # UI labels (typographic apostrophes are intentional)
@@ -53,17 +61,17 @@ convention = "google"
 "crm/mailbox.py" = ["S110"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["framework", "crm", "tests", "demo_app"]
+known-first-party = ["framework", "crm", "tests", "demo_app", "tools"]
 
 [tool.mypy]
-python_version = "3.11"
-files = ["framework", "crm", "tests", "demo_app"]
+python_version = "3.12"
+files = ["framework", "crm", "tests", "demo_app", "tools"]
 strict = true
 warn_unreachable = true
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["pytest_html.*"]
+module = ["pytest_html.*", "axe_selenium_python.*", "allpairspy.*"]
 ignore_missing_imports = true
 
 [tool.coverage.run]
