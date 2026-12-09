@@ -251,3 +251,9 @@ def test_nothing_is_written_for_a_collect_only_run_or_an_empty_run(
     pytest_sessionfinish(_session(collect_only=collect_only, records=records), 0)
 
     assert not (tmp_path / "results.json").exists()
+
+
+def test_the_collector_can_be_registered_as_a_plugin_next_to_other_conftest_files() -> None:
+    # pytest keeps registered plugins in sets once two conftest files are loaded (a serial run of
+    # the whole suite): an unhashable collector crashed such a run before the first test.
+    assert len({RunLog(), RunLog()}) == 2

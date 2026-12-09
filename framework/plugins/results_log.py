@@ -74,9 +74,14 @@ class TestRecord:
         }
 
 
-@dataclass
+@dataclass(eq=False)
 class RunLog:
-    """The records of a run, merged on the controller process (registered as a plugin)."""
+    """The records of a run, merged on the controller process (registered as a plugin).
+
+    ``eq=False`` keeps the object hashable (by identity): pytest puts every registered plugin in a
+    set as soon as two directory-level conftest files are loaded, which a serial run of the whole
+    suite does.
+    """
 
     started: datetime = field(default_factory=lambda: datetime.now(UTC))
     deselected: int = 0
