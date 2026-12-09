@@ -20,12 +20,13 @@ pytestmark = [pytest.mark.regression, pytest.mark.negative]
     ],
 )
 def test_already_registered_company(
-    different_identity: bool,
     registered_user_with_company: tuple[UserData, CompanyData],
     subscription_page: SubscriptionPage,
     login_page: LoginPage,
     register_page: RegisterPage,
     register_company_page: RegisterCompanyPage,
+    *,
+    different_identity: bool,
 ) -> None:
     """A company e-mail that is already registered cannot be used by a second account."""
     _, company = registered_user_with_company

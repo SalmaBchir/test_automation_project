@@ -14,7 +14,7 @@ pytestmark = [pytest.mark.regression, pytest.mark.negative]
     [pytest.param(False, id="same-names"), pytest.param(True, id="different-names")],
 )
 def test_already_registered(
-    different_names: bool, registered_user: UserData, register_page: RegisterPage
+    registered_user: UserData, register_page: RegisterPage, *, different_names: bool
 ) -> None:
     """An e-mail address that is already registered cannot be used again."""
     register_page.navigate_back()

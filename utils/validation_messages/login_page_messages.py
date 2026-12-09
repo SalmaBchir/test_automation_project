@@ -2,9 +2,7 @@ from utils.validation_messages.base_messages import BaseMessages
 
 
 class LoginPageMessages(BaseMessages):
-    """
-    Validation messages for the login page
-    """
+    """Validation messages for the login page."""
 
     INVALID_EMAIL = "Le champ E-mail doit contenir une adresse e-mail valide."
     EMPTY_EMAIL = "Le champ E-mail est obligatoire."

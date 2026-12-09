@@ -11,6 +11,7 @@ from utils.config import Settings
 
 
 def build_chrome_options(settings: Settings) -> Options:
+    """Translate :class:`Settings` into Chrome command-line flags and capabilities."""
     options = Options()
     if settings.headless:
         options.add_argument("--headless=new")

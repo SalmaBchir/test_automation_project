@@ -20,6 +20,8 @@ EMAIL_DOMAIN = "example.com"  # reserved domain (RFC 2606): nothing real is ever
 
 @dataclass(frozen=True)
 class UserData:
+    """A user account to register. The password never appears in ``repr`` (so not in logs)."""
+
     lastname: str
     firstname: str
     email: str
@@ -27,6 +29,7 @@ class UserData:
 
     @property
     def password_confirmation(self) -> str:
+        """Confirmation that matches the password."""
         return self.password
 
     def __repr__(self) -> str:
@@ -35,6 +38,8 @@ class UserData:
 
 @dataclass(frozen=True)
 class CompanyData:
+    """A company to register."""
+
     name: str
     email: str
     siret: str
@@ -45,6 +50,7 @@ class DataFactory:
 
     @staticmethod
     def valid_email(local_prefix: str = "qa") -> str:
+        """Return a unique, well-formed address on the reserved ``example.com`` domain."""
         return f"{local_prefix}.{uuid.uuid4().hex[:12]}@{EMAIL_DOMAIN}"
 
     @staticmethod
@@ -54,7 +60,7 @@ class DataFactory:
 
     @staticmethod
     def password() -> str:
-        """A random password that satisfies the policy (>= 8 chars, mixed character classes)."""
+        """Return a random password satisfying the policy (>= 8 chars, mixed character classes)."""
         return "Aa1!" + secrets.token_hex(6)
 
     @staticmethod
@@ -64,6 +70,7 @@ class DataFactory:
 
     @classmethod
     def user(cls, **overrides: str) -> UserData:
+        """Build a valid user; ``overrides`` replace individual fields."""
         user = UserData(
             lastname="Martin",
             firstname="Camille",
@@ -74,6 +81,7 @@ class DataFactory:
 
     @classmethod
     def company(cls, **overrides: str) -> CompanyData:
+        """Build a valid company; ``overrides`` replace individual fields."""
         digits = "".join(secrets.choice(string.digits) for _ in range(14))
         company = CompanyData(name="QA Industries", email=cls.valid_email("company"), siret=digits)
         return replace(company, **overrides)

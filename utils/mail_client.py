@@ -51,6 +51,7 @@ class HttpMailbox:
         self._base_url = base_url
 
     def new_address(self) -> str:
+        """Return a fresh, unique address (the demo outbox accepts any)."""
         return DataFactory.valid_email("reset")
 
     def _fetch(self, address: str) -> list[dict[str, str]]:
@@ -65,6 +66,7 @@ class HttpMailbox:
     def wait_for_reset_link(
         self, address: str, subject_keyword: str, timeout: float = 60, interval: float = 0.5
     ) -> str:
+        """Poll the demo app's outbox until a reset e-mail arrives and return its link."""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             for message in reversed(self._fetch(address)):
@@ -81,6 +83,7 @@ class ImapMailbox:
         self._settings = settings
 
     def new_address(self) -> str:
+        """Return a unique plus-address of the test mailbox."""
         s = self._settings
         return f"{s.address_prefix}+test{uuid.uuid4().hex[:10]}@{s.address_domain}"
 
@@ -93,6 +96,7 @@ class ImapMailbox:
     def wait_for_reset_link(
         self, address: str, subject_keyword: str, timeout: float = 60, interval: float = 5
     ) -> str:
+        """Poll the IMAP mailbox for an unseen reset e-mail and return its link."""
         s = self._settings
         query = f'(UNSEEN SUBJECT "{subject_keyword}" TO "{address}")'
         deadline = time.monotonic() + timeout

@@ -2,9 +2,7 @@ from utils.validation_messages.base_messages import BaseMessages
 
 
 class ForgotPasswordPageMessages(BaseMessages):
-    """
-    validation messages for the forgot password page
-    """
+    """Validation messages for the forgot password page."""
 
     EMPTY_EMAIL = "Le champ E-mail est obligatoire."
     INVALID_EMAIL = "Le champ E-mail doit contenir une adresse e-mail valide."

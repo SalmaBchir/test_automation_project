@@ -6,6 +6,7 @@ from demo_app import create_app
 
 
 def main() -> None:
+    """Start the demo application (``python -m demo_app``)."""
     parser = argparse.ArgumentParser(description="Run the demo application")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=5000)

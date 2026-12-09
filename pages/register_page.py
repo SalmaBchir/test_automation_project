@@ -8,6 +8,7 @@ class RegisterPage(BasePage):
     """User registration page (step 1 of onboarding)."""
 
     def open(self) -> None:
+        """Open the account creation page."""
         self.open_url(Urls.CREATE_ACCOUNT)
 
     def register(
@@ -30,6 +31,7 @@ class RegisterPage(BasePage):
         self.click(RegisterPageLocators.CONTINUE_BUTTON)
 
     def register_user(self, user: UserData) -> None:
+        """Fill and submit the form from a :class:`UserData`."""
         self.register(
             lastname=user.lastname,
             firstname=user.firstname,
@@ -39,6 +41,7 @@ class RegisterPage(BasePage):
         )
 
     def click_login_link(self) -> None:
+        """Follow the link to the login page."""
         self.click(RegisterPageLocators.LOGIN_LINK)
 
     def get_message(self) -> str:
@@ -46,4 +49,5 @@ class RegisterPage(BasePage):
         return self.text_of(RegisterPageLocators.MESSAGE)
 
     def is_registration_successful(self) -> bool:
+        """Whether registration led to the company registration page."""
         return self.wait_for_url(Urls.REGISTER_COMPANY)

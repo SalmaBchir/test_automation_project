@@ -5,6 +5,8 @@ from utils.urls import Urls
 
 
 class RegisterPageLocators:
+    """Locators of the account creation page."""
+
     LASTNAME_FIELD: Locator = (By.XPATH, "//input[@name='nom']")
     FIRSTNAME_FIELD: Locator = (By.XPATH, "//input[@name='prenom']")
     EMAIL_FIELD: Locator = (By.XPATH, "//input[@name='email']")

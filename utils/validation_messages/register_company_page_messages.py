@@ -2,9 +2,7 @@ from utils.validation_messages.base_messages import BaseMessages
 
 
 class RegisterCompanyPageMessages(BaseMessages):
-    """
-    Validation messages for the register company page
-    """
+    """Validation messages for the register company page."""
 
     INVALID_EMAIL = "Le format de l'adresse email est invalide."
     EMPTY_NAME = "Le champ nom est obligatoire."

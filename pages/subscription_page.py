@@ -20,18 +20,24 @@ class SubscriptionPage(AuthenticatedPage):
     """Offer selection page shown after company registration."""
 
     def open(self) -> None:
+        """Open the subscription page."""
         self.open_url(Urls.SUBSCRIPTION)
 
     def is_offer_present(self, offer: Offer) -> bool:
+        """Whether ``offer`` is displayed on the page."""
         return self.is_element_present(SubscriptionPageLocators.offer_title(offer.value))
 
     def select_offer(self, offer: Offer) -> None:
+        """Click the button of ``offer``; fail clearly if it is not displayed."""
         if not self.is_offer_present(offer):
             raise ValueError(f"Offer {offer.value!r} is not displayed on {self.current_url}")
         self.click(SubscriptionPageLocators.offer_button(offer.value))
 
     def is_offer_selection_successful(self, offer: Offer) -> bool:
-        """The free trial goes straight to the dashboard; paid offers go to the payment provider."""
+        """Whether selecting ``offer`` led to the expected page.
+
+        The free trial goes straight to the dashboard; paid offers go to the payment provider.
+        """
         if offer is Offer.ESSAI:
             return self.wait_for_url(Urls.DASHBOARD)
         return self.wait_for_url_containing(PAYMENT_PROVIDER_HOST)

@@ -57,6 +57,7 @@ class Settings:
 
     @property
     def report_title(self) -> str:
+        """Title shown at the top of the HTML report."""
         return f"Automated UI test report | {self.sut_name} | Environment: {self.environment}"
 
     def require_imap(self) -> ImapSettings:
@@ -69,7 +70,7 @@ class Settings:
         return self.imap
 
 
-def _get_bool(env: Mapping[str, str], name: str, default: bool) -> bool:
+def _get_bool(env: Mapping[str, str], name: str, *, default: bool) -> bool:
     raw = env.get(name)
     if raw is None or raw.strip() == "":
         return default
@@ -125,7 +126,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         load_dotenv(PROJECT_ROOT / ".env")
         env = os.environ
 
-    on_ci = _get_bool(env, "CI", False)
+    on_ci = _get_bool(env, "CI", default=False)
     backend = env.get("MAILBOX_BACKEND", "http").strip().lower()
     if backend not in {"http", "imap"}:
         raise ConfigError(f"MAILBOX_BACKEND must be 'http' or 'imap', got {backend!r}")
@@ -134,11 +135,11 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         base_url=_parse_base_url(env.get("BASE_URL") or DEFAULT_BASE_URL),
         sut_name=env.get("SUT_NAME", "RapidoCRM"),
         environment=env.get("ENVIRONMENT", "LOCAL"),
-        headless=_get_bool(env, "HEADLESS", on_ci),
+        headless=_get_bool(env, "HEADLESS", default=on_ci),
         explicit_wait=_get_positive_float(env, "EXPLICIT_WAIT", 10.0),
         page_load_timeout=_get_positive_float(env, "PAGE_LOAD_TIMEOUT", 30.0),
-        ignore_certificate_errors=_get_bool(env, "IGNORE_CERTIFICATE_ERRORS", False),
-        no_sandbox=_get_bool(env, "CHROME_NO_SANDBOX", on_ci),
+        ignore_certificate_errors=_get_bool(env, "IGNORE_CERTIFICATE_ERRORS", default=False),
+        no_sandbox=_get_bool(env, "CHROME_NO_SANDBOX", default=on_ci),
         chromedriver_path=env.get("CHROMEDRIVER_PATH") or None,
         reports_dir=Path(env.get("REPORTS_DIR") or PROJECT_ROOT / "reports"),
         mailbox_backend=backend,

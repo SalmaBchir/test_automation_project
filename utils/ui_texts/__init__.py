@@ -1,3 +1,1 @@
-"""
-Module containing button texts, form labels, and UI text elements.
-"""
+"""Texts (labels, titles, links) displayed by the application."""

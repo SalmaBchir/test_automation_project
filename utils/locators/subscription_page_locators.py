@@ -13,8 +13,10 @@ class SubscriptionPageLocators:
 
     @staticmethod
     def offer_title(offer: str) -> Locator:
+        """Locator of the title of the offer called ``offer``."""
         return (By.XPATH, f"{_OFFER_FORM} and .//h4[{_LOWERCASE_TITLE}='{offer}']]//h4")
 
     @staticmethod
     def offer_button(offer: str) -> Locator:
+        """Locator of the select button of the offer called ``offer``."""
         return (By.XPATH, f"{_OFFER_FORM} and .//h4[{_LOWERCASE_TITLE}='{offer}']]//button")

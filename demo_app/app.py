@@ -35,6 +35,8 @@ MSG_CONFIRMATION_REQUIRED = "Le champ Confirmation du mot de passe est obligatoi
 
 @dataclass
 class Account:
+    """A registered user, plus the company and subscription once onboarding progresses."""
+
     lastname: str
     firstname: str
     password_hash: str
@@ -44,6 +46,8 @@ class Account:
 
 @dataclass
 class Store:
+    """In-memory state of the demo app: accounts, reset tokens and the e-mail outbox."""
+
     accounts: dict[str, Account] = field(default_factory=dict)
     company_emails: set[str] = field(default_factory=set)
     reset_tokens: dict[str, str] = field(default_factory=dict)
@@ -65,6 +69,7 @@ def _valid_email(value: str) -> bool:
 
 
 def create_app(secret_key: str | None = None) -> Flask:
+    """Build the demo application; ``secret_key`` defaults to a random per-process key."""
     app = Flask(__name__)
     app.config["SECRET_KEY"] = secret_key or secrets.token_hex(32)
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"

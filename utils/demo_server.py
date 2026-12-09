@@ -22,6 +22,7 @@ _PROCESS_KEY = pytest.StashKey[subprocess.Popen[bytes]]()
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
+    """Register the ``--demo-app`` option."""
     parser.addoption(
         "--demo-app",
         action="store_true",
@@ -42,6 +43,7 @@ def _wait_until_ready(url: str) -> None:
 
 
 def pytest_configure(config: pytest.Config) -> None:
+    """Start the demo app in a subprocess when ``--demo-app`` is given (never in xdist workers)."""
     if not config.getoption("--demo-app") or hasattr(config, "workerinput"):
         return
     base_url = get_settings().base_url
@@ -67,6 +69,7 @@ def pytest_configure(config: pytest.Config) -> None:
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:
+    """Stop the demo app started by :func:`pytest_configure`."""
     process = config.stash.get(_PROCESS_KEY, None)
     if process is not None:
         process.terminate()

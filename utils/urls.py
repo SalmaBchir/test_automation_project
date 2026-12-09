@@ -4,6 +4,8 @@ from utils.config import get_settings
 
 
 class Urls:
+    """Absolute URLs of the application, built from ``BASE_URL``."""
+
     BASE_URL = get_settings().base_url
     DASHBOARD = f"{BASE_URL}/dashboard"
     LOGIN = f"{BASE_URL}/login"

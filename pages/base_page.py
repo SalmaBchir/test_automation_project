@@ -33,10 +33,12 @@ class BasePage:
     # -- state ---------------------------------------------------------------
     @property
     def title(self) -> str:
+        """Title of the current document."""
         return self.driver.title.strip()
 
     @property
     def current_url(self) -> str:
+        """URL of the current document."""
         return self.driver.current_url.strip()
 
     # -- navigation ----------------------------------------------------------
@@ -53,6 +55,7 @@ class BasePage:
             raise TimeoutException(f"Expected to land on {url!r} but is on {self.current_url!r}")
 
     def navigate_back(self) -> None:
+        """Go back in the browser history and wait for the page to load."""
         self.driver.back()
         self._wait_for_document_ready()
         self.logger.info("Navigated back to %s", self.current_url)
@@ -62,13 +65,15 @@ class BasePage:
         return self._wait_until(ec.url_to_be(url), f"URL {url!r}")
 
     def wait_for_url_containing(self, fragment: str) -> bool:
+        """Wait until the URL contains ``fragment``."""
         return self._wait_until(ec.url_contains(fragment), f"URL containing {fragment!r}")
 
     def is_on_page(self, url: str) -> bool:
-        """Instant check (no waiting): is the browser currently exactly on ``url``?"""
+        """Check, without waiting, whether the browser is exactly on ``url``."""
         return self.current_url == url
 
     def is_login_page_opened(self) -> bool:
+        """Wait for the login page to be displayed."""
         return self.wait_for_url(Urls.LOGIN)
 
     def _wait_until(self, condition: Callable[[WebDriver], object], description: str) -> bool:
@@ -93,6 +98,7 @@ class BasePage:
             raise
 
     def is_element_present(self, locator: Locator) -> bool:
+        """Whether the element becomes visible within the explicit wait."""
         try:
             self.wait.until(ec.visibility_of_element_located(locator))
         except TimeoutException:
@@ -100,6 +106,7 @@ class BasePage:
         return True
 
     def click(self, locator: Locator) -> None:
+        """Click the element once it is clickable."""
         try:
             self.wait.until(ec.element_to_be_clickable(locator)).click()
         except TimeoutException:

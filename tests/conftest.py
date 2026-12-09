@@ -118,7 +118,9 @@ def registered_user_with_company(
 
 @pytest.fixture
 def opened_login_page(
-    registered_user: UserData, register_company_page: RegisterCompanyPage, login_page: LoginPage
+    registered_user: UserData,  # noqa: ARG001 - requested for its side effect
+    register_company_page: RegisterCompanyPage,
+    login_page: LoginPage,
 ) -> LoginPage:
     """The login page, reached from the company page the way a real user would."""
     register_company_page.click_login_link()

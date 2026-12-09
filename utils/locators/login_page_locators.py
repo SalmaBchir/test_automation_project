@@ -5,6 +5,8 @@ from utils.urls import Urls
 
 
 class LoginPageLocators:
+    """Locators of the login page."""
+
     EMAIL_FIELD: Locator = (By.XPATH, "//input[@name='email']")
     PASSWORD_FIELD: Locator = (By.XPATH, "//input[@name='password']")
     LOGIN_BUTTON: Locator = (By.XPATH, "//button[@type='submit']")

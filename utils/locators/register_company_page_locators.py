@@ -5,6 +5,8 @@ from utils.urls import Urls
 
 
 class RegisterCompanyPageLocators:
+    """Locators of the company registration page."""
+
     NAME_FIELD: Locator = (By.XPATH, "//input[@name='nom']")
     EMAIL_FIELD: Locator = (By.XPATH, "//input[@name='email']")
     SIRET_FIELD: Locator = (By.XPATH, "//input[@name='siret']")

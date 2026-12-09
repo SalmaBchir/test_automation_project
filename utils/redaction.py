@@ -30,7 +30,7 @@ def redact_headers(headers: Mapping[str, Any] | None) -> dict[str, Any]:
     }
 
 
-def _redact_json(node: Any) -> Any:
+def _redact_json(node: object) -> object:
     if isinstance(node, dict):
         return {
             key: MASK if str(key).lower() in SENSITIVE_FIELDS else _redact_json(value)
