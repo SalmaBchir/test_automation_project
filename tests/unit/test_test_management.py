@@ -415,12 +415,18 @@ def test_the_defect_report_quotes_the_evidence_of_the_injection_run(tmp_path: Pa
         for key in DEFECTS
     }
     detection["open-dashboard"] = Detection(detected=False, first_failure="", message="")
+    detection["no-csrf-check"] = Detection(
+        detected=True, first_failure="tests/y.py::csrf", message="assert `a` in " + "<html> " * 60
+    )
 
     report = defect_report(results, defects, detection)
 
     assert "8 of 9" in report
     assert "tests/x.py::duplicate-email` with: `AssertionError: nope`" in report
     assert "did not detect this defect" in report
+    csrf_line = next(line for line in report.splitlines() if "tests/y.py::csrf" in line)
+    assert "`a`" not in csrf_line  # a backtick would break the inline code
+    assert csrf_line.endswith(" ...`")  # a long message is shortened
     assert "## DEF-010" in report
     assert "not run in the run used" in report  # the observed defect's test is not in this run
 

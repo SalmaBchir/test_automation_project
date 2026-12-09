@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import textwrap
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,6 +14,7 @@ from tools.test_management.model import KNOWN_DEFECT, Results, ResultsError
 
 DEFECTS_PATH = "docs/test-management/defects.toml"
 DETECTION_PATH = "reports/defect-detection.json"
+MESSAGE_WIDTH = 140
 
 
 @dataclass(frozen=True)
@@ -83,7 +85,10 @@ def _evidence(defect: Defect, detection: dict[str, Detection], results: Results)
             return "No defect-injection run was available when this file was generated."
         if not found.detected:
             return "**The suite did not detect this defect.**"
-        message = f" with: `{found.message}`" if found.message else ""
+        shortened = textwrap.shorten(
+            found.message.replace("`", "'"), MESSAGE_WIDTH, placeholder=" ..."
+        )
+        message = f" with: `{shortened}`" if shortened else ""
         return f"Caught by `{found.first_failure}`{message}"
     case = next((c for c in results.cases if c.node_id == defect.evidence_test), None)
     if case is None or case.verdict != KNOWN_DEFECT:
