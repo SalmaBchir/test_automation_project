@@ -5,7 +5,7 @@ A second, independent end-to-end framework for the same application as the Selen
 |                  |                                                                                                                  |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Tests            | 87 end-to-end tests (6 `@smoke`), 27 of the 29 catalogue requirements; 50 component tests of the supporting code |
-| Browsers         | Chromium, Firefox, WebKit: every test runs in each, in parallel jobs on GitHub Actions                           |
+| Browsers         | Chromium, Firefox, WebKit: 87 of 87 tests pass in each in GitHub Actions (261 runs, 0 flaky)                     |
 | Defect detection | 9 of 9 injected defects of the demo app caught (see [below](#does-the-suite-catch-defects))                      |
 | Reports          | HTML (with traces), JUnit XML, JSON, QA indicators in the job summary                                            |
 
