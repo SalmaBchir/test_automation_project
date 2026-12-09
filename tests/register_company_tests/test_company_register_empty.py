@@ -1,62 +1,38 @@
 import pytest
+
 from pages.register_company_page import RegisterCompanyPage
-from tests.base_test import BaseTest
+from tests.params import BLANK_VALUES
+from utils.assertions import assert_message
+from utils.test_data import DataFactory
+from utils.urls import Urls
 from utils.validation_messages.register_company_page_messages import RegisterCompanyPageMessages
-from utils.users import ValidCompanyData
+
+pytestmark = [
+    pytest.mark.regression,
+    pytest.mark.negative,
+    pytest.mark.usefixtures("registered_user"),
+]
 
 
-class TestCompanyRegisterEmptyFields(BaseTest):
+@pytest.mark.parametrize(
+    ("field", "expected"),
+    [
+        pytest.param("name", RegisterCompanyPageMessages.EMPTY_NAME, id="name"),
+        pytest.param("email", RegisterCompanyPageMessages.EMPTY_EMAIL, id="email"),
+        pytest.param("siret", RegisterCompanyPageMessages.EMPTY_SIRET, id="siret"),
+    ],
+)
+@pytest.mark.parametrize("blank", BLANK_VALUES)
+def test_company_register_blank_required_field(
+    field: str, expected: str, blank: str, register_company_page: RegisterCompanyPage
+) -> None:
+    """Company registration is refused when a required field is empty or whitespace only."""
+    register_company_page.register_company_data(DataFactory.company(**{field: blank}))
 
-
-    @pytest.mark.parametrize("name", ['', '         '])
-    def test_company_register_empty_name(self, name,register_user_fixture):
-        """Verify that company registration fails for an empty or whitespace-only name"""
-        register_company_page = RegisterCompanyPage(self.driver)
-        register_company_page.register_company(name, ValidCompanyData.generate_valid_email(), ValidCompanyData.VALID_SIRET)
-        assert not register_company_page.is_company_registration_successful(), (
-            f"Unexpected company registration success with company name = '{name}'"
-        )
-        error_message = register_company_page.get_register_company_error_message()
-        expected_error = RegisterCompanyPageMessages.EMPTY_NAME
-        assert expected_error in error_message, (
-            f"Validation error mismatch for company name = '{name}'.\n"
-            f"Expected = '{expected_error}'\n"
-            f"Actual = '{error_message}' (normally used for: "
-            f"{RegisterCompanyPageMessages.get_message_type(error_message)})"
-        )
-
-    @pytest.mark.parametrize("email", ['', '         '])
-    def test_company_register_empty_email(self, email,register_user_fixture):
-        """Verify that company registration fails for an empty or whitespace-only email"""
-        register_company_page = RegisterCompanyPage(self.driver)
-        register_company_page.register_company(ValidCompanyData.VALID_NAME, email, ValidCompanyData.VALID_SIRET)
-        register_company_page.set_subscription_required(True)
-        assert not register_company_page.is_company_registration_successful(), (
-            f"Unexpected company registration success with email = '{email}'"
-        )
-        error_message = register_company_page.get_register_company_error_message()
-        expected_error = RegisterCompanyPageMessages.EMPTY_EMAIL
-        assert expected_error in error_message, (
-            f"Validation error mismatch for email = '{email}'.\n"
-            f"Expected = '{expected_error}'\n"
-            f"Actual = '{error_message}' (normally used for: "
-            f"{RegisterCompanyPageMessages.get_message_type(error_message)})"
-        )
-
-    @pytest.mark.parametrize("siret", ['', '         '])
-    def test_company_register_empty_siret(self, siret,register_user_fixture):
-        """Verify that company registration fails for an empty or whitespace-only SIRET"""
-        register_company_page = RegisterCompanyPage(self.driver)
-        register_company_page.register_company(ValidCompanyData.VALID_NAME, ValidCompanyData.generate_valid_email(), siret)
-        register_company_page.set_subscription_required(True)
-        assert not register_company_page.is_company_registration_successful(), (
-            f"Unexpected company registration success with SIRET = '{siret}'"
-        )
-        error_message = register_company_page.get_register_company_error_message()
-        expected_error = RegisterCompanyPageMessages.EMPTY_SIRET
-        assert expected_error in error_message, (
-            f"Validation error mismatch for siret = '{siret}'.\n"
-            f"Expected = '{expected_error}'\n"
-            f"Actual = '{error_message}' (normally used for: "
-            f"{RegisterCompanyPageMessages.get_message_type(error_message)})"
-        )
+    assert_message(
+        register_company_page.get_message(),
+        expected,
+        RegisterCompanyPageMessages,
+        context=f"{field}={blank!r}",
+    )
+    assert register_company_page.is_on_page(Urls.REGISTER_COMPANY)

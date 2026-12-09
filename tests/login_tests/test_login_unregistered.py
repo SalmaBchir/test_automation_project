@@ -1,19 +1,19 @@
+import pytest
+
 from pages.login_page import LoginPage
-from tests.base_test import BaseTest
-from utils.users import ValidUserData
+from utils.assertions import assert_message
+from utils.test_data import DataFactory
+from utils.urls import Urls
+from utils.validation_messages.login_page_messages import LoginPageMessages
 
-class TestLoginUnregistered(BaseTest):
-    def test_login_unregistered(self):
-        """Verify system prevents authentication with unregistered credentials"""
-        login_page = LoginPage(self.driver)
-        login_page.open()
-        unregistered_email = ValidUserData.generate_valid_email()
-        password = ValidUserData.VALID_PASSWORD
-        login_page.login(unregistered_email, password)
-        assert not login_page.is_login_successful(), (
-            "SECURITY FAILURE: System allowed access with unregistered credentials\n"
-            f"Used email: {unregistered_email}\n"
-            f"Used password: {password}\n"
-        )
+pytestmark = [pytest.mark.regression, pytest.mark.negative]
 
 
+def test_login_unregistered(login_page: LoginPage) -> None:
+    """Credentials of an account that does not exist are rejected."""
+    login_page.open()
+
+    login_page.login(DataFactory.valid_email(), DataFactory.password())
+
+    assert_message(login_page.get_message(), LoginPageMessages.WRONG_CREDENTIALS, LoginPageMessages)
+    assert login_page.is_on_page(Urls.LOGIN), "An unregistered user must stay on the login page"

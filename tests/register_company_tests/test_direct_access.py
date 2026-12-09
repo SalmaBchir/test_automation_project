@@ -1,18 +1,16 @@
-from selenium.common import TimeoutException
+import pytest
+
 from pages.register_company_page import RegisterCompanyPage
-from tests.base_test import BaseTest
+from utils.urls import Urls
+
+pytestmark = [pytest.mark.regression, pytest.mark.negative]
 
 
-class TestDirectAccess(BaseTest):
-    def test_direct_access(self):
-        """Verify that direct access to the company registration page is not allowed."""
-        register_company_page = RegisterCompanyPage(self.driver)
-        try:
-            register_company_page.open()
-        except TimeoutException:
-            assert True
-            return
-        assert False, (
-            "Direct access to the company registration page succeeded\n"
-            "but it should have failed."
-        )
+def test_direct_access_requires_login(register_company_page: RegisterCompanyPage) -> None:
+    """Opening the company registration page without being signed in redirects to the login page."""
+    register_company_page.navigate(Urls.REGISTER_COMPANY)
+
+    assert register_company_page.is_login_page_opened(), (
+        f"Anonymous access to the company registration page was not redirected to the login page "
+        f"(on {register_company_page.current_url})"
+    )

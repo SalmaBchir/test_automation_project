@@ -1,62 +1,45 @@
 import pytest
-from pages.reset_password_page import ResetPasswordPage
-from tests.base_test import BaseTest
-from utils.users import ValidUserData, ResetPasswordData
+
+from tests.params import BLANK_VALUES
+from tests.reset_password_tests.conftest import ResetSession
+from utils.assertions import assert_message
+from utils.test_data import DataFactory
 from utils.validation_messages.reset_password_page_messages import ResetPasswordPageMessages
-from tests.reset_password_tests.reset_password_helper import ResetPasswordHelper
+
+pytestmark = [pytest.mark.regression, pytest.mark.negative, pytest.mark.mailbox]
 
 
-class TestResetPasswordEmptyFields(BaseTest):
+@pytest.mark.parametrize("blank", BLANK_VALUES)
+def test_reset_password_blank_new_password(
+    blank: str, reset_password_session: ResetSession
+) -> None:
+    """The reset is refused when the new password is empty or whitespace only."""
+    page = reset_password_session.page
 
-    @pytest.mark.parametrize("password", ['', '        '])
-    def test_reset_password_empty_password(self, password):
-        """
-        Verify that the system rejects password reset attempts when the new password field
-        is empty or contains only whitespace.
-        """
-        email = ResetPasswordData.generate_test_email()
-        ResetPasswordHelper.register_then_request_and_open_password_reset_link(self.driver, email)
+    page.reset_password(blank, DataFactory.password())
 
-        reset_password_page = ResetPasswordPage(self.driver)
-        reset_password_page.reset_password(password, ValidUserData.VALID_PASSWORD)
+    assert_message(
+        page.get_message(),
+        ResetPasswordPageMessages.EMPTY_PASSWORD,
+        ResetPasswordPageMessages,
+        context=f"password {blank!r}",
+    )
+    assert page.is_reset_password_page_opened()
 
-        assert not reset_password_page.is_reset_password_redirection_successful(), (
-            "Unexpected success in reset password redirection with an empty new password.\n"
-            f"Valid email used = '{email}'\n"
-        )
 
-        error_message = reset_password_page.get_reset_error_message()
-        expected_error = ResetPasswordPageMessages.EMPTY_PASSWORD
-        assert expected_error in error_message, (
-            f"Validation error mismatch for empty new password scenario.\n"
-            f"Expected = '{expected_error}'\n"
-            f"Actual = '{error_message}' (normally used for: "
-            f"{ResetPasswordPageMessages.get_message_type(error_message)})"
-        )
+@pytest.mark.parametrize("blank", BLANK_VALUES)
+def test_reset_password_blank_confirmation(
+    blank: str, reset_password_session: ResetSession
+) -> None:
+    """The reset is refused when the confirmation is empty or whitespace only."""
+    page = reset_password_session.page
 
-    @pytest.mark.parametrize("confirmation", ['', '        '])
-    def test_reset_password_empty_confirmation(self, confirmation):
-        """
-        Verify that the system rejects password reset attempts when the new password confirmation field
-        is empty or contains only whitespace.
-        """
-        email = ResetPasswordData.generate_test_email()
-        ResetPasswordHelper.register_then_request_and_open_password_reset_link(self.driver, email)
+    page.reset_password(DataFactory.password(), blank)
 
-        reset_password_page = ResetPasswordPage(self.driver)
-        reset_password_page.reset_password(ValidUserData.VALID_PASSWORD, confirmation)
-
-        assert not reset_password_page.is_reset_password_redirection_successful(), (
-        f"Unexpected reset password redirection success with empty password confirmation\n"
-        f"Valid email used = '{email}'\n"
-        f"Password used = '{ValidUserData.VALID_PASSWORD}'"
-        )
-
-        error_message = reset_password_page.get_reset_error_message()
-        expected_error = ResetPasswordPageMessages.EMPTY_PASSWORD_CONFIRMATION
-        assert expected_error in error_message, (
-            f"Validation error mismatch.\n"
-            f"Expected = '{expected_error}'\n"
-            f"Actual = '{error_message}' (normally used for: "
-            f"{ResetPasswordPageMessages.get_message_type(error_message)})"
-        )
+    assert_message(
+        page.get_message(),
+        ResetPasswordPageMessages.EMPTY_PASSWORD_CONFIRMATION,
+        ResetPasswordPageMessages,
+        context=f"confirmation {blank!r}",
+    )
+    assert page.is_reset_password_page_opened()

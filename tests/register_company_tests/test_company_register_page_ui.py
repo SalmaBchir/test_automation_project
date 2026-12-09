@@ -1,44 +1,32 @@
+import pytest
+
 from pages.register_company_page import RegisterCompanyPage
-from tests.base_test import BaseTest
 from utils.locators.register_company_page_locators import RegisterCompanyPageLocators
-from utils.ui_texts.register_company_page_ui import RegisterCOMPANYPageUI
+from utils.ui_texts.register_company_page_ui import RegisterCompanyPageUI
 
-class TestCompanyRegisterPageUI(BaseTest):
+pytestmark = [
+    pytest.mark.regression,
+    pytest.mark.ui,
+    pytest.mark.usefixtures("registered_user"),
+]
 
-    def test_company_register_page_title(self, register_user_fixture):
-        """Validate the company register page title"""
-        register_company_page = RegisterCompanyPage(self.driver)
+
+class TestCompanyRegisterPageUI:
+    def test_company_register_page_title(self, register_company_page: RegisterCompanyPage) -> None:
+        """The company registration page has the expected title."""
         register_company_page.open()
-        actual_title = register_company_page.get_title()
-        expected_title = RegisterCOMPANYPageUI.REGISTER_COMPANY_PAGE_TITLE
-        assert actual_title == expected_title, (
-            f"REGISTER COMPANY PAGE ERROR\n "
-            f"Expected = '{expected_title}'\n"
-            f"Actual = '{actual_title}'. "
-        )
+        assert register_company_page.title == RegisterCompanyPageUI.REGISTER_COMPANY_PAGE_TITLE
 
-    def test_connection_button_text(self, register_user_fixture):
-        """Validate the accuracy of the 'Connection' button text"""
-        register_company_page = RegisterCompanyPage(self.driver)
+    def test_connection_button_text(self, register_company_page: RegisterCompanyPage) -> None:
+        """The submit button has the expected text."""
         register_company_page.open()
-        element = register_company_page.find_element(RegisterCompanyPageLocators.CONNECTION_BUTTON)
-        actual_text = register_company_page.get_text(element)
-        expected_text = RegisterCOMPANYPageUI.CONNECTION_BUTTON
-        assert actual_text == expected_text, (
-            f"CONNECTION BUTTON TEXT ERROR\n "
-            f"Expected = '{expected_text}'\n"
-            f"Actual = '{actual_text}'. "
-        )
+        actual = register_company_page.text_of(RegisterCompanyPageLocators.CONNECTION_BUTTON)
+        assert actual == RegisterCompanyPageUI.CONNECTION_BUTTON
 
-    def test_login_link_text(self, register_user_fixture):
-        """Validate the accuracy of the login link text"""
-        register_company_page = RegisterCompanyPage(self.driver)
+    def test_login_link_text(self, register_company_page: RegisterCompanyPage) -> None:
+        """The login link has the expected text."""
         register_company_page.open()
-        element = register_company_page.find_element(RegisterCompanyPageLocators.LOGIN_LINK)
-        actual_text = register_company_page.get_text(element)
-        expected_text = RegisterCOMPANYPageUI.LOGIN_LINK
-        assert actual_text == expected_text, (
-            f"LOGIN LINK TEXT ERROR\n "
-            f"Expected = '{expected_text}'\n"
-            f"Actual = '{actual_text}'. "
+        assert (
+            register_company_page.text_of(RegisterCompanyPageLocators.LOGIN_LINK)
+            == RegisterCompanyPageUI.LOGIN_LINK
         )

@@ -1,104 +1,69 @@
 import pytest
+
 from pages.register_page import RegisterPage
-from tests.base_test import BaseTest
+from tests.params import BLANK_VALUES
+from utils.assertions import assert_message
+from utils.test_data import DataFactory
+from utils.urls import Urls
 from utils.validation_messages.register_page_messages import RegisterPageMessages
-from utils.users import ValidUserData
+
+pytestmark = [pytest.mark.regression, pytest.mark.negative]
 
 
-class TestRegisterEmptyFields(BaseTest):
-    @pytest.mark.parametrize("lastname", ['','         '])
-    def test_register_empty_lastname(self, lastname):
-        """Verify that user registration fails for an empty or whitespace-only last name"""
-        register_page = RegisterPage(self.driver)
+class TestRegisterEmptyFields:
+    @pytest.mark.parametrize(
+        ("field", "expected"),
+        [
+            pytest.param("lastname", RegisterPageMessages.EMPTY_LASTNAME, id="lastname"),
+            pytest.param("firstname", RegisterPageMessages.EMPTY_FIRSTNAME, id="firstname"),
+            pytest.param("email", RegisterPageMessages.EMPTY_EMAIL, id="email"),
+        ],
+    )
+    @pytest.mark.parametrize("blank", BLANK_VALUES)
+    def test_register_blank_required_field(
+        self, field: str, expected: str, blank: str, register_page: RegisterPage
+    ) -> None:
+        """Registration is refused when a required text field is empty or whitespace only."""
         register_page.open()
-        valid_email = ValidUserData.generate_valid_email()
-        register_page.register(lastname, ValidUserData.VALID_FIRSTNAME,valid_email,ValidUserData.VALID_PASSWORD,ValidUserData.VALID_PASSWORD)
-        assert not register_page.is_registration_successful(), (
-            f"Unexpected user registration success with last name = '{lastname}'\n"
-            f"Valid email used = '{valid_email}'"
+        register_page.register_user(DataFactory.user(**{field: blank}))
+
+        assert_message(
+            register_page.get_message(),
+            expected,
+            RegisterPageMessages,
+            context=f"{field}={blank!r}",
         )
-        error_message = register_page.get_register_error_message()
-        expected_error = RegisterPageMessages.EMPTY_LASTNAME
-        assert expected_error in error_message, (
-            f"Validation error mismatch for last name = '{lastname}'.\n"
-            f"Expected = '{expected_error}'\n"
-            f"Actual = '{error_message}'"
+        assert register_page.is_on_page(Urls.CREATE_ACCOUNT)
+
+    @pytest.mark.parametrize("blank", BLANK_VALUES)
+    def test_register_blank_password(self, blank: str, register_page: RegisterPage) -> None:
+        """Registration is refused when the password (and its confirmation) is blank."""
+        register_page.open()
+        register_page.register_user(DataFactory.user(password=blank))
+
+        assert_message(
+            register_page.get_message(),
+            RegisterPageMessages.EMPTY_PASSWORD,
+            RegisterPageMessages,
+            context=f"password {blank!r}",
+        )
+        assert register_page.is_on_page(Urls.CREATE_ACCOUNT)
+
+    def test_register_empty_password_confirmation(self, register_page: RegisterPage) -> None:
+        """Registration is refused when the password confirmation is left empty."""
+        user = DataFactory.user()
+        register_page.open()
+        register_page.register(
+            lastname=user.lastname,
+            firstname=user.firstname,
+            email=user.email,
+            password=user.password,
+            password_confirmation="",
         )
 
-    @pytest.mark.parametrize("firstname", ['', '        '])
-    def test_register_empty_firstname(self, firstname):
-        """Verify that user registration fails for an empty or whitespace-only first name"""
-        register_page = RegisterPage(self.driver)
-        register_page.open()
-        valid_email = ValidUserData.generate_valid_email()
-        register_page.register(ValidUserData.VALID_LASTNAME, firstname, valid_email, ValidUserData.VALID_PASSWORD, ValidUserData.VALID_PASSWORD)
-        assert not register_page.is_registration_successful(), (
-            f"Unexpected user registration success with first name = '{firstname}'\n"
-            f"Valid email used = '{valid_email}'"
+        assert_message(
+            register_page.get_message(),
+            RegisterPageMessages.INVALID_PASSWORD_CONFIRMATION,
+            RegisterPageMessages,
         )
-        error_message = register_page.get_register_error_message()
-        expected_error = RegisterPageMessages.EMPTY_FIRSTNAME
-        assert expected_error in error_message, (
-            f"Validation error mismatch for first name = '{firstname}.\n"
-            f"Expected = '{expected_error}'\n"
-            f"Actual = '{error_message}'"
-        )
-
-    @pytest.mark.parametrize("email", ['','        '])
-    def test_register_empty_email(self, email):
-        """Verify that user registration fails for an empty or whitespace-only email"""
-        register_page = RegisterPage(self.driver)
-        register_page.open()
-        register_page.register(ValidUserData.VALID_LASTNAME, ValidUserData.VALID_FIRSTNAME, email,
-                            ValidUserData.VALID_PASSWORD, ValidUserData.VALID_PASSWORD)
-        assert not register_page.is_registration_successful(), (
-            f"Unexpected user registration success with email = '{email}'"
-        )
-        error_message = register_page.get_register_error_message()
-        expected_error = RegisterPageMessages.EMPTY_EMAIL
-        assert expected_error in error_message, (
-            f"Validation error mismatch for email = '{email}'.\n"
-            f"Expected = '{expected_error}'\n"
-            f"Actual = '{error_message}'"
-        )
-
-    @pytest.mark.parametrize("password",['','        '])
-    def test_register_empty_password(self, password):
-        """Verify that user registration fails for an empty or whitespace-only password"""
-        register_page = RegisterPage(self.driver)
-        register_page.open()
-        valid_email = ValidUserData.generate_valid_email()
-        register_page.register(ValidUserData.VALID_LASTNAME, ValidUserData.VALID_FIRSTNAME, valid_email, password,
-                            password)
-        assert not register_page.is_registration_successful(), (
-            f"Unexpected user registration success with password = '{password}'\n"
-            f"Valid email used = '{valid_email}'"
-        )
-        error_message = register_page.get_register_error_message()
-        expected_error = RegisterPageMessages.EMPTY_PASSWORD
-        assert expected_error in error_message, (
-            f"Validation error mismatch for password = '{password}'.\n"
-            f"Expected = '{expected_error}'\n"
-            f"Actual = '{error_message}'"
-        )
-
-    def test_register_empty_confirm_password(self):
-        """Verify that registration fails if the password confirmation field is empty"""
-        register_page = RegisterPage(self.driver)
-        register_page.open()
-        valid_email = ValidUserData.generate_valid_email()
-        valid_password = ValidUserData.VALID_PASSWORD
-        register_page.register(ValidUserData.VALID_LASTNAME, ValidUserData.VALID_FIRSTNAME, valid_email,
-                            valid_password, "")
-        assert not register_page.is_registration_successful(),(
-            f"Unexpected user registration success with empty password confirmation\n"
-            f"Valid email used = '{valid_email}'\n"
-            f"Valid password used = '{valid_password}'"
-        )
-        error_message = register_page.get_register_error_message()
-        expected_error = RegisterPageMessages.INVALID_PASSWORD_CONFIRMATION
-        assert expected_error in error_message, (
-            f"Validation error mismatch.\n"
-            f"Expected = '{expected_error}'\n"
-            f"Actual = '{error_message}'"
-        )
+        assert register_page.is_on_page(Urls.CREATE_ACCOUNT)

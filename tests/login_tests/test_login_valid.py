@@ -1,94 +1,69 @@
+import pytest
+
+from pages.dashboard_page import DashboardPage
 from pages.login_page import LoginPage
 from pages.register_company_page import RegisterCompanyPage
-from pages.subscription_page import SubscriptionPage
-from tests.base_test import BaseTest
-from utils.urls import Urls
+from pages.subscription_page import Offer, SubscriptionPage
+from utils.test_data import CompanyData, UserData
+
+pytestmark = [pytest.mark.smoke, pytest.mark.regression]
 
 
-class TestLoginValid(BaseTest):
-
-    def test_login_valid_before_company(self, register_user_fixture):
-        """
-        Verify that a registered user without a company can log in
-        and is redirected to the company registration page.
-        """
-        register_company_page = RegisterCompanyPage(self.driver)
+class TestLoginValid:
+    def test_login_valid_before_company(
+        self,
+        registered_user: UserData,
+        register_company_page: RegisterCompanyPage,
+        login_page: LoginPage,
+    ) -> None:
+        """A registered user without a company logs in and is sent to the company registration."""
         register_company_page.click_login_link()
+        assert login_page.is_login_page_opened(), f"Login page not opened: {login_page.current_url}"
 
-        assert register_company_page.is_login_page_opened(), (
-            "Redirection to the login page by clicking the 'login' link failed.\n"
-            f"Expected URL is = '{Urls.LOGIN}'\n"
-            f"Actual URL is = '{register_company_page.get_current_url()}'"
+        login_page.login(registered_user.email, registered_user.password)
+
+        assert login_page.is_redirected_to_company_registration(), (
+            f"Login of {registered_user.email} did not reach the company registration page "
+            f"(on {login_page.current_url})"
         )
 
-        login_page = LoginPage(self.driver)
-        valid_email = register_user_fixture["email"]
-        valid_password = register_user_fixture["password"]
-
-        login_page.login(valid_email, valid_password)
-
-        assert login_page.is_login_before_company_successful(), (
-            "Login failed for a newly registered user without a company.\n"
-            f"- Email used = '{valid_email}'\n"
-            f"- Password used = '{valid_password}'\n"
-            f"Current URL is = '{login_page.get_current_url()}'"
-        )
-
-    def test_login_valid_unsubscribed_user(self, register_user_and_company_fixture):
-        """
-        Verify that a registered unsubscribed user with a registered company can log in
-        and is redirected to the subscription page.
-        """
-        subscription_page = SubscriptionPage(self.driver)
+    def test_login_valid_unsubscribed_user(
+        self,
+        registered_user_with_company: tuple[UserData, CompanyData],
+        subscription_page: SubscriptionPage,
+        login_page: LoginPage,
+    ) -> None:
+        """A user with a company but no subscription logs in and lands on the subscription page."""
+        user, _ = registered_user_with_company
         subscription_page.logout()
+        assert subscription_page.is_logout_successful(), "Precondition failed: logout"
 
-        assert subscription_page.is_logout_successful(), (
-            "Logout failed.\n"
-            "As a result, the login test cannot proceed."
+        login_page.login(user.email, user.password)
+
+        assert login_page.is_redirected_to_subscription(), (
+            f"Login of {user.email} did not reach the subscription page "
+            f"(on {login_page.current_url})"
         )
 
-        login_page = LoginPage(self.driver)
-        user_data, _ = register_user_and_company_fixture
-        valid_email = user_data["email"]
-        valid_password = user_data["password"]
-
-        login_page.login(valid_email, valid_password)
-
-        assert login_page.is_login_successful(), (
-            "Login failed for a registered user with a company before subscription.\n"
-            f"- Email used = '{valid_email}'\n"
-            f"- Password used =  '{valid_password}'\n"
-            f"Current URL = '{login_page.get_current_url()}'"
+    def test_login_valid_subscribed_user(
+        self,
+        registered_user_with_company: tuple[UserData, CompanyData],
+        subscription_page: SubscriptionPage,
+        dashboard_page: DashboardPage,
+        login_page: LoginPage,
+    ) -> None:
+        """A subscribed user logs in and lands on the dashboard."""
+        user, _ = registered_user_with_company
+        subscription_page.select_offer(Offer.ESSAI)
+        assert subscription_page.is_offer_selection_successful(Offer.ESSAI), (
+            "Selecting the trial offer did not reach the dashboard "
+            f"(on {subscription_page.current_url})"
         )
+        dashboard_page.logout()
+        assert dashboard_page.is_logout_successful(), "Precondition failed: logout"
 
-    def test_login_valid_subscribed_user(self, register_user_and_company_fixture):
-        """
-        Verify that a registered subscribed user with a registered company can log in
-        and is redirected to the dashboard.
-        """
-        subscription_page = SubscriptionPage(self.driver)
-        subscription_page.select_offer("essai")
+        login_page.login(user.email, user.password)
 
-        assert subscription_page.is_offer_selection_successful("essai"), (
-            "Redirection failed after selecting 'essai' offer.\n"
-            f"Current URL is = '{subscription_page.get_current_url()}'"
-        )
-
-        subscription_page.logout()
-        assert subscription_page.is_logout_successful(), (
-            "Logout failed.\n"
-            "As a result, the login test cannot proceed."
-        )
-        login_page = LoginPage(self.driver)
-        user_data, _ = register_user_and_company_fixture
-        valid_email = user_data["email"]
-        valid_password = user_data["password"]
-
-        login_page.login(valid_email, valid_password)
-        login_page.set_subscription_required(False)
-        assert login_page.is_login_successful(), (
-            "Login failed for a subscribed user\n"
-            f"- Email used = '{valid_email}'\n"
-            f"- Password used =  '{valid_password}'\n"
-            f"Current URL = '{login_page.get_current_url()}'"
+        assert login_page.is_redirected_to_dashboard(), (
+            f"Login of {user.email} did not reach the dashboard (on {login_page.current_url})"
         )

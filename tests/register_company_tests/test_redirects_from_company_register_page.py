@@ -1,15 +1,14 @@
-from tests.base_test import BaseTest
-from utils.urls import Urls
+import pytest
+
 from pages.register_company_page import RegisterCompanyPage
 
-class TestRedirectsFromCompanyRegisterPage(BaseTest):
-    def test_navigate_to_login_page(self,register_user_fixture):
-        """Verify that clicking the Login link on the company registration page
-        navigates to the login page."""
-        register_company_page = RegisterCompanyPage(self.driver)
-        register_company_page.click_login_link()
-        assert register_company_page.is_login_page_opened(), (
-            f"Redirection to the login page failed\n"
-            f"Expected URL is = '{Urls.LOGIN}'\n"
-            f"- Current URL is = '{register_company_page.get_current_url()}'"
-        )
+pytestmark = pytest.mark.regression
+
+
+@pytest.mark.usefixtures("registered_user")
+def test_navigate_to_login_page(register_company_page: RegisterCompanyPage) -> None:
+    """The login link on the company registration page opens the login page."""
+    register_company_page.click_login_link()
+    assert register_company_page.is_login_page_opened(), (
+        f"Landed on {register_company_page.current_url}"
+    )
