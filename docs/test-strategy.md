@@ -7,40 +7,75 @@ Short, ISTQB-style description of what is tested, how test cases are designed, a
 | In scope | Out of scope |
 |---|---|
 | Account creation (user, then company), login, forgot/reset password, subscription offer selection | Payment on the provider's page (only the redirect is checked) |
-| Field validation, error messages, redirects, access control of protected pages | Performance, load, accessibility, cross-browser (Chrome only) |
-| Secrets handling inside the test framework itself | Security testing of the application (this is functional automation) |
+| Field validation, error messages, redirects, access control of protected pages | Performance and load, cross-browser (Chrome only) |
+| Black-box security checks: headers, cookies, CSRF, injection, access control, session handling | Penetration testing, authenticated scanning, infrastructure |
+| Accessibility (WCAG 2.x A/AA, automated), keyboard use, responsive layout, browser console | Manual accessibility review with assistive technology |
+| Secrets handling inside the test framework itself | |
 
 **Test object:** the web application *RapidoCRM*, no longer reachable. The suite therefore runs against a small **demo app** (`demo_app/`) that reproduces the same screens, field names, validation rules and French messages. Point `BASE_URL` at any compatible environment to reuse the tests.
 
-## 2. Test design techniques
+## 2. Black-box test design techniques
+
+The tests only use what a user or an attacker can see (pages, HTTP responses, cookies): no access to the application's code or database.
 
 | Technique | Where it is applied |
 |---|---|
 | Equivalence partitioning | E-mail format (valid / missing `@` / missing domain / spaces), empty vs. filled required fields |
 | Boundary value analysis | Password length: 7 characters rejected, 8 accepted (`MIN_PASSWORD_LENGTH`) |
 | Decision table | Registration form: each required field empty in turn, then all empty; mismatching confirmation |
-| State transition | Registered → logged in → company created → offer selected |
-| Error guessing | Already-registered e-mail or company, direct access to a protected URL without a session |
+| Pairwise (combinatorial) | `tests/functional/combinatorial/`: 5 fields × their classes reduced to 14 cases by `allpairspy`, each with an expected-result oracle |
+| State transition | Account stage (anonymous → registered → company created → subscribed) × page: who may open what (`tests/non_functional/security/test_access_control.py`) |
+| Error guessing | Already-registered e-mail or company, direct URL access, back button after logout, reused reset link, deleted session cookie |
+| Robustness (fuzzing) | `tests/non_functional/robustness/`: boundary and random strings (Hypothesis, Faker) must never produce a server error |
+| Security (black-box) | Security headers and CSP, cookie flags, CSRF, XSS and SQL-injection payloads, user enumeration, session replay after logout, single-use reset link |
+| Accessibility | axe-core (WCAG 2.x A/AA) on every public page |
+| Usability | Keyboard-only navigation, no horizontal scroll on small screens, no JavaScript errors in the console |
+| Exploratory | Time-boxed charters in [exploratory-charters.md](exploratory-charters.md) |
 
-## 3. Prioritisation (risk-based)
+### Business-readable scenarios (Cucumber / Gherkin)
 
-Markers select the depth of a run: `pytest -m smoke` (5 tests, minutes of feedback), `-m regression` (full functional set), `-m negative` (error paths), `-m ui` (static page content), `-m mailbox` (needs a mailbox backend). Every browser test also carries `e2e`.
+`tests/acceptance/` holds 31 acceptance scenarios in French (`# language: fr`), run by `pytest-bdd` with `pytest -m bdd`. Gherkin is used where a non-technical reader should be able to check the rule (registration, login, access control, password reset, full journey). Technical checks (headers, fuzzing, accessibility) stay in plain pytest: Gherkin adds nothing there. Step definitions reuse the same page objects, so there is one implementation per action.
 
-Highest risk, hence smoke: login with valid credentials, registration, company creation, subscription, password reset.
+## 3. Prioritisation (risk-based, see [risk-assessment.md](risk-assessment.md))
+
+Markers select the depth of a run: `pytest -m smoke` (5 tests, minutes of feedback), `-m regression` (full functional set), `-m negative` (error paths), `-m ui` (static page content), `-m mailbox` (needs a mailbox backend), `-m bdd`, `-m security`, `-m a11y`, `-m usability`, `-m robustness`. Every browser test also carries `e2e`.
+
+Highest risk, hence smoke (the ratings are in [risk-assessment.md](risk-assessment.md)): login with valid credentials, registration, company creation, subscription, password reset.
 
 ## 4. Traceability
 
-| Feature | Tests | Folder |
+| Feature / quality | Tests | Folder |
 |---|---|---|
 | Login | 15 | `tests/functional/login/` |
 | User registration | 22 | `tests/functional/register_user/` |
 | Company registration | 17 | `tests/functional/register_company/` |
 | Forgot / reset password | 14 | `tests/functional/reset_password/` |
-| Framework (config, redaction, drivers, mail, reporting, demo app), incl. property-based tests | 105 unit tests | `tests/unit/` |
+| Registration, pairwise combinations | 14 | `tests/functional/combinatorial/` |
+| Security (black-box) | 45 | `tests/non_functional/security/` |
+| Session handling (back button, several tabs, cookie deleted) | 4 | `tests/functional/session/` |
+| Complete customer journeys through the UI only | 2 | `tests/functional/journeys/` |
+| Accessibility (WCAG 2.x A/AA) | 9 | `tests/non_functional/accessibility/` |
+| Usability (keyboard, responsive, console and JavaScript errors) | 15 | `tests/non_functional/usability/` |
+| Robustness (boundaries, random input) | 8 | `tests/non_functional/robustness/` |
+| Maintainability of the tests (selector fallbacks) | 3 | `tests/non_functional/maintainability/` |
+| Acceptance scenarios in French (Gherkin) | 31 | `tests/acceptance/` |
+| Framework (config, HTTP client, redaction, drivers, mail, reporting, demo app, defect tool), incl. property-based tests | 264 unit tests | `tests/unit/` |
 
-## 5. Test data
+## 5. Test data and stability policy
 
-Generated per test by `DataFactory` with unique, throw-away values (reserved `example.com` domain), so tests are independent: they run in parallel (`-n 4`) and in random order (`pytest-randomly`), each with a 120 s timeout. Real credentials never appear in the repository: they come from the environment (see `.env.example`) and are masked in logs, network captures and report output.
+Data are generated per test (`DataFactory`, Faker `fr_FR`) with unique, throw-away values (reserved `example.com` domain), so tests are independent. Real credentials never appear in the repository: they come from the environment (see `.env.example`) and are masked in logs, network captures and report output.
+
+| Risk | Measure |
+|---|---|
+| Slow, fragile set-up through the UI | Preconditions are created through HTTP (`AppClient`) and the session cookie is injected into the browser (`browser_session` fixture); the UI is only used for what is being tested |
+| Timing problems | Explicit waits only, never `sleep`; a click or a typing is retried (max 3) **only** on `StaleElementReference` / `ElementClickIntercepted`, never on `NoSuchElement`, which would hide a defect or a wrong locator |
+| Reading a page that is still being replaced | `wait_for_texts_of` waits for the new content before reading it (a race found and fixed while stabilising the suite) |
+| Order dependence, shared state | Parallel (`-n 4`) and random order (`pytest-randomly`); a 120 s timeout per test |
+| Browser crash, grid hiccup | CI re-runs a test once, **only** for driver-level errors (`--only-rerun`); assertion errors are never re-run |
+| Flaky tests staying unnoticed | Scheduled job repeating the suite three times in random order, without re-run |
+| Slow diagnosis | On failure: screenshot, browser network log, step log and a **redacted** DOM snapshot (form values and reset tokens removed) |
+| Locked to one local browser | `SELENIUM_REMOTE_URL` runs the same tests on a Selenium Grid or a container |
+| Dependencies ageing | Dependabot (pip and Actions), `pip-audit`, dependency review on pull requests, CodeQL |
 
 ## 6. Environments
 
@@ -56,10 +91,50 @@ Each run writes a self-contained HTML report to `reports/`. On failure the frame
 
 ## 8. Exit criteria
 
-Merge only when lint, type checks, unit tests (coverage ≥ 80 %), security scans and the E2E suite are green. The E2E suite also runs every weekday morning to catch regressions and flaky tests.
+Merge only when lint, type checks, unit tests (coverage ≥ 80 %), security scans, the E2E suite and the defect-detection job are green. The E2E suite also runs every weekday morning, with the flakiness check.
 
-## 9. Known limitations and observations
+## 9. Do the tests really detect defects? (defect injection)
+
+A green suite proves little if it would stay green on a broken application. `python -m tools.defect_detection` starts the demo app **with one deliberate defect at a time** (`DEMO_APP_DEFECTS=<id>`) and runs the tests meant to catch it. A baseline run on the correct application must pass first, so a detection cannot be a false alarm. The job fails if a defect is missed.
+
+| Injected defect | What is wrong | Caught by (first failing test) |
+|---|---|---|
+| `password-min-7` | a 7-character password is accepted | `test_register_invalid.py::…test_register_password_below_minimum_length[7-chars]` |
+| `duplicate-email` | an already registered e-mail can register again | `test_already_registered.py::test_already_registered` |
+| `session-survives-logout` | logging out does not end the session | `test_session.py::test_back_button_after_logout_does_not_show_the_private_page` |
+| `reset-link-reusable` | a reset link works several times | `test_password_reset_security.py::test_reset_link_can_only_be_used_once` |
+| `no-csrf-check` | forms accepted without a CSRF token | `test_http_hardening.py::test_form_without_csrf_token_is_rejected` |
+| `xss-reflected-name` | submitted values echoed unescaped | `test_injection.py::test_reflected_values_are_escaped` |
+| `login-user-enumeration` | login tells unknown e-mails from wrong passwords | `test_injection.py::test_login_does_not_reveal_whether_an_email_is_registered` |
+| `no-cache-control` | private pages can be cached | `test_http_hardening.py::test_private_pages_are_never_cached` |
+| `open-dashboard` | dashboard reachable without signing in | `test_access_control.py::test_access_depends_on_how_far_the_account_has_progressed` |
+
+Result of the last local run: 9 of 9 defects detected.
+
+## 10. Alignment with Selenium's recommendations
+
+Checked against the *Test practices* section of the Selenium documentation (encouraged and discouraged behaviours) and its WebDriver BiDi pages.
+
+| Recommendation | Status | Where |
+|---|:-:|---|
+| Page object models, without assertions inside | applied | `crm/pages/` |
+| Domain-specific language | applied | intent-named page methods; Gherkin scenarios in French |
+| Generate application state without the UI | applied | `crm/client.py`, `browser_session` fixture |
+| Mock external services | applied | mailbox read through the demo app's HTTP outbox; payment out of scope |
+| Improved reporting | applied | HTML report, screenshot, network, console and DOM artifacts |
+| Avoid sharing state, test independence | applied | unique data per test, random order, parallel runs |
+| Sound locators | applied | `data-testid` first, semantic fallback, policy enforced by a test |
+| Fresh browser per test | applied | `driver` fixture |
+| Fluent API | not applied | page methods return nothing; chaining would add little here |
+| Prefer WebDriver BiDi to the DevTools protocol | partly | console and JavaScript errors use BiDi; the network log still uses the driver's performance log because BiDi network events are not reliable enough in the Python bindings yet |
+| Do not test e-mail, HTTP status codes or captchas through the browser | applied | mailbox and status codes go through `AppClient`; no captcha |
+| No dependency between tests, no performance or link-spidering tests with Selenium | applied | out of scope list in §1 |
+
+Standards used for the structure of this work: ISTQB CTFL 4.0 (test design techniques, risk-based testing), ISTQB CTAL-TAE v2.0 (architecture and automation practices, see [automation-architecture.md](automation-architecture.md)).
+
+## 11. Known limitations and observations
 
 - The demo app is a re-creation: passing here does not prove the real RapidoCRM behaves identically. A few behaviours (message for an unregistered login, redirect of anonymous users to `/login`) are assumptions from the original tests and could not be re-verified.
-- The "forgot password" screen answers differently for unknown and known addresses. On a real product this lets an attacker enumerate accounts; the test documents the current behaviour, and it would be worth raising as a finding.
-- Chrome only; no visual or accessibility checks.
+- The "forgot password" screen answers differently for unknown and known addresses. On a real product this lets an attacker enumerate accounts; the test is a strict `xfail` that documents the current behaviour, and it would be worth raising as a finding.
+- Chrome only. Automated accessibility checks only find part of the possible problems; they do not replace a manual review.
+- The security tests are black-box checks of common weaknesses, not a penetration test.
