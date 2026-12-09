@@ -120,7 +120,7 @@ jobs:
         run: python -m tools.test_management --output reports/test-management
       - name: Upload the reports (Allure report, results, JUnit XML, test-management documents)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-reports
           path: reports/
@@ -168,7 +168,7 @@ jobs:
         run: pytest --demo-app -n 4 -m e2e
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flaky-check-reports-${{ matrix.run }}
           path: reports/
