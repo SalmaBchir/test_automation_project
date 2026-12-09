@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 import string
 from urllib.parse import urlencode
 
@@ -11,7 +10,6 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from crm.data import MIN_PASSWORD_LENGTH, DataFactory
-from framework.plugins.reporting import artifact_name
 from framework.redaction import MASK, redact_headers, redact_post_data
 
 # Long enough that it cannot appear by chance in the fixed, non-secret parts of a body.
@@ -34,13 +32,6 @@ def test_nested_json_secrets_never_survive_redaction(secret: str) -> None:
 def test_sensitive_headers_are_masked_whatever_their_case(secret: str, header: str) -> None:
     for name in (header, header.upper(), header.title()):
         assert redact_headers({name: secret}) == {name: MASK}
-
-
-@given(st.text())
-def test_artifact_names_are_always_filesystem_safe(nodeid: str) -> None:
-    name = artifact_name(nodeid)
-    assert re.fullmatch(r"[A-Za-z0-9_.-]*", name)
-    assert len(name) <= 120
 
 
 def test_generated_passwords_always_satisfy_the_policy() -> None:

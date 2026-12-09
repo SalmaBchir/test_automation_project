@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Any
 
+import allure
 import pytest
 from pytest_bdd import given, parsers, then, when
 from selenium.webdriver.remote.webdriver import WebDriver
@@ -23,6 +25,39 @@ from crm.pages.subscription_page import Offer, SubscriptionPage
 from crm.urls import Urls
 from framework.base_page import BasePage
 from framework.config import Settings
+from framework.plugins.results_log import GHERKIN_KEY
+
+# The Allure step that is open while a Gherkin step runs (closed by the success or error hook).
+_OPEN_STEP = pytest.StashKey[Any]()
+
+
+def pytest_bdd_before_step(request: pytest.FixtureRequest, step: Any) -> None:  # noqa: ANN401
+    """Show every Gherkin step (Soit / Quand / Alors) as a step of the Allure report."""
+    context: Any = allure.step(f"{step.keyword} {step.name}")
+    context.__enter__()
+    request.node.stash[_OPEN_STEP] = context
+    # The same steps feed the test cases sheet (preconditions, steps, expected result).
+    request.node.stash.setdefault(GHERKIN_KEY, []).append(
+        (step.type, f"{step.keyword} {step.name}")
+    )
+
+
+def _close_step(request: pytest.FixtureRequest, *error: Any) -> None:  # noqa: ANN401
+    context = request.node.stash.get(_OPEN_STEP, None)
+    if context is not None:
+        del request.node.stash[_OPEN_STEP]
+        context.__exit__(*(error or (None, None, None)))
+
+
+def pytest_bdd_after_step(request: pytest.FixtureRequest) -> None:
+    """Close the Allure step of a Gherkin step that passed."""
+    _close_step(request)
+
+
+def pytest_bdd_step_error(request: pytest.FixtureRequest, exception: BaseException) -> None:
+    """Close the Allure step of a Gherkin step that failed, so it is marked as failed."""
+    _close_step(request, type(exception), exception, exception.__traceback__)
+
 
 STAGES = {
     "inscrit": AccountStage.REGISTERED,

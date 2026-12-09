@@ -26,6 +26,7 @@ from framework.browser import create_driver
 from framework.config import Settings, get_settings
 from framework.console import ConsoleRecorder, recorder_for
 from framework.errors import ConfigError
+from framework.plugins.reporting import DRIVER_KEY
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
@@ -44,9 +45,10 @@ def settings() -> Settings:
 
 
 @pytest.fixture
-def driver(settings: Settings) -> Iterator[WebDriver]:
+def driver(settings: Settings, request: pytest.FixtureRequest) -> Iterator[WebDriver]:
     """A fresh browser per test. The reporting plugin reads it to capture failure evidence."""
     browser = create_driver(settings)
+    request.node.stash[DRIVER_KEY] = browser
     yield browser
     browser.quit()
 

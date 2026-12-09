@@ -22,3 +22,4 @@ htmlcov/
 .idea/
 .vscode/
 .hypothesis/
+node_modules/

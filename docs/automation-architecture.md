@@ -30,8 +30,8 @@ tests ──▶ crm ──▶ framework          demo_app and tools depend on no
 | Architecture (gTAA, page object, data-driven, BDD) | Section 1; parametrised tests; Gherkin scenarios |
 | Implementation and maintainability | Typed code (`mypy --strict`), `ruff`, docstrings enforced, stable selectors policy (`framework/locators/strategies.py`), API set-up, no sleeps |
 | CI/CD integration | `.github/workflows/`: lint, types, unit, security, E2E, defect detection, flakiness check, CodeQL, dependency review |
-| Reporting | HTML report, screenshot, network log, **console log (WebDriver BiDi)**, redacted DOM snapshot, GitHub job summary, JUnit XML |
-| Verification of the automation solution itself | 264 unit tests of the framework (coverage ≥ 80 %), architecture test, selector policy test, **defect injection** (`python -m tools.defect_detection`) |
+| Reporting | **Allure report** (steps, categories, environment), screenshot, network log, **console log (WebDriver BiDi)**, redacted DOM snapshot attached to each failure, GitHub job summary, JUnit XML |
+| Verification of the automation solution itself | 360 unit tests of the framework (coverage ≥ 80 %), architecture test, selector policy test, **defect injection** (`python -m tools.defect_detection`) |
 | Continuous improvement | Scheduled flakiness check, Dependabot, `pip-audit`, re-run only on infrastructure errors so that flaky tests stay visible |
 
 ## 3. Metrics worth tracking
@@ -62,8 +62,13 @@ tests ──▶ crm ──▶ framework          demo_app and tools depend on no
 | `pytest_sessionstart` | `framework/plugins/environment.py` | Pre-flight check: stop at once, with advice, when the application does not answer |
 | `pytest_report_header` | `framework/plugins/environment.py` | Print the system under test and the browser at the top of every run |
 | `pytest_collection_modifyitems` | `tests/conftest.py` | Tag everything outside `tests/unit` as `e2e` and Gherkin scenarios as `bdd`, so nobody forgets a marker |
-| `pytest_runtest_makereport` | `framework/plugins/reporting.py` | On failure, attach screenshot, network log, console log, redacted DOM and step log |
-| `pytest_html_*`, `pytest_metadata` | `framework/plugins/reporting.py` | Report title, description column, environment table |
+| `pytest_configure` | `framework/plugins/reporting.py` | Send the Allure results and the JUnit XML to `reports/`; only the controller cleans the results (pytest-xdist safe) |
+| `pytest_runtest_setup`, `pytest_runtest_call` | `framework/plugins/reporting.py` | Group each test under its family (epic) and give it a readable title |
+| `pytest_runtest_makereport` | `framework/plugins/reporting.py` | On failure, attach screenshot, network log, console log, redacted DOM and step log to the Allure result |
+| `pytest_sessionfinish` | `framework/plugins/reporting.py` | Write the environment, failure categories and CI executor next to the results |
+| `pytest_bdd_before_step`, `pytest_bdd_after_step`, `pytest_bdd_step_error` | `tests/acceptance/conftest.py` | Show each Gherkin step (Soit / Quand / Alors) as an Allure step, failed when the step fails |
 | `pytest_terminal_summary` | `framework/plugins/reporting.py` | Markdown summary in the GitHub Actions job page |
+| `pytest_configure`, `pytest_collection_modifyitems`, `pytest_runtest_setup` | `framework/plugins/traceability.py` | Load the requirements catalogue, mark each test with its requirement(s), stop the run if a test has none, label the Allure result with requirement and severity |
+| `pytest_fixture_setup`, `pytest_runtest_makereport`, `pytest_runtest_logreport`, `pytest_sessionfinish` | `framework/plugins/results_log.py` | Describe each test (preconditions, steps, expected result), merge its phases into one record (worker side, pytest-xdist safe) and write `reports/results.json` (controller side) |
 
 Errors are typed (`framework/errors.py`): a bad setting (`ConfigError`), a precondition that could not be created (`SetupError`, reported as an *error*, not a failure) and an application that is down (`SystemUnderTestUnavailableError`) are never confused with an assertion failing.

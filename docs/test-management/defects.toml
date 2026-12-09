@@ -1,0 +1,155 @@
+# Defect descriptions used by `python -m tools.test_management --defects reports/defect-detection.json`
+# to write defect-report-examples.md.
+#
+# Nine entries are INJECTED defects: the demo app can be started with one deliberate defect
+# (demo_app.DEFECTS) so the suite can prove it detects it. They are not defects of a real product.
+# One entry (`observed`) is a real observation inherited from the original system.
+# Severity is the impact of the defect, priority the urgency of fixing it (ISTQB); they are
+# independent: a cosmetic defect on the home page can be low severity and high priority.
+
+[[defect]]
+key = "password-min-7"
+title = "Registration accepts a password of only 7 characters"
+requirement = "REQ-REG-02"
+severity = "Major"
+priority = "Medium"
+steps = [
+    "Open /register.",
+    "Fill every field with valid data; type a 7-character password in both password fields.",
+    "Submit the form.",
+]
+expected = "The form is refused with the message \"Le mot de passe doit contenir au moins 8 caractères.\" (boundary: 7 rejected, 8 accepted)."
+actual = "The account is created and the user continues to the company registration."
+impact = "Weaker passwords than the policy allows; a boundary error that only boundary value analysis finds."
+
+[[defect]]
+key = "duplicate-email"
+title = "An e-mail address that is already registered can register again"
+requirement = "REQ-REG-03"
+severity = "Critical"
+priority = "High"
+steps = [
+    "Register an account with a new e-mail address.",
+    "Log out, then open /register again.",
+    "Submit the form with the same e-mail address and another password.",
+]
+expected = "The second registration is refused with an error message; the first account is untouched."
+actual = "A second account is created with the same e-mail address."
+impact = "Two accounts for one identity: login and password reset become ambiguous and one user can take over another's account."
+
+[[defect]]
+key = "session-survives-logout"
+title = "Logging out does not end the session"
+requirement = "REQ-SES-01"
+severity = "Critical"
+priority = "High"
+steps = [
+    "Log in and open the dashboard.",
+    "Log out.",
+    "Press the browser's Back button, or replay the old session cookie.",
+]
+expected = "The private page is not shown; the user is sent to the login page."
+actual = "The dashboard is still reachable after logout."
+impact = "On a shared computer the next person sees the previous user's data."
+
+[[defect]]
+key = "reset-link-reusable"
+title = "A password-reset link can be used several times"
+requirement = "REQ-SEC-06"
+severity = "Critical"
+priority = "High"
+steps = [
+    "Ask for a reset link for a registered account and open it.",
+    "Choose a new password: the reset succeeds.",
+    "Submit the same link again with another password.",
+]
+expected = "The second use is refused (the link is single-use, HTTP 404)."
+actual = "The second use is accepted and the password is changed again."
+impact = "Anyone who obtains an old reset e-mail (history, forwarded message) can take over the account."
+
+[[defect]]
+key = "no-csrf-check"
+title = "Forms are accepted without a valid CSRF token"
+requirement = "REQ-SEC-03"
+severity = "Critical"
+priority = "High"
+steps = [
+    "Send a POST request to /login, /register or /forgot-password without the CSRF token field.",
+]
+expected = "The request is rejected (HTTP 400)."
+actual = "The request is processed as if the token were valid."
+impact = "A malicious page can make a logged-in user's browser submit forms on their behalf."
+
+[[defect]]
+key = "xss-reflected-name"
+title = "Submitted values are written back to the page without escaping"
+requirement = "REQ-SEC-04"
+severity = "Critical"
+priority = "High"
+steps = [
+    "Open /register.",
+    "Type an HTML/script payload in the last-name field and a password of 7 characters (too short), so the server shows the form again with the submitted values.",
+    "Submit the form.",
+]
+expected = "The value is shown as plain text (HTML-escaped)."
+actual = "The value is inserted into the page as markup."
+impact = "Reflected cross-site scripting: script runs in the victim's session."
+
+[[defect]]
+key = "login-user-enumeration"
+title = "Login tells an unknown e-mail address from a wrong password"
+requirement = "REQ-SEC-05"
+severity = "Major"
+priority = "Medium"
+steps = [
+    "Log in with a registered e-mail address and a wrong password.",
+    "Log in with an unregistered e-mail address.",
+    "Compare the two messages.",
+]
+expected = "Both attempts get the same message."
+actual = "The first attempt answers \"Mot de passe incorrect.\", the second a different message."
+impact = "An attacker can list which addresses have an account and focus password guessing on them."
+
+[[defect]]
+key = "no-cache-control"
+title = "Authenticated pages can be restored from the browser cache"
+requirement = "REQ-SEC-01"
+severity = "Major"
+priority = "Medium"
+steps = [
+    "Log in and open the dashboard.",
+    "Read the response headers of the dashboard (and of other private pages).",
+]
+expected = "The response forbids caching (Cache-Control: no-store)."
+actual = "The Cache-Control header is missing on the private page."
+impact = "After logout the Back button can show private content from the cache."
+
+[[defect]]
+key = "open-dashboard"
+title = "The dashboard opens without signing in"
+requirement = "REQ-ACC-01"
+severity = "Critical"
+priority = "High"
+steps = [
+    "Without logging in, open /dashboard directly.",
+]
+expected = "The visitor is redirected to the login page."
+actual = "The dashboard is displayed."
+impact = "Broken access control: private pages are public."
+
+[[defect]]
+key = "observed"
+kind = "observed"
+title = "The forgot-password form tells registered and unknown addresses apart"
+requirement = "REQ-SEC-05"
+severity = "Major"
+priority = "Medium"
+steps = [
+    "Open /forgot-password and submit a registered e-mail address.",
+    "Submit an unregistered e-mail address.",
+    "Compare the two answers.",
+]
+expected = "Both addresses get the same answer."
+actual = "The answers differ."
+impact = "Account enumeration, as on the original system. The test that documents it is a strict expected failure (xfail) until the behaviour is changed."
+evidence_test = "tests/non_functional/security/test_password_reset_security.py::test_forgot_password_does_not_reveal_whether_an_email_is_registered"
