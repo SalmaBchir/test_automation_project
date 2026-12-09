@@ -1,3 +1,5 @@
+"""Registration with a malformed e-mail, a too short password or a mismatching confirmation."""
+
 import pytest
 
 from crm.assertions import assert_message
@@ -11,6 +13,8 @@ pytestmark = [pytest.mark.regression, pytest.mark.negative]
 
 
 class TestRegisterInvalidFields:
+    """Invalid values on the registration form."""
+
     @pytest.mark.parametrize("email", INVALID_EMAILS)
     def test_register_invalid_email(self, email: str, register_page: RegisterPage) -> None:
         """Registration is refused when the e-mail address is malformed."""

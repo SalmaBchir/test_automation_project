@@ -1,3 +1,5 @@
+"""Setting a new password with a blank password or confirmation (needs the e-mailed link)."""
+
 import pytest
 
 from crm.assertions import assert_message

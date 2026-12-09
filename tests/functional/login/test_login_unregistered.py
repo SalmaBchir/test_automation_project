@@ -1,3 +1,5 @@
+"""Login with credentials of an account that does not exist."""
+
 import pytest
 
 from crm.assertions import assert_message

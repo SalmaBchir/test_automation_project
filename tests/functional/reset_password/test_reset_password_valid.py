@@ -1,3 +1,5 @@
+"""End-to-end: reset the password from the e-mailed link, then log in with it."""
+
 import pytest
 
 from crm.assertions import assert_message

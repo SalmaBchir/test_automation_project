@@ -1,3 +1,5 @@
+"""Setting a too short password or a mismatching confirmation (boundary: 7 vs 8 characters)."""
+
 import pytest
 
 from crm.assertions import assert_message

@@ -1,3 +1,5 @@
+"""Static content of the registration page: title, button and link texts."""
+
 import pytest
 
 from crm.locators.register_page_locators import RegisterPageLocators
@@ -8,6 +10,8 @@ pytestmark = [pytest.mark.regression, pytest.mark.ui]
 
 
 class TestRegisterPageUI:
+    """Titles and texts displayed on the registration page."""
+
     def test_register_page_title(self, register_page: RegisterPage) -> None:
         """The registration page has the expected title."""
         register_page.open()

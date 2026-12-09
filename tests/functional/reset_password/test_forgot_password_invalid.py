@@ -1,3 +1,5 @@
+"""Password reset request with a malformed e-mail address."""
+
 import pytest
 
 from crm.assertions import assert_message

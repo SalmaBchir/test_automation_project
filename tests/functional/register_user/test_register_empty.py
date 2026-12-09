@@ -1,3 +1,5 @@
+"""Registration with blank required fields (decision table: one field at a time)."""
+
 import pytest
 
 from crm.assertions import assert_message
@@ -11,6 +13,8 @@ pytestmark = [pytest.mark.regression, pytest.mark.negative]
 
 
 class TestRegisterEmptyFields:
+    """Blank fields on the registration form."""
+
     @pytest.mark.parametrize(
         ("field", "expected"),
         [

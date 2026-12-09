@@ -1,3 +1,5 @@
+"""Static content of the login page: title and link texts."""
+
 import pytest
 
 from crm.locators.login_page_locators import LoginPageLocators
@@ -8,6 +10,8 @@ pytestmark = [pytest.mark.regression, pytest.mark.ui]
 
 
 class TestLoginPageUI:
+    """Titles and texts displayed on the login page."""
+
     def test_login_page_title(self, login_page: LoginPage) -> None:
         """The login page has the expected title."""
         login_page.open()

@@ -1,3 +1,5 @@
+"""Login at each stage of the sign-up journey (state transition: where does the user land?)."""
+
 import pytest
 
 from crm.data import CompanyData, UserData
@@ -10,6 +12,8 @@ pytestmark = [pytest.mark.smoke, pytest.mark.regression]
 
 
 class TestLoginValid:
+    """One login per account stage: no company, no subscription, subscribed."""
+
     def test_login_valid_before_company(
         self,
         registered_user: UserData,

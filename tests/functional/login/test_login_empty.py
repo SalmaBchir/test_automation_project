@@ -1,3 +1,5 @@
+"""Login with an empty or blank e-mail or password (equivalence partitioning: blank values)."""
+
 import pytest
 
 from crm.assertions import assert_message
@@ -11,6 +13,8 @@ pytestmark = [pytest.mark.regression, pytest.mark.negative]
 
 
 class TestLoginEmptyFields:
+    """Blank e-mail or password on the login form."""
+
     @pytest.mark.parametrize("password", BLANK_VALUES)
     def test_login_empty_password(
         self, password: str, registered_user: UserData, opened_login_page: LoginPage

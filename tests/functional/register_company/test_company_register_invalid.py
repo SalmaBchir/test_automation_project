@@ -1,3 +1,5 @@
+"""Company registration with a malformed company e-mail (equivalence partitioning)."""
+
 import pytest
 
 from crm.assertions import assert_message

@@ -1,3 +1,5 @@
+"""Password reset request for an address without an account."""
+
 import pytest
 
 from crm.assertions import assert_message

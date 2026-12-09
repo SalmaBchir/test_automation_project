@@ -1,3 +1,5 @@
+"""Registration with an e-mail address that already has an account (error guessing: duplicates)."""
+
 import pytest
 
 from crm.assertions import assert_message

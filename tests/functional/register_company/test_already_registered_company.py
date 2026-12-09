@@ -1,3 +1,5 @@
+"""Company registration with an already used e-mail, name or SIRET (error guessing: duplicates)."""
+
 import pytest
 
 from crm.assertions import assert_message

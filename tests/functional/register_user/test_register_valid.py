@@ -1,3 +1,5 @@
+"""Happy path: a new user registers with valid data."""
+
 import pytest
 
 from crm.data import DataFactory

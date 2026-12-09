@@ -19,6 +19,8 @@ from framework.config import Settings
 
 @dataclass(frozen=True)
 class ResetSession:
+    """A registered user and the reset-password page opened from the e-mailed link."""
+
     email: str
     page: ResetPasswordPage
 

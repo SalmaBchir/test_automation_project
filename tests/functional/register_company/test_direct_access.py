@@ -1,3 +1,5 @@
+"""Access control: the company registration page requires a signed-in user."""
+
 import pytest
 
 from crm.pages.register_company_page import RegisterCompanyPage

@@ -1,3 +1,5 @@
+"""Login with a malformed e-mail or a wrong password (negative tests)."""
+
 import pytest
 
 from crm.assertions import assert_message
@@ -10,6 +12,8 @@ pytestmark = [pytest.mark.regression, pytest.mark.negative]
 
 
 class TestLoginInvalid:
+    """Malformed e-mail and wrong password on the login form."""
+
     def test_login_invalid_email(
         self, registered_user: UserData, opened_login_page: LoginPage
     ) -> None:

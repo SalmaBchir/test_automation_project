@@ -1,3 +1,5 @@
+"""Navigation from the login page to the forgot-password and registration pages."""
+
 import pytest
 
 from crm.pages.login_page import LoginPage
@@ -6,6 +8,8 @@ pytestmark = pytest.mark.regression
 
 
 class TestRedirectsFromLoginPage:
+    """Links of the login page."""
+
     def test_navigate_to_forgot_password_page(self, login_page: LoginPage) -> None:
         """The 'forgot password' link opens the forgot-password page."""
         login_page.open()

@@ -1,3 +1,5 @@
+"""Static content of the company registration page: title, button and link texts."""
+
 import pytest
 
 from crm.locators.register_company_page_locators import RegisterCompanyPageLocators
@@ -12,6 +14,8 @@ pytestmark = [
 
 
 class TestCompanyRegisterPageUI:
+    """Titles and texts displayed on the company registration page."""
+
     def test_company_register_page_title(self, register_company_page: RegisterCompanyPage) -> None:
         """The company registration page has the expected title."""
         register_company_page.open()

@@ -1,3 +1,5 @@
+"""Navigation from the registration page."""
+
 import pytest
 
 from crm.pages.register_page import RegisterPage

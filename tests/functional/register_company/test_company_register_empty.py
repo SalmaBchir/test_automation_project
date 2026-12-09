@@ -1,3 +1,5 @@
+"""Company registration with a blank required field (decision table: one field at a time)."""
+
 import pytest
 
 from crm.assertions import assert_message
