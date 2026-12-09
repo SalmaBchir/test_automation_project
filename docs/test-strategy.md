@@ -8,11 +8,14 @@ Short, ISTQB-style description of what is tested, how test cases are designed, a
 |---|---|
 | Account creation (user, then company), login, forgot/reset password, subscription offer selection | Payment on the provider's page (only the redirect is checked) |
 | Field validation, error messages, redirects, access control of protected pages | Performance and load; cross-browser is covered by the Playwright suite only (this suite runs on Chrome) |
+| The JSON API of the demo app (`/api/v1`): contract, registration, sign-in with bearer tokens, onboarding, password reset, authorization, throttling | Functions reserved to an administrator (the demo app has no such role); fuzzing beyond the schema-aware checks of the suite |
 | Black-box security checks: headers, cookies, CSRF, injection, access control, session handling | Penetration testing, authenticated scanning, infrastructure |
 | Accessibility (WCAG 2.x A/AA, automated), keyboard use, responsive layout, browser console | Manual accessibility review with assistive technology |
 | Secrets handling inside the test framework itself | |
 
 **Test object:** the web application *RapidoCRM*, no longer reachable. The suite therefore runs against a small **demo app** (`demo_app/`) that reproduces the same screens, field names, validation rules and French messages. Point `BASE_URL` at any compatible environment to reuse the tests.
+
+**The API is an addition.** RapidoCRM had no documented API. The demo app therefore also serves a small JSON API (`/api/v1`, described by an OpenAPI 3.1 document committed in `docs/api/openapi.json`) so that API testing is shown against something real rather than invented routes. It is documented as an addition in [api/README.md](api/README.md); the tests of the screens do not depend on it.
 
 ## 2. Black-box test design techniques
 
@@ -30,6 +33,9 @@ The tests only use what a user or an attacker can see (pages, HTTP responses, co
 | Security (black-box) | Security headers and CSP, cookie flags, CSRF, XSS and SQL-injection payloads, user enumeration, session replay after logout, single-use reset link |
 | Accessibility | axe-core (WCAG 2.x A/AA) on every public page |
 | Usability | Keyboard-only navigation, no horizontal scroll on small screens, no JavaScript errors in the console |
+| Contract testing | `tests/api/`: every response of the API (status, headers, content type, body) is checked against the OpenAPI document, so a leaked field or a changed type fails the test that triggered it |
+| Authorization (OWASP API Top 10) | `tests/api/test_authorization.py`: broken object-level authorization (BOLA), missing or malformed credentials, a browser cookie that must not open the API, mass assignment, excessive data exposure |
+| Time-dependent behaviour | Token and reset-link expiry, login lockout: the demo app's `/_dev/age` hook moves one timestamp into the past instead of waiting 15 minutes |
 | Exploratory | Time-boxed charters in [exploratory-charters.md](exploratory-charters.md) |
 
 ### Business-readable scenarios (Cucumber / Gherkin)
@@ -109,8 +115,16 @@ A green suite proves little if it would stay green on a broken application. `pyt
 | `login-user-enumeration` | login tells unknown e-mails from wrong passwords | `test_injection.py::test_login_does_not_reveal_whether_an_email_is_registered` |
 | `no-cache-control` | private pages can be cached | `test_http_hardening.py::test_private_pages_are_never_cached` |
 | `open-dashboard` | dashboard reachable without signing in | `test_access_control.py::test_access_depends_on_how_far_the_account_has_progressed` |
+| `api-mass-assignment` | registration applies fields the client must not set | `test_accounts.py::test_fields_the_client_must_not_set_are_ignored` |
+| `api-password-hash-exposed` | the account resource contains the password hash | `test_response_hardening.py::test_the_account_resource_exposes_no_secret` |
+| `api-no-login-throttle` | unlimited login attempts | `test_rate_limit.py::test_the_sixth_attempt_is_throttled_even_with_the_right_password` |
+| `api-reset-user-enumeration` | a reset request answers 404 for an unknown address | `test_password_reset.py::test_a_known_and_an_unknown_address_get_the_same_answer` |
+| `api-accepts-any-content-type` | request bodies parsed whatever their Content-Type | `test_robustness.py::test_a_body_that_is_not_json_is_refused_with_415` |
+| `api-cookie-authentication` | the website's session cookie authenticates API requests | `test_authorization.py::test_the_session_cookie_of_the_website_does_not_open_the_api` |
+| `api-bola` | any signed-in user can read or change any account | `test_authorization.py::test_a_user_cannot_read_another_users_account` |
+| `api-tokens-never-expire` | access tokens and reset links never expire | `test_sessions.py::test_a_token_expires_after_fifteen_minutes` |
 
-Result of the last local run: 9 of 9 defects detected.
+Result of the last local run: 17 of 17 defects detected.
 
 ## 10. Alignment with Selenium's recommendations
 

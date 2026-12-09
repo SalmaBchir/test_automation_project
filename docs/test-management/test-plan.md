@@ -6,7 +6,7 @@ Project test plan, structured after ISO/IEC/IEEE 29119-3 (test documentation) an
 |---|---|
 | Test object | Web application *RapidoCRM*, reproduced by the bundled demo app (`demo_app/`) |
 | Owner | Salma Bchir (test manager, test analyst and test automation engineer) |
-| Test basis | [requirements.toml](requirements.toml): 29 requirements, each with a risk rating and acceptance criterion |
+| Test basis | [requirements.toml](requirements.toml): 38 requirements, each with a risk rating and acceptance criterion |
 | Related | [risk-assessment.md](../risk-assessment.md), [exploratory-charters.md](../exploratory-charters.md) |
 
 ## 1. Test items and scope
@@ -20,6 +20,7 @@ The original application is no longer reachable, so the requirements were recons
 | Subscription and onboarding | REQ-SUB-01, REQ-ONB-01 | High | System (UI), acceptance |
 | Password reset | REQ-PWD-01/02 | High | System (UI), acceptance |
 | Security (black-box) | REQ-SEC-01 to 06 | High | System (HTTP and UI) |
+| JSON API | REQ-API-01 to 09 | High (08: Medium) | System (HTTP, OpenAPI contract), unit for the contract checker |
 | Robustness | REQ-ROB-01 | High | System (property-based, fuzzing) |
 | Company registration | REQ-COM-01/02/03 | Medium | System (UI) |
 | Accessibility (automated) | REQ-A11Y-01 | Medium | System (axe-core) |
@@ -32,7 +33,8 @@ Priority is the product-risk level (likelihood × impact, 1-9) of [risk-assessme
 **Not tested** (each is also a `gap` in the requirements catalogue where it applies):
 
 - payment on the provider's page (only the redirect is checked);
-- performance and load, REST API, manual accessibility with assistive technology: not part of this version of the plan;
+- performance and load, manual accessibility with assistive technology: not part of this version of the plan;
+- functions reserved to an administrator in the API (the demo app has no such role), so function-level authorization is not tested;
 - browsers other than Chromium, Firefox and WebKit (desktop engines) and real mobile devices: only the Playwright suite crosses browsers, and the phone-sized window is an emulated viewport;
 - penetration testing and infrastructure;
 - delivery of the reset e-mail through a real mail server (checked only when `MAILBOX_BACKEND=imap` is set);
@@ -44,6 +46,7 @@ Priority is the product-risk level (likelihood × impact, 1-9) of [risk-assessme
 |---|---|---|---|
 | Unit | The test framework itself: configuration, HTTP client, redaction, drivers, plugins, document generator | `pytest tests/unit`, coverage ≥ 80 % | every commit |
 | System | The application through the browser (Selenium) and through HTTP | `pytest --demo-app`, parallel, random order | every pull request, weekday mornings |
+| System (API) | The JSON API of the demo app without a browser: contract, authorization, tokens, throttling, password reset | `pytest --demo-app -m api`, own CI job that runs before the browser suite | every pull request, weekday mornings |
 | System (second framework) | The same application through the browser with Playwright + TypeScript, in three browser engines | `npm test` in `playwright/`, parallel | every pull request, every night |
 | Component (second framework) | The supporting code of the Playwright suite: configuration, test data, traceability, QA indicators | `npm run test:component:coverage` (Vitest), coverage thresholds 90 % lines, 85 % branches | every pull request |
 | Acceptance | Business rules in French (Gherkin) | `pytest -m bdd` | with the system run |
@@ -120,7 +123,7 @@ No calendar dates: the suite is run continuously.
 
 | Trigger | Run |
 |---|---|
-| Pull request and push | lint, types, unit tests, security scans, system suite, defect detection |
+| Pull request and push | lint, types, OpenAPI document in sync, unit tests, security scans, API suite, system suite, defect detection |
 | Weekday morning (05:17 UTC) | the same, plus the suite three times in random order without re-runs to expose flaky tests |
 | Pull request and push (Playwright) | TypeScript, lint, component tests, smoke, the whole suite in three browsers, merged report, one gate job |
 | Every night (Playwright) | the same, plus 3 repetitions without retry, the defect detection rate and `npm audit` |
