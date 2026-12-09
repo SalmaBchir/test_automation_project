@@ -33,7 +33,7 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
         if "unit" not in item.path.parts:
             item.add_marker(pytest.mark.e2e)
-        if "features" in item.path.parts:
+        if "acceptance" in item.path.parts:
             item.add_marker(pytest.mark.bdd)
 
 
