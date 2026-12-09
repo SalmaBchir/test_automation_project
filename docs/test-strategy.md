@@ -36,11 +36,11 @@ Highest risk, hence smoke: login with valid credentials, registration, company c
 | User registration | 22 | `tests/register_user_tests/` |
 | Company registration | 17 | `tests/register_company_tests/` |
 | Forgot / reset password | 14 | `tests/reset_password_tests/` |
-| Framework (config, redaction, drivers, mail, reporting, demo app) | 93 unit tests | `tests/unit/` |
+| Framework (config, redaction, drivers, mail, reporting, demo app), incl. property-based tests | 105 unit tests | `tests/unit/` |
 
 ## 5. Test data
 
-Generated per test by `DataFactory` with unique, throw-away values (reserved `example.com` domain), so tests are independent and can run in parallel (`-n 4`). Real credentials never appear in the repository: they come from the environment (see `.env.example`) and are masked in logs, network captures and report output.
+Generated per test by `DataFactory` with unique, throw-away values (reserved `example.com` domain), so tests are independent: they run in parallel (`-n 4`) and in random order (`pytest-randomly`), each with a 120 s timeout. Real credentials never appear in the repository: they come from the environment (see `.env.example`) and are masked in logs, network captures and report output.
 
 ## 6. Environments
 
@@ -56,7 +56,7 @@ Each run writes a self-contained HTML report to `reports/`. On failure the frame
 
 ## 8. Exit criteria
 
-Merge only when lint, type checks, unit tests (coverage ≥ 80 %), security scans and the E2E suite are green.
+Merge only when lint, type checks, unit tests (coverage ≥ 80 %), security scans and the E2E suite are green. The E2E suite also runs every weekday morning to catch regressions and flaky tests.
 
 ## 9. Known limitations and observations
 

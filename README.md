@@ -33,4 +33,4 @@ Reports, screenshots and logs of failures are written to `reports/`. Settings co
 
 ## Continuous integration
 
-Every push and pull request runs lint (`ruff`), types (`mypy --strict`), unit tests on Python 3.11 to 3.13 (coverage ≥ 80 %), security scans (`bandit`, `pip-audit`) and the E2E suite in headless Chrome, with the HTML report uploaded as an artifact.
+Every push and pull request runs lint (`ruff`), types (`mypy --strict`), unit tests on Python 3.11 to 3.13 (coverage ≥ 80 %), security scans (`bandit`, `pip-audit`) and the E2E suite in headless Chrome (also every weekday morning), with the HTML report uploaded as an artifact.
