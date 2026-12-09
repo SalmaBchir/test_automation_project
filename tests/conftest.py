@@ -6,11 +6,12 @@ from a base class, so each test states exactly what it needs.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 
 import pytest
 from selenium.webdriver.remote.webdriver import WebDriver
 
+from crm.client import AccountStage, AppClient, Onboarded
 from crm.data import CompanyData, DataFactory, UserData
 from crm.mailbox import Mailbox, build_mailbox
 from crm.pages.dashboard_page import DashboardPage
@@ -20,8 +21,11 @@ from crm.pages.register_company_page import RegisterCompanyPage
 from crm.pages.register_page import RegisterPage
 from crm.pages.reset_password_page import ResetPasswordPage
 from crm.pages.subscription_page import SubscriptionPage
+from framework.base_page import BasePage
 from framework.browser import create_driver
-from framework.config import ConfigError, Settings, get_settings
+from framework.config import Settings, get_settings
+from framework.console import ConsoleRecorder, recorder_for
+from framework.errors import ConfigError
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
@@ -29,10 +33,13 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     for item in items:
         if "unit" not in item.path.parts:
             item.add_marker(pytest.mark.e2e)
+        if "features" in item.path.parts:
+            item.add_marker(pytest.mark.bdd)
 
 
 @pytest.fixture(scope="session")
 def settings() -> Settings:
+    """The run configuration, read once from the environment."""
     return get_settings()
 
 
@@ -45,46 +52,86 @@ def driver(settings: Settings) -> Iterator[WebDriver]:
 
 
 @pytest.fixture
+def console(driver: WebDriver) -> ConsoleRecorder:
+    """Console messages and JavaScript errors of the browser (skips without WebDriver BiDi)."""
+    recorder = recorder_for(driver)
+    if recorder is None:
+        pytest.skip("WebDriver BiDi is not available on this browser or grid")
+    return recorder
+
+
+@pytest.fixture
 def mailbox(settings: Settings) -> Mailbox:
+    """The mailbox used to read reset e-mails (skips the test when it is not configured)."""
     try:
         return build_mailbox(settings)
     except ConfigError as error:
         pytest.skip(str(error))
 
 
+# -- API set-up: create accounts without clicking through the UI --------------------------------
+@pytest.fixture
+def app_client(settings: Settings) -> AppClient:
+    """A browser-less session on the application."""
+    return AppClient(settings.base_url)
+
+
+@pytest.fixture
+def browser_session(app_client: AppClient, driver: WebDriver) -> Callable[..., Onboarded]:
+    """Create an account through the API at a given stage and sign the browser in as it.
+
+    Faster and less fragile than registering through the UI, so it is used by every test whose
+    subject is *not* the onboarding itself.
+    """
+
+    def start(stage: AccountStage = AccountStage.SUBSCRIBED) -> Onboarded:
+        account = app_client.advance_to(stage)
+        BasePage(driver).adopt_session(app_client.cookies)
+        return account
+
+    return start
+
+
 # -- page objects ---------------------------------------------------------------------------
 @pytest.fixture
 def login_page(driver: WebDriver) -> LoginPage:
+    """Page object of the login page."""
     return LoginPage(driver)
 
 
 @pytest.fixture
 def register_page(driver: WebDriver) -> RegisterPage:
+    """Page object of the account creation page."""
     return RegisterPage(driver)
 
 
 @pytest.fixture
 def register_company_page(driver: WebDriver) -> RegisterCompanyPage:
+    """Page object of the company registration page."""
     return RegisterCompanyPage(driver)
 
 
 @pytest.fixture
 def subscription_page(driver: WebDriver) -> SubscriptionPage:
+    """Page object of the subscription offers page."""
     return SubscriptionPage(driver)
 
 
 @pytest.fixture
 def dashboard_page(driver: WebDriver) -> DashboardPage:
+    """Page object of the dashboard."""
     return DashboardPage(driver)
 
 
 @pytest.fixture
 def forgot_password_page(driver: WebDriver) -> ForgotPasswordPage:
+    """Page object of the forgot-password page."""
     return ForgotPasswordPage(driver)
 
 
 @pytest.fixture
 def reset_password_page(driver: WebDriver) -> ResetPasswordPage:
+    """Page object of the reset-password page."""
     return ResetPasswordPage(driver)
 
 
