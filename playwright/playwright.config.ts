@@ -16,6 +16,8 @@ export default defineConfig({
   workers: isCI ? 2 : undefined,
   timeout: 30_000,
   expect: { timeout: 5_000 },
+  // Recorded in the JSON report, so a result says where it was obtained.
+  metadata: { application: managesApp ? 'bundled demo app' : baseURL, baseURL },
   reporter: isCI
     ? [
         ['github'],

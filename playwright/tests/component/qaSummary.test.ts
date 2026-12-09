@@ -8,9 +8,11 @@ const requirement = (id: string): { type: string; description: string } => ({
 });
 
 const report: JsonReport = {
+  config: { metadata: { application: 'bundled demo app' } },
   stats: { duration: 12_345 },
   suites: [
     {
+      file: 'authentication/login.spec.ts',
       specs: [
         {
           tests: [
@@ -77,6 +79,15 @@ describe('summarise', () => {
     expect(summary.requirementsInCatalogue).toBe(28);
   });
 
+  it('records where the run took place', () => {
+    expect(summary.environment).toBe('bundled demo app');
+    expect(summarise({}, 28).environment).toBe('not recorded');
+  });
+
+  it('adds up the test time of each spec file, skipped tests left out', () => {
+    expect(summary.specs).toEqual([{ file: 'authentication/login.spec.ts', tests: 4, seconds: 0 }]);
+  });
+
   it('copes with an empty report', () => {
     expect(summarise({}, 28)).toMatchObject({ total: 0, passRate: 0, durationSeconds: 0 });
   });
@@ -90,5 +101,7 @@ describe('toMarkdown', () => {
     expect(markdown).toContain('| Requirements verified | 2 of 28 in the catalogue |');
     expect(markdown).toContain('| firefox | 2 | 1 | 0 | 1 |');
     expect(markdown).toContain('Requirements with a failing test: REQ-B-01');
+    expect(markdown).toContain('| Environment | bundled demo app |');
+    expect(markdown).toContain('| authentication/login.spec.ts | 4 | 0 s |');
   });
 });

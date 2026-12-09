@@ -2,12 +2,12 @@
 
 A second, independent end-to-end framework for the same application as the Selenium suite: **Playwright Test 1.65, TypeScript (strict), Page Object Model, fixtures, Chromium + Firefox + WebKit**. It verifies the same requirements (`docs/test-management/requirements.toml`) with a different tool, so the two suites can be compared and a defect has to slip past both to go unnoticed.
 
-|                  |                                                                                                             |
-| ---------------- | ----------------------------------------------------------------------------------------------------------- |
-| Tests            | 82 end-to-end tests (6 `@smoke`), 25 of the 28 catalogue requirements; 48 unit tests of the supporting code |
-| Browsers         | Chromium, Firefox, WebKit: 82 of 82 tests pass in each in GitHub Actions                                    |
-| Defect detection | 9 of 9 injected defects of the demo app caught (see [below](#does-the-suite-catch-defects))                 |
-| Reports          | HTML (with traces), JUnit XML, JSON, QA indicators in the job summary                                       |
+|                  |                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Tests            | 87 end-to-end tests (6 `@smoke`), 27 of the 29 catalogue requirements; 50 component tests of the supporting code |
+| Browsers         | Chromium, Firefox, WebKit: every test runs in each, in parallel jobs on GitHub Actions                           |
+| Defect detection | 9 of 9 injected defects of the demo app caught (see [below](#does-the-suite-catch-defects))                      |
+| Reports          | HTML (with traces), JUnit XML, JSON, QA indicators in the job summary                                            |
 
 ## Run it
 
@@ -27,15 +27,15 @@ npm run report                          # open the HTML report
 
 To test another deployment, set `BASE_URL` (it must expose the same screens and `/_dev/mailbox`, which the password-reset tests read). Every setting is optional and validated; copy `.env.example` to `.env` to change them.
 
-| Command                      | What it checks                                                                                      |
-| ---------------------------- | --------------------------------------------------------------------------------------------------- |
-| `npm run typecheck`          | TypeScript, strict mode                                                                             |
-| `npm run lint`               | ESLint (typed rules, Playwright rules: no hard-coded waits, no forced clicks, web-first assertions) |
-| `npm run format:check`       | Prettier                                                                                            |
-| `npm run test:unit:coverage` | Vitest on the supporting code, coverage thresholds (90 % lines and functions, 85 % branches)        |
-| `npm run check`              | The four above                                                                                      |
-| `npm run qa-summary`         | QA indicators of the last run, as Markdown                                                          |
-| `npm run defect-detection`   | Runs the suite against each injected defect                                                         |
+| Command                           | What it checks                                                                                      |
+| --------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `npm run typecheck`               | TypeScript, strict mode                                                                             |
+| `npm run lint`                    | ESLint (typed rules, Playwright rules: no hard-coded waits, no forced clicks, web-first assertions) |
+| `npm run format:check`            | Prettier                                                                                            |
+| `npm run test:component:coverage` | Vitest on the supporting code, coverage thresholds (90 % lines and functions, 85 % branches)        |
+| `npm run check`                   | The four above                                                                                      |
+| `npm run qa-summary`              | QA indicators of the last run, as Markdown                                                          |
+| `npm run defect-detection`        | Runs the suite against each injected defect                                                         |
 
 ## Layout
 
@@ -53,14 +53,14 @@ playwright/
 │   ├── system/               ISTQB level: system tests, through the browser
 │   │   ├── authentication/   login, registration, password reset, access control and sessions
 │   │   ├── onboarding/       company, subscription, the whole journey
-│   │   └── non-functional/   security, accessibility, usability
-│   └── unit/                 ISTQB level: component tests (Vitest) of the code above
+│   │   └── non-functional/   security, accessibility, usability, compatibility
+│   └── component/            ISTQB level: component tests (Vitest) of the code above
 ├── scripts/                  qa-summary, defect-detection
 ├── playwright.config.ts      projects, reporters, retries, workers, traces
 └── merge.config.ts           merges the blob reports of the browser jobs
 ```
 
-ISTQB: the **level** is the folder (`system`, `unit`), the **type** (functional, non-functional) and the feature are tags and file names. Tests of other levels (API, in the Python suite) are described in [docs/test-strategy.md](../docs/test-strategy.md).
+ISTQB: the **level** is the folder (`system`, `component`), the **type** (functional, non-functional) and the feature are tags and file names. Tests of other levels (API, in the Python suite) are described in [docs/test-strategy.md](../docs/test-strategy.md).
 
 ## How the tests are written
 
@@ -76,7 +76,7 @@ ISTQB: the **level** is the folder (`system`, `unit`), the **type** (functional,
     async ({ app, loginPage, dashboardPage, page }) => { … });
   ```
 
-  `trace` reads the same catalogue as the Python suites and gives the test its annotation and its tags: `@system @functional @authentication @high @regression @smoke @REQ-AUTH-01`. An unknown requirement stops the run; a test without a requirement fails (an automatic fixture). A Python unit test checks that every cited requirement exists.
+  `trace` reads the same catalogue as the Python suites and gives the test its annotation and its tags: `@system @functional @authentication @high @regression @smoke @REQ-AUTH-01`. An unknown requirement stops the run; a test without a requirement fails (an automatic fixture). A Python unit test checks that every cited requirement exists, and that the spec files the catalogue lists in its `playwright` field are exactly the spec files that cite the requirement.
 
 | Tag                               | Meaning                                     | Source                                  |
 | --------------------------------- | ------------------------------------------- | --------------------------------------- |
@@ -86,6 +86,17 @@ ISTQB: the **level** is the folder (`system`, `unit`), the **type** (functional,
 | `@high`, `@medium`, `@low`        | Priority = highest risk of the requirements | catalogue `risk` (≥ 6 high, 4–5 medium) |
 | `@smoke`, `@regression`           | Execution: critical path / every test       | `trace` option `smoke`                  |
 | `@REQ-AUTH-01`                    | One requirement                             | the id                                  |
+
+## One catalogue for both frameworks
+
+`docs/test-management/requirements.toml` lists, for each requirement, the pytest tests (`tests`) and the Playwright spec files (`playwright`) that verify it. Playwright verifies 27 of the 29 requirements: 26 of them are also verified by pytest, and REQ-CMP-01 (compatibility) by Playwright only, because only Playwright runs the same tests in Chromium, Firefox and WebKit. The other two (REQ-ROB-01 property-based fuzzing, REQ-TST-01 the Python framework itself) have no Playwright equivalent.
+
+```bash
+cd playwright && npm run test:chromium     # writes test-results/results.json
+cd .. && python -m tools.test_management --playwright
+```
+
+The generated test cases, traceability matrix, execution report and test summary then show both frameworks side by side (a "Framework" column, coverage per framework, a "By framework" table). The copy committed in `docs/test-management/` is a snapshot from a local Chromium run; the three-browser results are in the CI run.
 
 ## Reports and evidence
 
@@ -121,12 +132,12 @@ Result of a local run on Chromium: **9 of 9 caught**, baseline green. The same j
 
 Workflows in [`.github/workflows/`](../.github/workflows/); the setup steps are shared in `.github/actions/setup-playwright/`.
 
-| Trigger                        | Workflow                             | What runs                                                                                                                                                                                                                                   |
-| ------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pull request, push to `master` | `playwright.yml`                     | Code quality (tsc, ESLint, Prettier) → unit tests with coverage → smoke (Chromium) → the whole suite in Chromium, Firefox and WebKit in parallel → merged report and QA indicators → one **Playwright gate** job that summarises the result |
-| Every night                    | `playwright-nightly.yml`             | The same pipeline, plus 3 repetitions without retry to expose unstable tests, the defect detection rate, `npm audit`                                                                                                                        |
-| Manual                         | `playwright.yml`                     | Choose the browser, a tag filter (`@smoke`, `@security`…) and optionally an already deployed `BASE_URL`                                                                                                                                     |
-| After a deployment             | `playwright.yml` via `workflow_call` | A deployment workflow calls it with the URL it deployed: post-deployment validation                                                                                                                                                         |
+| Trigger                        | Workflow                             | What runs                                                                                                                                                                                                                                        |
+| ------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pull request, push to `master` | `playwright.yml`                     | Code quality (tsc, ESLint, Prettier) → component tests with coverage → smoke (Chromium) → the whole suite in Chromium, Firefox and WebKit in parallel → merged report and QA indicators → one **Playwright gate** job that summarises the result |
+| Every night                    | `playwright-nightly.yml`             | The same pipeline, plus 3 repetitions without retry to expose unstable tests, the defect detection rate, `npm audit`                                                                                                                             |
+| Manual                         | `playwright.yml`                     | Choose the browser, a tag filter (`@smoke`, `@security`…) and optionally an already deployed `BASE_URL`                                                                                                                                          |
+| After a deployment             | `playwright.yml` via `workflow_call` | A deployment workflow calls it with the URL it deployed: post-deployment validation                                                                                                                                                              |
 
 Choices worth knowing:
 

@@ -3,11 +3,13 @@
  * pipeline publishes after every run (pass rate, flaky tests, duration, browsers, requirements).
  */
 export interface JsonReport {
+  config?: { metadata?: { application?: string; baseURL?: string } };
   suites?: JsonSuite[];
   stats?: { duration?: number };
 }
 
 interface JsonSuite {
+  file?: string;
   suites?: JsonSuite[];
   specs?: { tests?: JsonTest[] }[];
 }
@@ -17,6 +19,7 @@ interface JsonTest {
   /** Playwright's verdict: expected (passed), unexpected (failed), flaky or skipped. */
   status: 'expected' | 'unexpected' | 'flaky' | 'skipped';
   annotations?: { type: string; description?: string }[];
+  results?: { duration?: number }[];
 }
 
 export interface BrowserSummary {
@@ -25,6 +28,14 @@ export interface BrowserSummary {
   passed: number;
   flaky: number;
   failed: number;
+}
+
+export interface SpecSummary {
+  file: string;
+  /** Tests of the file, counted once per browser. */
+  tests: number;
+  /** Time spent in the tests of the file, added up over the browsers. */
+  seconds: number;
 }
 
 export interface Summary {
@@ -40,6 +51,10 @@ export interface Summary {
   flakyRate: number;
   durationSeconds: number;
   browsers: BrowserSummary[];
+  /** Where the run took place, as recorded by the Playwright configuration. */
+  environment: string;
+  /** Duration per spec file, slowest first. */
+  specs: SpecSummary[];
   requirementsVerified: string[];
   requirementsFailing: string[];
   requirementsInCatalogue: number;
@@ -59,6 +74,23 @@ function requirementsOf(test: JsonTest): string[] {
   return (test.annotations ?? [])
     .filter(({ type, description }) => type === 'requirement' && description !== undefined)
     .map(({ description }) => description ?? '');
+}
+
+function specSummaries(report: JsonReport): SpecSummary[] {
+  return (report.suites ?? [])
+    .map((suite) => {
+      const tests = collectTests([suite]).filter((test) => test.status !== 'skipped');
+      const milliseconds = tests.reduce(
+        (total, test) => total + (test.results?.at(-1)?.duration ?? 0),
+        0,
+      );
+      return {
+        file: suite.file ?? 'unknown',
+        tests: tests.length,
+        seconds: Math.round(milliseconds / 100) / 10,
+      };
+    })
+    .sort((a, b) => b.seconds - a.seconds);
 }
 
 export function summarise(report: JsonReport, catalogueSize: number): Summary {
@@ -100,6 +132,8 @@ export function summarise(report: JsonReport, catalogueSize: number): Summary {
     flakyRate: percentage(flaky, executed),
     durationSeconds: Math.round((report.stats?.duration ?? 0) / 100) / 10,
     browsers,
+    environment: report.config?.metadata?.application ?? 'not recorded',
+    specs: specSummaries(report),
     requirementsVerified: [...verified].sort(),
     requirementsFailing: [...failing].sort(),
     requirementsInCatalogue: catalogueSize,
@@ -125,11 +159,18 @@ export function toMarkdown(summary: Summary): string {
     `| Failed | ${String(summary.failed)} |`,
     `| Flaky (passed on retry) | ${String(summary.flaky)} (${String(summary.flakyRate)} %) |`,
     `| Duration | ${String(summary.durationSeconds)} s |`,
+    `| Environment | ${summary.environment} |`,
     `| Requirements verified | ${String(summary.requirementsVerified.length)} of ${String(summary.requirementsInCatalogue)} in the catalogue |`,
     '',
     '| Browser | Tests | Passed | Flaky | Failed |',
     '| --- | --- | --- | --- | --- |',
     ...rows,
+    '',
+    '| Spec file | Tests | Test time (all browsers) |',
+    '| --- | --- | --- |',
+    ...summary.specs.map(
+      ({ file, tests, seconds }) => `| ${file} | ${String(tests)} | ${String(seconds)} s |`,
+    ),
     '',
     failing,
     '',

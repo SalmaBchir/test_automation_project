@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {
-    include: ['tests/unit/**/*.test.ts'],
+    include: ['tests/component/**/*.test.ts'],
     coverage: {
       provider: 'v8',
       // The logic that is not exercised through a browser: data, configuration, traceability,

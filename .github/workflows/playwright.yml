@@ -1,7 +1,7 @@
 name: Playwright
 
 # Quality gate for the Playwright + TypeScript suite (playwright/). On a pull request it runs
-# the static checks, the unit tests, a fast smoke run and the whole suite in the three browsers.
+# the static checks, the component tests, a fast smoke run and the whole suite in the three browsers.
 # The suite is small (about a minute per browser); when it grows, move Firefox and WebKit to the
 # nightly run (playwright-nightly.yml) and keep Chromium here.
 on:
@@ -63,8 +63,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
 
-  unit:
-    name: Unit tests (Vitest, coverage)
+  component:
+    name: Component tests (Vitest, coverage)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -72,7 +72,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-playwright
-      - run: npm run test:unit:coverage
+      - run: npm run test:component:coverage
 
   smoke:
     name: Smoke tests (Chromium)
@@ -165,7 +165,7 @@ jobs:
 
   gate:
     name: Playwright gate
-    needs: [quality, unit, smoke, e2e, report]
+    needs: [quality, component, smoke, e2e, report]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
