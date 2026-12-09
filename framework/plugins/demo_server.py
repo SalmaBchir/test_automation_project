@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 import pytest
 
 from framework.config import PROJECT_ROOT, get_settings
+from framework.errors import SystemUnderTestUnavailableError
 
 _STARTUP_TIMEOUT = 20.0
 _PROCESS_KEY = pytest.StashKey[subprocess.Popen[bytes]]()
@@ -39,7 +40,9 @@ def _wait_until_ready(url: str) -> None:
                 return
         except (urllib.error.URLError, OSError):
             time.sleep(0.3)
-    raise RuntimeError(f"Demo app did not answer on {url} within {_STARTUP_TIMEOUT:.0f}s")
+    raise SystemUnderTestUnavailableError(
+        f"Demo app did not answer on {url} within {_STARTUP_TIMEOUT:.0f}s"
+    )
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -63,7 +66,7 @@ def pytest_configure(config: pytest.Config) -> None:
     config.stash[_PROCESS_KEY] = process
     try:
         _wait_until_ready(base_url)
-    except RuntimeError:
+    except SystemUnderTestUnavailableError:
         process.terminate()
         raise
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping
 from typing import Any
 from urllib.parse import parse_qsl, urlencode
@@ -69,3 +70,21 @@ def redact_network_entry(entry: Mapping[str, Any]) -> dict[str, Any]:
     if "postData" in safe:
         safe["postData"] = redact_post_data(str(safe["postData"] or ""))
     return safe
+
+
+_INPUT_TAG = re.compile(r"<input\b[^>]*>", re.IGNORECASE)
+_NAME_ATTRIBUTE = re.compile(r"""\bname\s*=\s*["']?([^"'\s>]+)""", re.IGNORECASE)
+_VALUE_ATTRIBUTE = re.compile(r"""(\bvalue\s*=\s*)(["'])(.*?)\2""", re.IGNORECASE | re.DOTALL)
+_RESET_LINK_TOKEN = re.compile(r"(/reset-password/)[^\s/\"'<>?#]+")
+
+
+def redact_html(document: str) -> str:
+    """Mask secrets in a page snapshot: sensitive form values and password-reset link tokens."""
+
+    def mask_input(tag: re.Match[str]) -> str:
+        name = _NAME_ATTRIBUTE.search(tag.group(0))
+        if name is None or name.group(1).lower() not in SENSITIVE_FIELDS:
+            return tag.group(0)
+        return _VALUE_ATTRIBUTE.sub(rf"\1\2{MASK}\2", tag.group(0))
+
+    return _RESET_LINK_TOKEN.sub(rf"\1{MASK}", _INPUT_TAG.sub(mask_input, document))

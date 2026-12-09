@@ -3,18 +3,31 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Mapping
+from typing import TypeVar
 
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import (
+    ElementClickInterceptedException,
+    StaleElementReferenceException,
+    TimeoutException,
+)
+from selenium.webdriver import ActionChains
+from selenium.webdriver.chromium.webdriver import ChromiumDriver
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.ui import WebDriverWait
 
-from crm.urls import Urls
 from framework.config import Settings, get_settings
 from framework.locators import Locator
 from framework.redaction import mask_text
+
+T = TypeVar("T")
+
+# Failures that are about timing (the DOM changed or an animation is in the way), not about the
+# application: the action is retried instead of failing the test.
+TRANSIENT_ERRORS = (StaleElementReferenceException, ElementClickInterceptedException)
+MAX_ATTEMPTS = 3
 
 
 class BasePage:
@@ -72,10 +85,6 @@ class BasePage:
         """Check, without waiting, whether the browser is exactly on ``url``."""
         return self.current_url == url
 
-    def is_login_page_opened(self) -> bool:
-        """Wait for the login page to be displayed."""
-        return self.wait_for_url(Urls.LOGIN)
-
     def _wait_until(self, condition: Callable[[WebDriver], object], description: str) -> bool:
         try:
             self.wait.until(condition)
@@ -89,6 +98,19 @@ class BasePage:
         self.wait.until(lambda d: d.execute_script("return document.readyState") == "complete")
 
     # -- elements ------------------------------------------------------------
+    def retrying(self, action: Callable[[], T], *, attempts: int = MAX_ATTEMPTS) -> T:
+        """Run ``action``, retrying it on timing failures (stale or covered element)."""
+        for attempt in range(1, attempts + 1):
+            try:
+                return action()
+            except TRANSIENT_ERRORS as error:
+                if attempt == attempts:
+                    raise
+                self.logger.warning(
+                    "%s, retrying (attempt %d/%d)", type(error).__name__, attempt + 1, attempts
+                )
+        raise AssertionError("unreachable")  # pragma: no cover
+
     def find(self, locator: Locator) -> WebElement:
         """Return the visible element matching ``locator``."""
         try:
@@ -108,7 +130,7 @@ class BasePage:
     def click(self, locator: Locator) -> None:
         """Click the element once it is clickable."""
         try:
-            self.wait.until(ec.element_to_be_clickable(locator)).click()
+            self.retrying(lambda: self.wait.until(ec.element_to_be_clickable(locator)).click())
         except TimeoutException:
             self.logger.error("Element %s not clickable on %s", locator, self.current_url)
             raise
@@ -116,16 +138,96 @@ class BasePage:
 
     def type_text(self, locator: Locator, text: str, *, sensitive: bool = False) -> None:
         """Replace the content of an input. ``sensitive`` keeps the value out of the logs."""
-        try:
+
+        def fill() -> None:
             field = self.wait.until(ec.element_to_be_clickable(locator))
+            field.clear()
+            field.send_keys(text)
+
+        try:
+            self.retrying(fill)
         except TimeoutException:
             self.logger.error("Input %s not usable on %s", locator, self.current_url)
             raise
-        field.clear()
-        field.send_keys(text)
         self.logger.info("Typed %r into %s", mask_text(text, sensitive=sensitive), locator)
 
     def text_of(self, locator: Locator) -> str:
         """Visible text of an element, falling back to its ``value`` (inputs, buttons)."""
         element = self.find(locator)
         return (element.text or element.get_attribute("value") or "").strip()
+
+    def wait_for_texts_of(self, locator: Locator) -> list[str]:
+        """Texts of the elements matching ``locator`` once at least one is displayed.
+
+        Use it right after a submission: the page that is still displayed when the call starts may
+        be the old one, so reading immediately would race with the reload. Returns an empty list
+        when nothing shows up within the explicit wait.
+        """
+        try:
+            return self.retrying(
+                lambda: [
+                    element.text.strip()
+                    for element in self.wait.until(ec.visibility_of_all_elements_located(locator))
+                ]
+            )
+        except TimeoutException:
+            return []
+
+    def attribute_of(self, locator: Locator, name: str) -> str | None:
+        """Value of an HTML attribute of the element matching ``locator``."""
+        return self.find(locator).get_attribute(name)
+
+    def press(self, key: str) -> None:
+        """Send a key press to the element that currently has the focus."""
+        ActionChains(self.driver).send_keys(key).perform()
+
+    def focused_field_name(self) -> str:
+        """``name`` attribute (or tag name) of the element that currently has the focus."""
+        active = self.driver.switch_to.active_element
+        return active.get_attribute("name") or active.tag_name
+
+    def has_horizontal_scroll(self) -> bool:
+        """Whether the page is wider than the viewport (a sign of a broken responsive layout)."""
+        return bool(
+            self.driver.execute_script(
+                "return document.documentElement.scrollWidth > document.documentElement.clientWidth"
+            )
+        )
+
+    def resize(self, width: int, height: int) -> None:
+        """Resize the browser window, e.g. to emulate a phone."""
+        self.driver.set_window_size(width, height)
+
+    def browser_errors(self) -> list[str]:
+        """Severe messages written to the browser console since the last call."""
+        if not isinstance(self.driver, ChromiumDriver):
+            return []
+        entries = self.driver.get_log("browser")  # type: ignore[no-untyped-call]
+        return [entry["message"] for entry in entries if entry["level"] == "SEVERE"]
+
+    def adopt_session(self, cookies: Iterable[Mapping[str, str]]) -> None:
+        """Sign in without the UI by installing the cookies of an API session in the browser."""
+        # Cookies can only be set for the domain currently displayed.
+        self.navigate(self.settings.base_url)
+        for cookie in cookies:
+            self.driver.add_cookie(dict(cookie))
+
+    def delete_session(self) -> None:
+        """Remove every cookie, which ends the session."""
+        self.driver.delete_all_cookies()
+
+    def open_new_tab(self, url: str) -> str:
+        """Open ``url`` in a new tab, switch to it and return the handle of the original tab."""
+        original = self.driver.current_window_handle
+        self.driver.switch_to.new_window("tab")
+        self.navigate(url)
+        return original
+
+    def switch_to_tab(self, handle: str) -> None:
+        """Make the tab ``handle`` the active one."""
+        self.driver.switch_to.window(handle)
+
+    def refresh(self) -> None:
+        """Reload the current page and wait for it to be ready."""
+        self.driver.refresh()
+        self._wait_for_document_ready()

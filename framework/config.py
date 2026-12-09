@@ -15,14 +15,12 @@ from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 
+from framework.errors import ConfigError
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BASE_URL = "http://127.0.0.1:5000"
 _TRUE_VALUES = frozenset({"1", "true", "yes", "on"})
 _FALSE_VALUES = frozenset({"0", "false", "no", "off"})
-
-
-class ConfigError(ValueError):
-    """Raised when the environment holds a missing or invalid setting."""
 
 
 @dataclass(frozen=True)
@@ -54,6 +52,7 @@ class Settings:
     mailbox_backend: str
     reset_mail_subject: str
     imap: ImapSettings | None
+    remote_url: str | None = None
 
     @property
     def report_title(self) -> str:
@@ -103,6 +102,17 @@ def _parse_base_url(raw: str) -> str:
     return url
 
 
+def _parse_remote_url(raw: str) -> str | None:
+    """Selenium Grid / remote WebDriver endpoint, or ``None`` to start a local browser."""
+    url = raw.strip()
+    if not url:
+        return None
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise ConfigError(f"SELENIUM_REMOTE_URL must be an http(s) URL, got {raw!r}")
+    return url
+
+
 def _load_imap(env: Mapping[str, str]) -> ImapSettings | None:
     prefix = env.get("TEST_EMAIL_PREFIX", "")
     domain = env.get("TEST_EMAIL_DOMAIN", "")
@@ -145,6 +155,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         mailbox_backend=backend,
         reset_mail_subject=env.get("RESET_MAIL_SUBJECT", "mot de passe"),
         imap=_load_imap(env),
+        remote_url=_parse_remote_url(env.get("SELENIUM_REMOTE_URL", "")),
     )
 
 

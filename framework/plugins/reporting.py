@@ -1,13 +1,15 @@
 """Pytest plugin: HTML report customisation and diagnostics for failed browser tests.
 
-Loaded through ``-p framework.plugins.reporting`` (see ``pyproject.toml``). For every failed test
-it stores a screenshot, the step log and the network log (secrets redacted) under ``reports/``
-and links them from the HTML report. It is safe to use with pytest-xdist: no shared mutable state.
+Loaded through ``-p framework.plugins.reporting`` (see ``pyproject.toml``). For every failed
+test it stores a screenshot, the step log and the network log (secrets redacted) under
+``reports/`` and links them from the HTML report. It is safe to use with pytest-xdist: no shared
+mutable state.
 """
 
 from __future__ import annotations
 
 import base64
+import dataclasses
 import html
 import json
 import logging
@@ -24,7 +26,8 @@ from selenium.webdriver.chromium.webdriver import ChromiumDriver
 from selenium.webdriver.remote.webdriver import WebDriver
 
 from framework.config import get_settings
-from framework.redaction import redact_network_entry
+from framework.console import recorder_for
+from framework.redaction import redact_html, redact_network_entry
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +38,7 @@ def artifact_name(nodeid: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]+", "_", test_part).strip("_")[:120]
 
 
-SUMMARY_OUTCOMES = ("passed", "failed", "error", "skipped", "xfailed", "xpassed")
+SUMMARY_OUTCOMES = ("passed", "failed", "error", "skipped", "xfailed", "xpassed", "rerun")
 
 
 def build_summary(
@@ -62,7 +65,9 @@ def describe_test(item: pytest.Item) -> str:
     """Report description of a collected test: its docstring, or a placeholder."""
     function = getattr(item, "function", None)
     # ``None.__doc__`` is NoneType's own docstring, so a missing function must be handled first.
-    return describe(function.__doc__ if function is not None else None)
+    docstring = function.__doc__ if function is not None else None
+    scenario = getattr(function, "__scenario__", None)  # set by pytest-bdd on Gherkin scenarios
+    return describe(docstring or getattr(scenario, "name", None))
 
 
 def parse_network_log(performance_log: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -123,6 +128,14 @@ def _save_artifacts(
             write("network_logs", "json", json.dumps(entries, indent=2, ensure_ascii=False))
         except Exception:
             logger.exception("Could not capture network logs")
+    recorder = recorder_for(driver)
+    if recorder is not None and recorder.entries:
+        console = [dataclasses.asdict(entry) for entry in recorder.entries]
+        write("console_logs", "json", json.dumps(console, indent=2, ensure_ascii=False))
+    try:
+        write("dom_snapshots", "html", redact_html(driver.page_source))
+    except Exception:
+        logger.exception("Could not capture the page source")
     if report.caplog:
         write("test_steps_logs", "log", report.caplog)
     return found
