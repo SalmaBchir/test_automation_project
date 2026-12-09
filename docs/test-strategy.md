@@ -87,7 +87,7 @@ Data are generated per test (`DataFactory`, Faker `fr_FR`) with unique, throw-aw
 
 ## 7. Reporting and defect evidence
 
-Each run writes a self-contained HTML report to `reports/`. On failure the framework also stores a screenshot, the browser's network log (secrets redacted) and the step log. CI uploads the folder as an artifact. Defects are reported with `.github/ISSUE_TEMPLATE/bug_report.md` (steps, expected/actual, severity vs. priority, evidence).
+Each run writes one human-readable report, Allure (`reports/allure-report`), and one machine-readable file, `reports/junit.xml`. Every failed browser test carries its screenshot, browser console, network log (secrets redacted), redacted DOM snapshot and step log inside the report; failures are grouped as product defects, timeouts, test defects or infrastructure problems. CI uploads the folder as an artifact. Defects are reported with `.github/ISSUE_TEMPLATE/bug_report.md` (steps, expected/actual, severity vs. priority, evidence).
 
 ## 8. Exit criteria
 
@@ -121,7 +121,7 @@ Checked against the *Test practices* section of the Selenium documentation (enco
 | Domain-specific language | applied | intent-named page methods; Gherkin scenarios in French |
 | Generate application state without the UI | applied | `crm/client.py`, `browser_session` fixture |
 | Mock external services | applied | mailbox read through the demo app's HTTP outbox; payment out of scope |
-| Improved reporting | applied | HTML report, screenshot, network, console and DOM artifacts |
+| Improved reporting | applied | Allure report with steps and categories; screenshot, network, console and DOM evidence on failure |
 | Avoid sharing state, test independence | applied | unique data per test, random order, parallel runs |
 | Sound locators | applied | `data-testid` first, semantic fallback, policy enforced by a test |
 | Fresh browser per test | applied | `driver` fixture |

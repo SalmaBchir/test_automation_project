@@ -4,6 +4,8 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra --strict-markers --strict-config -p framework.plugins.reporting -p framework.plugins.demo_server -p framework.plugins.environment"
 log_level = "INFO"
+junit_family = "xunit2"
+junit_suite_name = "test_automation_project"
 timeout = 120  # a hung browser test fails instead of blocking the pipeline
 log_format = "%(asctime)s [%(levelname)-7s] %(name)s: %(message)s"
 log_date_format = "%H:%M:%S"
@@ -71,7 +73,7 @@ warn_unreachable = true
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["pytest_html.*", "axe_selenium_python.*", "allpairspy.*"]
+module = ["axe_selenium_python.*", "allpairspy.*"]
 ignore_missing_imports = true
 
 [tool.coverage.run]

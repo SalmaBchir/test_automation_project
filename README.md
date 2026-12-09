@@ -21,7 +21,22 @@ pytest tests/unit               # framework unit tests (no browser)
 python -m tools.defect_detection  # does the suite fail when the app is broken?
 ```
 
-Reports, screenshots and logs of failures are written to `reports/`. Settings come from environment variables; see [.env.example](.env.example).
+Settings come from environment variables; see [.env.example](.env.example).
+
+## Reports
+
+One human-readable report ([Allure](https://allurereport.org)) and one machine-readable file (JUnit XML), both written to `reports/`:
+
+| File | For | Content |
+|---|---|---|
+| `reports/allure-report/` | People | Results by suite, feature and Gherkin step; failures grouped by category; for each failed browser test: screenshot, console, network log, redacted DOM, step log |
+| `reports/junit.xml` | CI and tools | Standard test results |
+
+```bash
+npm ci                                   # once: installs the Allure command line (Node 20+)
+pytest --demo-app -n 4
+npm run report && npm run report:open    # build and open the Allure report
+```
 
 ## Layout
 

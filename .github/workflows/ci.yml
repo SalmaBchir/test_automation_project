@@ -98,16 +98,24 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
       - name: Run the browser suite
         run: |
-          options=(-n 4 --reruns 1 --only-rerun "$RERUN_ONLY" --junitxml=reports/junit.xml)
+          options=(-n 4 --reruns 1 --only-rerun "$RERUN_ONLY")
           if [ -n "$INPUT_BASE_URL" ]; then
             export BASE_URL="$INPUT_BASE_URL"
             pytest "${options[@]}"
           else
             pytest --demo-app "${options[@]}"
           fi
-      - name: Upload reports (HTML report, screenshots, logs)
+      - name: Build the Allure report
+        if: always()
+        run: npm run report
+      - name: Upload the reports (Allure report and results, JUnit XML)
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -154,7 +162,7 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
       - name: Random order, no re-run, so that a flaky test shows up instead of being hidden
-        run: pytest --demo-app -n 4 -m e2e --junitxml=reports/junit.xml
+        run: pytest --demo-app -n 4 -m e2e
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
