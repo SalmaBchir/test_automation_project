@@ -8,6 +8,7 @@ from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.properties import PageSetupProperties
 from openpyxl.worksheet.worksheet import Worksheet
 
 from tools.test_management.analysis import case_ids, coverage_of
@@ -49,7 +50,17 @@ def _sheet(
         header.fill, header.font = HEADER_FILL, HEADER_FONT
         header.alignment = Alignment(vertical="center", wrap_text=True)
     sheet.freeze_panes = "B2"
+    _fit_to_page_width(sheet)
     return sheet
+
+
+def _fit_to_page_width(sheet: Worksheet) -> None:
+    """Print landscape, one page wide, so a printed or PDF copy stays readable."""
+    sheet.page_setup.orientation = "landscape"
+    sheet.page_setup.fitToWidth = 1
+    sheet.page_setup.fitToHeight = 0
+    sheet.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+    sheet.print_title_rows = "1:1"
 
 
 def _finish(sheet: Worksheet, status_column: int | None = None) -> None:
@@ -72,6 +83,7 @@ def _about(workbook: Workbook, results: Results, title: str, lines: Sequence[str
     sheet = workbook.active
     assert sheet is not None  # noqa: S101  (a new workbook always has an active sheet)
     sheet.title = "About"
+    _fit_to_page_width(sheet)
     run = results.run
     rows = [
         (title, ""),
