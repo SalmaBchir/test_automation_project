@@ -11,13 +11,15 @@ import base64
 import html
 import json
 import logging
+import os
 import re
-from collections.abc import Generator
+from collections.abc import Generator, Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import pytest
+from pytest_html import extras
 from selenium.webdriver.chromium.webdriver import ChromiumDriver
 from selenium.webdriver.remote.webdriver import WebDriver
 
@@ -33,12 +35,34 @@ def artifact_name(nodeid: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]+", "_", test_part).strip("_")[:120]
 
 
+SUMMARY_OUTCOMES = ("passed", "failed", "error", "skipped", "xfailed", "xpassed")
+
+
+def build_summary(
+    title: str, counts: Mapping[str, int], failures: Sequence[tuple[str, str]]
+) -> str:
+    """Markdown overview of a run, shown on the page of a GitHub Actions job."""
+    lines = [f"### {title}", "", "| Outcome | Tests |", "|---|---:|"]
+    lines += [f"| {outcome} | {counts.get(outcome, 0)} |" for outcome in SUMMARY_OUTCOMES]
+    if failures:
+        lines += ["", "**Failures**", "", "| Test | Reason |", "|---|---|"]
+        lines += [f"| `{nodeid}` | {reason.replace('|', '/')} |" for nodeid, reason in failures]
+    return "\n".join(lines) + "\n"
+
+
 def describe(docstring: str | None) -> str:
     """First paragraph of a test docstring, flattened and HTML-escaped for the report."""
     if not docstring:
         return "No description"
     first_paragraph = docstring.strip().split("\n\n")[0]
     return html.escape(" ".join(first_paragraph.split()))
+
+
+def describe_test(item: pytest.Item) -> str:
+    """Report description of a collected test: its docstring, or a placeholder."""
+    function = getattr(item, "function", None)
+    # ``None.__doc__`` is NoneType's own docstring, so a missing function must be handled first.
+    return describe(function.__doc__ if function is not None else None)
 
 
 def parse_network_log(performance_log: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -73,8 +97,6 @@ def _save_artifacts(
     driver: WebDriver, report: pytest.TestReport, directory: Path, name: str
 ) -> list[dict[str, Any]]:
     """Write diagnostics next to the report and return pytest-html extras linking to them."""
-    from pytest_html import extras
-
     stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
     stem = f"{name}_{stamp}"
     found: list[dict[str, Any]] = []
@@ -108,11 +130,13 @@ def _save_artifacts(
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(
-    item: pytest.Item, call: pytest.CallInfo[None]
+    item: pytest.Item,
+    call: pytest.CallInfo[None],  # noqa: ARG001 - part of the hook signature
 ) -> Generator[None, Any, None]:
+    """Attach a description to every test report and, on failure, the diagnostics."""
     outcome = yield
     report: pytest.TestReport = outcome.get_result()
-    report.description = describe(getattr(item, "function", None).__doc__)  # type: ignore[attr-defined]
+    report.description = describe_test(item)  # type: ignore[attr-defined]
 
     driver = getattr(item, "funcargs", {}).get("driver")
     if report.failed and report.when in {"setup", "call"} and driver is not None:
@@ -126,7 +150,7 @@ def pytest_runtest_makereport(
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config: pytest.Config) -> None:
-    """Runs before pytest-html reads its options, so the report path can be defaulted here."""
+    """Run before pytest-html reads its options, so the report path can be defaulted here."""
     settings = get_settings()
     settings.reports_dir.mkdir(parents=True, exist_ok=True)
     if not config.getoption("htmlpath", default=None):
@@ -136,6 +160,7 @@ def pytest_configure(config: pytest.Config) -> None:
 
 
 def pytest_metadata(metadata: dict[str, Any]) -> None:
+    """Show the system under test and the environment in the report's metadata."""
     settings = get_settings()
     metadata.pop("Packages", None)
     metadata.update(
@@ -148,16 +173,39 @@ def pytest_metadata(metadata: dict[str, Any]) -> None:
     )
 
 
-def pytest_html_report_title(report: Any) -> None:
+class _HasTitle(Protocol):
+    title: str
+
+
+def pytest_html_report_title(report: _HasTitle) -> None:
+    """Give the HTML report a title naming the system under test and the environment."""
     report.title = get_settings().report_title
 
 
 def pytest_html_results_table_header(cells: list[str]) -> None:
+    """Add the Module and Description columns to the results table."""
     cells.insert(2, "<th>Module</th>")
     cells.insert(3, "<th>Description</th>")
 
 
 def pytest_html_results_table_row(report: pytest.TestReport, cells: list[str]) -> None:
+    """Fill the Module and Description cells of a result row."""
     module = Path(report.nodeid.split("::", 1)[0]).parent.name
     cells.insert(2, f"<td>{html.escape(module)}</td>")
     cells.insert(3, f"<td>{getattr(report, 'description', '')}</td>")
+
+
+def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
+    """Write a Markdown summary to ``$GITHUB_STEP_SUMMARY`` when running in GitHub Actions."""
+    target = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not target:
+        return
+    stats = terminalreporter.stats
+    counts = {outcome: len(stats.get(outcome, [])) for outcome in SUMMARY_OUTCOMES}
+    failures = [
+        (report.nodeid, (report.longreprtext.strip().splitlines() or [""])[-1][:200])
+        for report in (*stats.get("failed", []), *stats.get("error", []))
+    ]
+    title = os.environ.get("GITHUB_JOB", "tests")
+    with Path(target).open("a", encoding="utf-8") as summary:
+        summary.write(build_summary(title, counts, failures))
