@@ -7,7 +7,7 @@ Short, ISTQB-style description of what is tested, how test cases are designed, a
 | In scope | Out of scope |
 |---|---|
 | Account creation (user, then company), login, forgot/reset password, subscription offer selection | Payment on the provider's page (only the redirect is checked) |
-| Field validation, error messages, redirects, access control of protected pages | Performance and load, cross-browser (Chrome only) |
+| Field validation, error messages, redirects, access control of protected pages | Performance and load; cross-browser is covered by the Playwright suite only (this suite runs on Chrome) |
 | Black-box security checks: headers, cookies, CSRF, injection, access control, session handling | Penetration testing, authenticated scanning, infrastructure |
 | Accessibility (WCAG 2.x A/AA, automated), keyboard use, responsive layout, browser console | Manual accessibility review with assistive technology |
 | Secrets handling inside the test framework itself | |
@@ -56,10 +56,11 @@ Every test is linked to a requirement. The links are not maintained in a table b
 | Robustness | 1 | High |
 | Company registration | 3 | Medium |
 | Accessibility (automated) | 1 | Medium |
+| Compatibility (Playwright, three browsers) | 1 | Medium |
 | Test tooling | 1 | Medium |
 | Usability and page content | 5 | Low |
 
-Tests of the framework itself (`tests/unit/`) verify the tooling and are excluded from the requirement check.
+Tests of the framework itself (`tests/unit/`) verify the tooling and are excluded from the requirement check. The Playwright suite uses the same catalogue: each of its tests cites its requirements with `trace('REQ-…')`, the catalogue lists the spec files in a `playwright` field, and a Python unit test fails if the two disagree.
 
 ## 5. Test data and stability policy
 

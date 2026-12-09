@@ -1,0 +1,38 @@
+name: Set up the Playwright tests
+description: Node and the npm dependencies, Python and Flask (the bundled demo app under test), and the browsers.
+
+inputs:
+  browsers:
+    description: "Browsers to install with their system dependencies (space separated); leave empty to install none."
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+        cache-dependency-path: playwright/package-lock.json
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: pip
+        cache-dependency-path: requirements-dev.txt
+    - name: Install the demo app (Flask, at the version pinned for the project)
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      run: pip install "$(grep -i '^flask==' requirements-dev.txt)"
+    - name: Install the npm dependencies
+      shell: bash
+      working-directory: playwright
+      run: npm ci --no-audit --no-fund
+    - name: Install the browsers
+      if: inputs.browsers != ''
+      shell: bash
+      working-directory: playwright
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      # $BROWSERS is deliberately unquoted: it is a list of names.
+      run: npx playwright install --with-deps $BROWSERS

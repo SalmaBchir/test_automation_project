@@ -24,6 +24,9 @@ tests = [
     "tests/functional/login/test_redirects_from_login_page.py",
     "tests/acceptance/test_connexion.py::test_la_connexion_mène_à_létape_suivante_de_linscription",
 ]
+playwright = [
+    "playwright/tests/system/authentication/login.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-AUTH-02"
@@ -41,6 +44,9 @@ tests = [
     "tests/acceptance/test_connexion.py::test_compte_inconnu",
     "tests/acceptance/test_connexion.py::test_champ_de_connexion_non_renseigné",
 ]
+playwright = [
+    "playwright/tests/system/authentication/login.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-SES-01"
@@ -55,6 +61,9 @@ tests = [
     "tests/acceptance/test_controle_acces.py::test_après_la_déconnexion_le_bouton_retour_ne_montre_pas_la_page_privée",
     "tests/non_functional/security/test_access_control.py::test_a_session_cannot_be_replayed_after_logout",
 ]
+playwright = [
+    "playwright/tests/system/authentication/access-control.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-ACC-01"
@@ -68,6 +77,9 @@ tests = [
     "tests/non_functional/security/test_access_control.py::test_access_depends_on_how_far_the_account_has_progressed",
     "tests/acceptance/test_controle_acces.py::test_un_visiteur_non_connecté_est_renvoyé_vers_la_connexion",
     "tests/functional/register_company/test_direct_access.py",
+]
+playwright = [
+    "playwright/tests/system/authentication/access-control.spec.ts",
 ]
 gap = "Only the account stages of the demo app are modelled; roles and permissions inside a company do not exist yet."
 
@@ -84,6 +96,9 @@ tests = [
     "tests/functional/register_user/test_register_page_ui.py",
     "tests/functional/register_company/test_company_register_page_ui.py",
 ]
+playwright = [
+    "playwright/tests/system/authentication/login.spec.ts",
+]
 
 # ---- Registration -----------------------------------------------------------------------------
 
@@ -99,6 +114,9 @@ tests = [
     "tests/functional/register_user/test_register_valid.py",
     "tests/functional/register_user/test_redirects_from_register_page.py",
     "tests/acceptance/test_inscription.py::test_inscription_avec_des_informations_valides",
+]
+playwright = [
+    "playwright/tests/system/authentication/registration.spec.ts",
 ]
 
 [[requirement]]
@@ -118,6 +136,9 @@ tests = [
     "tests/acceptance/test_inscription.py::test_confirmation_différente_du_mot_de_passe",
     "tests/acceptance/test_inscription.py::test_longueur_du_mot_de_passe_valeurs_limites",
 ]
+playwright = [
+    "playwright/tests/system/authentication/registration.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-REG-03"
@@ -130,6 +151,9 @@ acceptance = "Registering with an existing e-mail is refused with the expected m
 tests = [
     "tests/functional/register_user/test_already_registered.py",
     "tests/acceptance/test_inscription.py::test_adresse_email_déjà_utilisée",
+]
+playwright = [
+    "playwright/tests/system/authentication/registration.spec.ts",
 ]
 
 [[requirement]]
@@ -144,6 +168,9 @@ tests = [
     "tests/functional/register_company/test_company_register_valid.py",
     "tests/functional/register_company/test_redirects_from_company_register_page.py",
 ]
+playwright = [
+    "playwright/tests/system/onboarding/company.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-COM-02"
@@ -157,6 +184,9 @@ tests = [
     "tests/functional/register_company/test_company_register_empty.py",
     "tests/functional/register_company/test_company_register_invalid.py",
 ]
+playwright = [
+    "playwright/tests/system/onboarding/company.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-COM-03"
@@ -166,6 +196,9 @@ type = "functional"
 risk = 4
 source = "RapidoCRM behaviour (inherited from the first version of the suite)"
 acceptance = "Registering a company with an existing e-mail or name is refused with the expected message."
+playwright = [
+    "playwright/tests/system/onboarding/company.spec.ts",
+]
 tests = ["tests/functional/register_company/test_already_registered_company.py"]
 
 # ---- Onboarding journey -----------------------------------------------------------------------
@@ -182,6 +215,9 @@ tests = [
     "tests/functional/journeys",
     "tests/acceptance/test_parcours_integration.py",
 ]
+playwright = [
+    "playwright/tests/system/onboarding/onboarding.spec.ts",
+]
 gap = "The offer choice is only exercised inside the end-to-end journeys, not offer by offer. The payment on the provider's page is out of scope."
 
 [[requirement]]
@@ -195,6 +231,9 @@ acceptance = "Registration, company, trial offer and dashboard can be completed 
 tests = [
     "tests/functional/journeys",
     "tests/acceptance/test_parcours_integration.py",
+]
+playwright = [
+    "playwright/tests/system/onboarding/onboarding.spec.ts",
 ]
 
 # ---- Password reset ---------------------------------------------------------------------------
@@ -214,6 +253,9 @@ tests = [
     "tests/acceptance/test_mot_de_passe_oublie.py::test_demande_sans_adresse",
     "tests/acceptance/test_mot_de_passe_oublie.py::test_demande_pour_une_adresse_inconnue",
 ]
+playwright = [
+    "playwright/tests/system/authentication/password-reset.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-PWD-02"
@@ -228,6 +270,9 @@ tests = [
     "tests/functional/reset_password/test_reset_password_invalid.py",
     "tests/functional/reset_password/test_reset_password_valid.py",
     "tests/acceptance/test_mot_de_passe_oublie.py::test_réinitialisation_complète_du_mot_de_passe",
+]
+playwright = [
+    "playwright/tests/system/authentication/password-reset.spec.ts",
 ]
 gap = "The e-mail is read from the demo app's HTTP outbox; delivery through a real mail server is only checked when MAILBOX_BACKEND=imap is configured."
 
@@ -247,6 +292,9 @@ tests = [
     "tests/non_functional/security/test_http_hardening.py::test_private_pages_are_never_cached",
     "tests/non_functional/security/test_http_hardening.py::test_server_does_not_disclose_its_software_version",
 ]
+playwright = [
+    "playwright/tests/system/non-functional/security.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-SEC-02"
@@ -259,6 +307,9 @@ acceptance = "The session cookie is HttpOnly and restricted to same-site request
 tests = [
     "tests/non_functional/security/test_http_hardening.py::test_session_cookie_cannot_be_read_by_scripts",
     "tests/non_functional/security/test_http_hardening.py::test_session_cookie_is_secure_over_https",
+]
+playwright = [
+    "playwright/tests/system/non-functional/security.spec.ts",
 ]
 gap = "The Secure flag can only be checked when the system under test is served over HTTPS; the check is skipped on the plain-HTTP demo app."
 
@@ -274,6 +325,9 @@ tests = [
     "tests/non_functional/security/test_http_hardening.py::test_form_without_csrf_token_is_rejected",
     "tests/non_functional/security/test_http_hardening.py::test_form_with_a_forged_csrf_token_is_rejected",
 ]
+playwright = [
+    "playwright/tests/system/non-functional/security.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-SEC-04"
@@ -288,6 +342,9 @@ tests = [
     "tests/non_functional/security/test_injection.py::test_sql_injection_in_the_email_does_not_authenticate",
     "tests/non_functional/security/test_injection.py::test_sql_injection_in_the_password_does_not_authenticate",
 ]
+playwright = [
+    "playwright/tests/system/non-functional/security.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-SEC-05"
@@ -301,6 +358,9 @@ tests = [
     "tests/non_functional/security/test_injection.py::test_login_does_not_reveal_whether_an_email_is_registered",
     "tests/non_functional/security/test_password_reset_security.py::test_forgot_password_does_not_reveal_whether_an_email_is_registered",
 ]
+playwright = [
+    "playwright/tests/system/authentication/login.spec.ts",
+]
 gap = "Known issue inherited from RapidoCRM: the forgot-password screen tells known and unknown addresses apart. The test is a strict expected failure (xfail) until the behaviour is changed."
 
 [[requirement]]
@@ -311,6 +371,9 @@ type = "non-functional"
 risk = 6
 source = "OWASP: weak password recovery mechanism (CWE-640)"
 acceptance = "Using a reset link a second time is refused."
+playwright = [
+    "playwright/tests/system/authentication/password-reset.spec.ts",
+]
 tests = ["tests/non_functional/security/test_password_reset_security.py::test_reset_link_can_only_be_used_once"]
 
 # ---- Quality characteristics ------------------------------------------------------------------
@@ -327,6 +390,9 @@ tests = [
     "tests/non_functional/accessibility/test_axe.py::test_public_pages_have_no_serious_accessibility_violation",
     "tests/non_functional/accessibility/test_axe.py::test_private_pages_have_no_serious_accessibility_violation",
 ]
+playwright = [
+    "playwright/tests/system/non-functional/accessibility.spec.ts",
+]
 gap = "Automated checks find only part of the possible problems. A complete review also needs manual keyboard, focus, contrast and screen-reader checks."
 
 [[requirement]]
@@ -341,6 +407,9 @@ tests = [
     "tests/non_functional/usability/test_usability.py::test_tab_key_moves_through_the_login_form_in_reading_order",
     "tests/non_functional/usability/test_usability.py::test_enter_key_submits_the_login_form",
 ]
+playwright = [
+    "playwright/tests/system/non-functional/usability.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-USA-02"
@@ -353,6 +422,9 @@ acceptance = "The registration fields use the expected input types (e-mail, pass
 tests = [
     "tests/non_functional/usability/test_usability.py::test_password_is_masked_while_typing",
     "tests/non_functional/usability/test_usability.py::test_registration_fields_have_the_expected_input_types",
+]
+playwright = [
+    "playwright/tests/system/non-functional/usability.spec.ts",
 ]
 
 [[requirement]]
@@ -367,6 +439,9 @@ tests = [
     "tests/non_functional/usability/test_usability.py::test_public_pages_fit_a_phone_screen",
     "tests/non_functional/usability/test_usability.py::test_private_page_fits_a_phone_screen",
 ]
+playwright = [
+    "playwright/tests/system/non-functional/usability.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-USA-04"
@@ -379,6 +454,9 @@ acceptance = "Loading the public pages raises no uncaught JavaScript error and w
 tests = [
     "tests/non_functional/usability/test_usability.py::test_public_pages_throw_no_uncaught_javascript_error",
     "tests/non_functional/usability/test_usability.py::test_public_pages_write_no_error_to_the_browser_console",
+]
+playwright = [
+    "playwright/tests/system/non-functional/usability.spec.ts",
 ]
 
 [[requirement]]
@@ -404,3 +482,18 @@ tests = [
     "tests/non_functional/usability/test_usability.py::test_the_console_recorder_catches_an_uncaught_javascript_error",
     "tests/non_functional/maintainability/test_selector_fallbacks.py",
 ]
+
+# ---- Compatibility ----------------------------------------------------------------------------
+
+[[requirement]]
+id = "REQ-CMP-01"
+area = "Compatibility"
+title = "The public pages and the login form behave the same in the three browser engines"
+type = "non-functional"
+risk = 4
+source = "Browser compatibility (Chromium, Firefox, WebKit); ISTQB non-functional test types"
+acceptance = "The accessible structure of the login, registration and forgotten-password pages is the same in Chromium, Firefox and WebKit, Enter submits the login form, and the login form works in a phone-sized window."
+playwright = [
+    "playwright/tests/system/non-functional/compatibility.spec.ts",
+]
+gap = "Desktop engines only: no real devices, no older browser versions. The Selenium suite runs Chrome only."

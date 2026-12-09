@@ -6,7 +6,7 @@ Project test plan, structured after ISO/IEC/IEEE 29119-3 (test documentation) an
 |---|---|
 | Test object | Web application *RapidoCRM*, reproduced by the bundled demo app (`demo_app/`) |
 | Owner | Salma Bchir (test manager, test analyst and test automation engineer) |
-| Test basis | [requirements.toml](requirements.toml): 28 requirements, each with a risk rating and acceptance criterion |
+| Test basis | [requirements.toml](requirements.toml): 29 requirements, each with a risk rating and acceptance criterion |
 | Related | [risk-assessment.md](../risk-assessment.md), [exploratory-charters.md](../exploratory-charters.md) |
 
 ## 1. Test items and scope
@@ -23,6 +23,7 @@ The original application is no longer reachable, so the requirements were recons
 | Robustness | REQ-ROB-01 | High | System (property-based, fuzzing) |
 | Company registration | REQ-COM-01/02/03 | Medium | System (UI) |
 | Accessibility (automated) | REQ-A11Y-01 | Medium | System (axe-core) |
+| Compatibility | REQ-CMP-01 | Medium | System (UI, Playwright: Chromium, Firefox, WebKit) |
 | Test tooling | REQ-TST-01 | Medium | Unit |
 | Usability, page content | REQ-USA-01 to 04, REQ-UI-01 | Low | System (UI) |
 
@@ -31,7 +32,8 @@ Priority is the product-risk level (likelihood × impact, 1-9) of [risk-assessme
 **Not tested** (each is also a `gap` in the requirements catalogue where it applies):
 
 - payment on the provider's page (only the redirect is checked);
-- performance and load, cross-browser, REST API, manual accessibility with assistive technology: not part of this version of the plan;
+- performance and load, REST API, manual accessibility with assistive technology: not part of this version of the plan;
+- browsers other than Chromium, Firefox and WebKit (desktop engines) and real mobile devices: only the Playwright suite crosses browsers, and the phone-sized window is an emulated viewport;
 - penetration testing and infrastructure;
 - delivery of the reset e-mail through a real mail server (checked only when `MAILBOX_BACKEND=imap` is set);
 - the `Secure` cookie flag (needs HTTPS; skipped on the plain-HTTP demo app).
@@ -42,6 +44,8 @@ Priority is the product-risk level (likelihood × impact, 1-9) of [risk-assessme
 |---|---|---|---|
 | Unit | The test framework itself: configuration, HTTP client, redaction, drivers, plugins, document generator | `pytest tests/unit`, coverage ≥ 80 % | every commit |
 | System | The application through the browser (Selenium) and through HTTP | `pytest --demo-app`, parallel, random order | every pull request, weekday mornings |
+| System (second framework) | The same application through the browser with Playwright + TypeScript, in three browser engines | `npm test` in `playwright/`, parallel | every pull request, every night |
+| Component (second framework) | The supporting code of the Playwright suite: configuration, test data, traceability, QA indicators | `npm run test:component:coverage` (Vitest), coverage thresholds 90 % lines, 85 % branches | every pull request |
 | Acceptance | Business rules in French (Gherkin) | `pytest -m bdd` | with the system run |
 | Exploratory | Time-boxed sessions | charters in [exploratory-charters.md](../exploratory-charters.md) | before a release |
 | Defect injection | Does the suite fail when the application is broken? | `python -m tools.defect_detection` | every pull request |
@@ -69,6 +73,8 @@ Test depth follows risk: High requirements get negative, boundary and security c
 4. every known defect is documented with a reason;
 5. the unit tests of the framework all pass.
 
+When the Playwright results are given (`python -m tools.test_management --playwright`), they join the same evaluation: a Playwright test counts for its requirement like a pytest test, and a failing one fails it.
+
 A change is merged only when, in addition, lint, type checks, unit-test coverage (≥ 80 %), the security scans and the defect-detection job are green (see [test-strategy.md §8](../test-strategy.md)).
 
 **Suspension:** the application or the browser is unavailable, or more than a handful of tests are blocked by the same set-up error. **Resumption:** the cause is fixed and the affected tests are run again; a flaky test is never hidden by re-running assertion failures (only driver-level errors are re-run, once).
@@ -79,21 +85,21 @@ A change is merged only when, in addition, lint, type checks, unit-test coverage
 |---|---|---|
 | [test-plan.md](test-plan.md) | this plan | by hand |
 | [requirements.toml](requirements.toml) | requirements, risk, acceptance criteria and the tests that verify them | by hand |
-| [test-cases.xlsx](test-cases.xlsx) | every test case: requirement, preconditions, data, steps, expected, actual, result | generated from a run |
-| [requirements-traceability.xlsx](requirements-traceability.xlsx) | requirement ↔ test cases in both directions, coverage, gaps | generated from a run |
+| [test-cases.xlsx](test-cases.xlsx) | every test case of both frameworks: requirement, framework, preconditions, data, steps, expected, actual, result | generated from a run |
+| [requirements-traceability.xlsx](requirements-traceability.xlsx) | requirement ↔ test cases in both directions, coverage per framework (pytest, Playwright), gaps | generated from a run |
 | [test-execution-report.md](test-execution-report.md) | results per requirement and priority, failures, known defects, stability | generated from a run |
 | [test-summary.md](test-summary.md) | completion report: outcome, exit criteria, deviations, known defects, residual risks | generated from a run |
 | [defect-report-examples.md](defect-report-examples.md) | defect reports with evidence | generated from a defect-injection run |
 | Allure report | per-test steps, screenshots, browser console, network log | every run (CI artifact `e2e-reports`) |
 
-Generated files carry a "do not edit" banner with the commit and date of the run they come from. CI regenerates them on every run and uploads them with the reports; the copies committed here are a snapshot.
+Generated files carry a "do not edit" banner with the commit and date of the run they come from. CI regenerates them on every run and uploads them with the reports; the copies committed here are a snapshot, from a full pytest run and a local Playwright run in Chromium only (the three-browser results are in the CI run and its merged report).
 
 ## 6. Environment
 
 | Environment | Description |
 |---|---|
-| Local | Demo app started by `pytest --demo-app`, Chrome, Python 3.12 or later |
-| CI | GitHub Actions, Ubuntu runners, Chrome, the same pinned dependencies |
+| Local | Demo app started by `pytest --demo-app`, Chrome, Python 3.12 or later; for Playwright, Node 22 and the three browsers (`npx playwright install`) |
+| CI | GitHub Actions, Ubuntu runners, Chrome for Selenium, Chromium, Firefox and WebKit for Playwright, the same pinned dependencies |
 | Other | any compatible URL through `BASE_URL`; a real mailbox through `MAILBOX_BACKEND=imap` |
 
 Test data are generated per test (unique, throw-away values on the reserved `example.com` domain); no real personal data.
@@ -116,6 +122,8 @@ No calendar dates: the suite is run continuously.
 |---|---|
 | Pull request and push | lint, types, unit tests, security scans, system suite, defect detection |
 | Weekday morning (05:17 UTC) | the same, plus the suite three times in random order without re-runs to expose flaky tests |
+| Pull request and push (Playwright) | TypeScript, lint, component tests, smoke, the whole suite in three browsers, merged report, one gate job |
+| Every night (Playwright) | the same, plus 3 repetitions without retry, the defect detection rate and `npm audit` |
 
 ## 9. Project risks and contingencies
 

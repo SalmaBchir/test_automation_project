@@ -129,6 +129,7 @@ def test_a_valid_catalogue_is_loaded(tmp_path: Path) -> None:
         ('type = "functional"', 'type = "manual"', "type must be one of"),
         ("risk = 6", "risk = 12", "risk must be"),
         ('tests = ["tests/functional/login"]', "tests = []", "lists no test"),
+        ('tests = ["tests/functional/login"]', "playwright = []", "lists no test"),
     ],
 )
 def test_an_invalid_requirement_is_rejected_with_the_reason(

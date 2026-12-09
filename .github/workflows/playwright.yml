@@ -1,0 +1,179 @@
+name: Playwright
+
+# Quality gate for the Playwright + TypeScript suite (playwright/). On a pull request it runs
+# the static checks, the component tests, a fast smoke run and the whole suite in the three browsers.
+# The suite is small (about a minute per browser); when it grows, move Firefox and WebKit to the
+# nightly run (playwright-nightly.yml) and keep Chromium here.
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Test this deployed application instead of the bundled demo app"
+        required: false
+      project:
+        description: "Browser"
+        type: choice
+        options: [all, chromium, firefox, webkit]
+        default: all
+      grep:
+        description: "Only the tests whose title matches (for example @smoke or @security)"
+        required: false
+  # Post-deployment validation: a deployment workflow can call this one with the URL it deployed.
+  workflow_call:
+    inputs:
+      base_url:
+        type: string
+        required: false
+      project:
+        type: string
+        required: false
+        default: all
+      grep:
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: playwright
+
+env:
+  BASE_URL: ${{ inputs.base_url }}
+
+jobs:
+  quality:
+    name: Code quality (TypeScript, ESLint, Prettier)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-playwright
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+
+  component:
+    name: Component tests (Vitest, coverage)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-playwright
+      - run: npm run test:component:coverage
+
+  smoke:
+    name: Smoke tests (Chromium)
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
+      - run: npx playwright test --project=chromium --grep @smoke --reporter=github,list
+
+  e2e:
+    name: End-to-end (${{ matrix.browser }})
+    needs: [quality, smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(inputs.project != '' && inputs.project != 'all' && format('["{0}"]', inputs.project) || '["chromium","firefox","webkit"]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-playwright
+        with:
+          browsers: ${{ matrix.browser }}
+      - name: Run the tests
+        env:
+          BROWSER: ${{ matrix.browser }}
+          GREP: ${{ inputs.grep }}
+        run: |
+          options=(--project="$BROWSER")
+          if [ -n "$GREP" ]; then options+=(--grep "$GREP"); fi
+          npx playwright test "${options[@]}"
+      - name: Keep the blob report (merged below)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-report-${{ matrix.browser }}
+          path: playwright/blob-report
+          retention-days: 1
+          if-no-files-found: ignore
+      - name: Keep the evidence of failures (traces, screenshots, videos)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-evidence-${{ matrix.browser }}
+          path: playwright/test-results
+          retention-days: 14
+          if-no-files-found: ignore
+
+  report:
+    name: Merged report and QA indicators
+    needs: e2e
+    if: ${{ !cancelled() && needs.e2e.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-playwright
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: blob-report-*
+          path: playwright/blob-artifacts
+      - name: Merge the blob reports of the browsers
+        run: |
+          mkdir -p blob-reports
+          for directory in blob-artifacts/*/; do
+            cp "$directory"*.zip "blob-reports/$(basename "$directory").zip"
+          done
+          npm run merge-reports
+      - name: QA indicators (pass rate, flaky tests, duration, browsers, requirements)
+        run: npm run qa-summary
+      - name: Keep the reports (HTML report, JUnit XML, JSON results)
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-reports
+          path: |
+            playwright/playwright-report
+            playwright/test-results/junit.xml
+            playwright/test-results/results.json
+          retention-days: 14
+
+  gate:
+    name: Playwright gate
+    needs: [quality, component, smoke, e2e, report]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Every job must have succeeded
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: echo "$RESULTS" | jq -e 'all(. == "success")'

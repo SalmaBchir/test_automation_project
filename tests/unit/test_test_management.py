@@ -387,6 +387,7 @@ def test_the_matrix_links_requirements_and_cases_both_ways(tmp_path: Path) -> No
         "No test case",
         NOT_RUN,
         "-",
+        "-",
     ) in forward  # a requirement without a test is visible
     assert len(list(book["Test to requirements"].iter_rows())) == 1 + 2
 

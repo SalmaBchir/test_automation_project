@@ -8,10 +8,10 @@ updates:
       python-dependencies:
         patterns: ["*"]
   - package-ecosystem: github-actions
-    directory: /
+    directories: [/, /.github/actions/setup-playwright]
     schedule:
       interval: weekly
   - package-ecosystem: npm
-    directory: /
+    directories: [/, /playwright]
     schedule:
       interval: weekly

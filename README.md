@@ -2,7 +2,14 @@
 
 [![CI](https://github.com/SalmaBchir/test_automation_project/actions/workflows/ci.yml/badge.svg)](https://github.com/SalmaBchir/test_automation_project/actions/workflows/ci.yml)
 
-Black-box test automation for a CRM web app (registration, login, password reset, subscription): **Python, Selenium, Pytest, Page Object Model, Cucumber (Gherkin in French)**, with security, accessibility, usability and robustness checks.
+Black-box test automation for a CRM web app (registration, login, password reset, subscription), built twice on purpose:
+
+| Framework | Stack | Folder |
+|---|---|---|
+| Selenium | **Python, Selenium, Pytest, Page Object Model, Cucumber (Gherkin in French)**, with security, accessibility, usability and robustness checks | this folder (`framework/`, `crm/`, `tests/`) |
+| Playwright | **TypeScript, Playwright Test, Page Object Model, fixtures**, Chromium + Firefox + WebKit, traces, QA indicators | [`playwright/`](playwright/README.md) |
+
+Both verify the same requirements, listed in one catalogue.
 
 > The original application (RapidoCRM) is retired, so the suite runs against a bundled demo app (`demo_app/`) that mirrors its screens and rules. Set `BASE_URL` to test another environment. Approach and limits: [docs/test-strategy.md](docs/test-strategy.md).
 
@@ -36,6 +43,7 @@ npm ci                                   # once: installs the Allure command lin
 pytest --demo-app -n 4
 npm run report && npm run report:open    # build and open the Allure report
 python -m tools.test_management          # test-management documents (see below)
+python -m tools.test_management --playwright   # ... with the Playwright results of playwright/test-results/results.json
 ```
 
 ## Test management
@@ -45,7 +53,7 @@ python -m tools.test_management          # test-management documents (see below)
 | Document | Content | Source |
 |---|---|---|
 | [test-plan.md](docs/test-management/test-plan.md) | Scope, approach, pass/fail and exit criteria, environment, roles, risks, defect management | by hand |
-| [requirements.toml](docs/test-management/requirements.toml) | 28 requirements with risk, acceptance criterion and the tests that verify them | by hand |
+| [requirements.toml](docs/test-management/requirements.toml) | 29 requirements with risk, acceptance criterion and the tests that verify them (pytest and Playwright) | by hand |
 | [requirements-traceability.xlsx](docs/test-management/requirements-traceability.xlsx) | Requirement ↔ test cases, both directions, coverage and gaps | generated |
 | [test-cases.xlsx](docs/test-management/test-cases.xlsx) | Test cases: preconditions, data, steps, expected, actual, result | generated |
 | [test-execution-report.md](docs/test-management/test-execution-report.md) | Results by requirement and priority, failures, known defects | generated |
@@ -61,13 +69,16 @@ The generated files in the repository are a snapshot of one run (commit and date
 | `framework/` | Application-agnostic: configuration, browser, base page, console capture, pytest plugins |
 | `crm/` | What knows the application: pages, selectors, expected messages, test data, HTTP and mailbox clients |
 | `tests/functional/`, `non_functional/`, `acceptance/`, `unit/` | Tests by ISTQB type (acceptance = Gherkin in French) |
+| `playwright/` | Second framework: Playwright + TypeScript, its own tests, component tests, scripts and [README](playwright/README.md) |
 | `demo_app/` | Flask app used as the system under test, with switchable defects |
 | `tools/` | Defect-detection script, test-management document generator |
 | `docs/` | Test strategy, architecture, risk assessment, exploratory charters |
-| `.github/` | CI, CodeQL, dependency review, Dependabot, PR and bug-report templates |
+| `.github/` | Workflows (CI, Playwright, nightly, CodeQL, dependency review), Dependabot, PR and bug-report templates |
 
 Dependencies only go one way (`tests` → `crm` → `framework`), enforced by a test.
 
 ## Continuous integration
 
 Every push and pull request runs lint (`ruff`), types (`mypy --strict`), unit tests on Python 3.12 and 3.13 (coverage ≥ 80 %), security scans (`bandit`, `pip-audit`, CodeQL), the E2E suite in headless Chrome and the defect-detection job. Weekday mornings add a flakiness check (3 random-order runs). Reports are uploaded as artifacts.
+
+The Playwright suite has its own pipeline (`playwright.yml`): TypeScript, ESLint and Prettier, component tests, smoke tests, then the whole suite in Chromium, Firefox and WebKit, a merged report with QA indicators, and a single gate job; the nightly workflow adds repeated runs for flakiness, the defect detection rate and `npm audit`. Details: [playwright/README.md](playwright/README.md#cicd).

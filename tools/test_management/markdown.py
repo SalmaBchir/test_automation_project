@@ -22,9 +22,10 @@ from tools.test_management.model import (
     VERDICTS,
     Case,
     Results,
-    Run,
+    count_verdicts,
 )
 
+PLAYWRIGHT_RESULTS_PATH = "playwright/test-results/results.json"
 RESULTS_PATH = "reports/results.json"
 REGENERATE = "python -m tools.test_management"
 
@@ -59,17 +60,30 @@ def moment(iso: str) -> str:
     return iso[:16].replace("T", " ") + " UTC" if iso.endswith("+00:00") else iso
 
 
-def banner(run: Run) -> str:
+def regenerate_command(results: Results) -> str:
+    """The command that rebuilds the documents from these results."""
+    return f"{REGENERATE} --playwright" if results.playwright else REGENERATE
+
+
+def banner(results: Results) -> str:
     """The notice at the top of every generated file."""
+    run = results.run
     commit = f"`{run.commit[:7]}`" if run.commit else "unknown commit"
     origin = f" ([CI run]({run.ci_run_url}))" if run.ci_run_url else ""
+    playwright = (
+        f" and `{PLAYWRIGHT_RESULTS_PATH}` ({', '.join(results.playwright.browsers)})"
+        if results.playwright
+        else ""
+    )
     return (
-        f"> **Generated file, do not edit.** Source: `{RESULTS_PATH}` of the run of "
-        f"{moment(run.started)} on {commit}{origin}. Regenerate with `{REGENERATE}`."
+        f"> **Generated file, do not edit.** Source: `{RESULTS_PATH}`{playwright} of the run of "
+        f"{moment(run.started)} on {commit}{origin}. Regenerate with "
+        f"`{regenerate_command(results)}`."
     )
 
 
-def _run_table(run: Run) -> str:
+def _run_table(results: Results) -> str:
+    run = results.run
     rows = [
         ("System under test", f"{run.system_under_test} ({run.base_url})"),
         ("Environment", run.environment),
@@ -81,7 +95,26 @@ def _run_table(run: Run) -> str:
         ("Tools", f"Python {run.python}, Selenium {run.selenium}, pytest {run.pytest}"),
         ("Platform", run.platform),
     ]
+    if results.playwright:
+        rows.append((
+            "Playwright run",
+            f"{moment(results.playwright.started)}, {duration(results.playwright.duration_s)}, "
+            f"browsers: {', '.join(results.playwright.browsers)}",
+        ))  # fmt: skip
     return table(["Item", "Value"], rows)
+
+
+def _tool_table(cases: Sequence[Case]) -> str:
+    """Results per framework (and per browser for Playwright)."""
+    groups: dict[str, list[Case]] = {}
+    for case in cases:
+        label = f"{case.tool} ({case.browser})" if case.browser else case.tool
+        groups.setdefault(label, []).append(case)
+    rows = [
+        [label, len(group), *(count_verdicts(tuple(group))[verdict] for verdict in VERDICTS)]
+        for label, group in sorted(groups.items())
+    ]
+    return table(["Framework", "Tests", *VERDICTS], rows, "lrrrrrr")
 
 
 def _verdict_table(counts: Mapping[str, int], total: int) -> str:
@@ -135,11 +168,14 @@ def execution_report(results: Results) -> str:
     slowest = sorted(cases, key=lambda case: case.duration_s, reverse=True)[:5]
     parts = [
         "# Test execution report",
-        banner(results.run),
-        "## 1. Run\n\n" + _run_table(results.run),
+        banner(results),
+        "## 1. Run\n\n" + _run_table(results),
         f"## 2. Results\n\n{total} test cases linked to {len(entries)} requirements, "
         f"{summary.executed} executed, pass rate **{summary.pass_rate} %** of the executed "
-        f"tests.\n\n" + _verdict_table(summary.verdicts, total),
+        f"tests.\n\n"
+        + _verdict_table(summary.verdicts, total)
+        + "\n\nBy framework (a Playwright test counts once per browser):\n\n"
+        + _tool_table(cases),
         "## 3. Results by requirement\n\n"
         + table(REQUIREMENT_HEADERS, _requirement_rows(entries), "lllrrrrrrl"),
         "## 4. Results by priority\n\nNumber of requirements per status "
@@ -221,13 +257,13 @@ def summary_report(results: Results) -> str:
     ]
     parts = [
         "# Test summary (completion report)",
-        banner(results.run),
+        banner(results),
         "## 1. Summary\n\n"
         f"{total} test cases verify {len(entries)} requirements: **{summary.verdicts[PASS]} "
         f"passed**, {summary.verdicts[FAIL]} failed, {summary.verdicts[BLOCKED]} blocked, "
         f"{summary.verdicts[KNOWN_DEFECT]} known defect, {summary.verdicts[NOT_RUN]} not run. "
         f"The exit criteria of the [test plan](test-plan.md) are {verdict}.\n\n"
-        + _run_table(results.run),
+        + _run_table(results),
         "## 2. Exit criteria\n\n" + _criteria_table(summary),
         "## 3. Results\n\n"
         + _verdict_table(summary.verdicts, total)
