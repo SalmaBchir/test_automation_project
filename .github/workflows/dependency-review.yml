@@ -1,0 +1,21 @@
+name: Dependency review
+
+on:
+  pull_request:
+    paths:
+      - "requirements*.txt"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    name: Review new or changed dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high

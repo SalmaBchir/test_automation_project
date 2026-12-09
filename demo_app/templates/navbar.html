@@ -1,0 +1,8 @@
+<nav>
+  <button type="button" class="btn-profil" data-testid="profile-menu" aria-controls="menu" aria-expanded="false">Mon compte</button>
+  <div id="menu" class="menu">
+    <a href="{{ url_for('profile', _external=True) }}" data-testid="profile-link">Profil</a>
+    <a href="{{ url_for('history', _external=True) }}" data-testid="history-link">Historiques</a>
+    <a href="{{ url_for('logout', _external=True) }}" data-testid="logout-link">Déconnexion</a>
+  </div>
+</nav>

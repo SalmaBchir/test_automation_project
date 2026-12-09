@@ -1,0 +1,121 @@
+"""Check that the test suite detects deliberately injected defects (mutation testing of the SUT).
+
+A passing suite only proves something if it would fail when the application is broken. For each
+defect of the demo app (``demo_app.DEFECTS``) this script starts the application with that single
+defect and runs the tests that are expected to catch it: at least one must fail. A baseline run
+on the correct application must stay green, otherwise a "detection" could be a false alarm.
+
+    python -m tools.defect_detection            # every defect
+    python -m tools.defect_detection no-csrf-check password-min-7
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess  # nosec B404
+import sys
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+from demo_app import DEFECTS
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+FIRST_PORT = 5100
+
+# Defect -> tests that are expected to catch it.
+DETECTORS: dict[str, tuple[str, ...]] = {
+    "password-min-7": ("tests/functional/register_user/test_register_invalid.py",),
+    "duplicate-email": ("tests/functional/register_user/test_already_registered.py",),
+    "session-survives-logout": ("tests/functional/session",),
+    "reset-link-reusable": ("tests/non_functional/security/test_password_reset_security.py",),
+    "no-csrf-check": ("tests/non_functional/security/test_http_hardening.py",),
+    "xss-reflected-name": ("tests/non_functional/security/test_injection.py",),
+    "login-user-enumeration": (
+        "tests/non_functional/security/test_injection.py::test_login_does_not_reveal_whether_an_email_is_registered",
+    ),
+    "no-cache-control": (
+        "tests/non_functional/security/test_http_hardening.py::test_private_pages_are_never_cached",
+    ),
+    "open-dashboard": ("tests/non_functional/security/test_access_control.py",),
+}
+FAILED_LINE = re.compile(r"^FAILED (\S+)", re.MULTILINE)
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """Result of running the expected detectors against one variant of the application."""
+
+    defect: str
+    detected: bool
+    first_failure: str
+
+
+def _run_pytest(selection: tuple[str, ...], port: int, defect: str | None) -> tuple[int, str]:
+    env = {**os.environ, "BASE_URL": f"http://127.0.0.1:{port}"}
+    env.pop("DEMO_APP_DEFECTS", None)
+    if defect:
+        env["DEMO_APP_DEFECTS"] = defect
+    env["REPORTS_DIR"] = tempfile.mkdtemp(prefix="defect-detection-")
+    command = [
+        sys.executable, "-m", "pytest", "--demo-app", "-x", "-q", "-rf",
+        "-p", "no:randomly", "-p", "no:cacheprovider", *selection,
+    ]  # fmt: skip
+    result = subprocess.run(  # noqa: S603  # nosec B603
+        command, cwd=PROJECT_ROOT, env=env, capture_output=True, text=True, check=False
+    )
+    return result.returncode, result.stdout + result.stderr
+
+
+def check_baseline(port: int) -> bool:
+    """The correct application must pass every selected test."""
+    selection = tuple(sorted({path for paths in DETECTORS.values() for path in paths}))
+    code, output = _run_pytest(selection, port, defect=None)
+    if code != 0:
+        print(f"Baseline run failed (exit code {code}):\n{output}", file=sys.stderr)
+    return code == 0
+
+
+def check_defect(defect: str, port: int) -> Outcome:
+    """Run the expected detectors against the application with ``defect`` switched on."""
+    code, output = _run_pytest(DETECTORS[defect], port, defect)
+    if code not in {0, 1}:
+        raise RuntimeError(f"pytest could not run for {defect} (exit code {code}):\n{output}")
+    failed = FAILED_LINE.search(output)
+    return Outcome(defect, code == 1, failed.group(1) if failed else "")
+
+
+def markdown(outcomes: list[Outcome]) -> str:
+    """Table of defects, whether they were caught, and by which test."""
+    lines = [
+        "| Injected defect | What is wrong | Caught | First failing test |",
+        "|---|---|:-:|---|",
+    ]
+    for outcome in outcomes:
+        mark = "yes" if outcome.detected else "**NO**"
+        description = DEFECTS[outcome.defect]
+        lines.append(f"| `{outcome.defect}` | {description} | {mark} | `{outcome.first_failure}` |")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Entry point: exit code 0 only if the baseline is green and every defect is caught."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else "")
+    parser.add_argument("defects", nargs="*", choices=[*DEFECTS, []], default=[])
+    chosen = parser.parse_args(argv).defects or list(DEFECTS)
+
+    if not check_baseline(FIRST_PORT):
+        return 2
+    outcomes = [check_defect(defect, FIRST_PORT + 1 + i) for i, defect in enumerate(chosen)]
+    report = markdown(outcomes)
+    print(report)
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with Path(summary).open("a", encoding="utf-8") as handle:
+            handle.write("### Defect detection\n\n" + report)
+    return 0 if all(outcome.detected for outcome in outcomes) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
