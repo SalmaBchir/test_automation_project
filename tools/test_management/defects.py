@@ -104,19 +104,28 @@ def defect_report(
     commit = f"`{run.commit[:7]}`" if run.commit else "unknown commit"
     injected = [d for d in defects if d.kind == "injected"]
     caught = sum(1 for d in injected if d.key in detection and detection[d.key].detected)
-    parts = [
-        "# Defect report examples",
+    banner = (
         "> **Generated file, do not edit.** Descriptions: "
         f"`{DEFECTS_PATH}`; evidence: `{DETECTION_PATH}` and `reports/results.json` "
-        f"(run of {moment(run.started)}, {commit}). Regenerate with `{REGENERATE} --defects`.",
+        f"(run of {moment(run.started)}, {commit}). Regenerate with `{REGENERATE} --defects`."
+    )
+    introduction = (
         "These reports show how a defect is written up. DEF-001 to "
         f"DEF-{len(injected):03d} are **injected defects**: the demo application can be started "
         "with one deliberate defect at a time (`DEMO_APP_DEFECTS`), and "
         "`python -m tools.defect_detection` checks that the suite catches each one. They are "
         "not defects of a real product. The last report is a real observation inherited from "
-        "the original system.",
+        "the original system."
+    )
+    vocabulary = (
         "**Severity** is the impact of the defect on the user or the business; **priority** is "
-        "how soon it should be fixed. They are decided separately.",
+        "how soon it should be fixed. They are decided separately."
+    )
+    parts = [
+        "# Defect report examples",
+        banner,
+        introduction,
+        vocabulary,
         f"Detection result: **{caught} of {len(injected)}** injected defects caught.",
     ]
     for number, defect in enumerate(defects, start=1):
