@@ -1,0 +1,77 @@
+name: Playwright nightly
+
+# Slower and wider checks than a pull request needs: the whole suite in the three browsers
+# (the same pipeline as a pull request), repeated runs to expose unstable tests, the defect
+# detection rate and an audit of the npm dependencies.
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: playwright
+
+jobs:
+  suite:
+    name: Full suite, all browsers
+    uses: ./.github/workflows/playwright.yml
+
+  stability:
+    name: Stability (3 repetitions, no retry)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
+      # A retry would hide the instability this job looks for, so there is none: every test must
+      # pass three times in a row.
+      - run: npx playwright test --project=chromium --repeat-each=3 --retries=0 --reporter=github,list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/results.json
+      - name: QA indicators
+        if: ${{ !cancelled() }}
+        run: npm run qa-summary
+
+  defect-detection:
+    name: Defect detection rate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
+      - run: npm run defect-detection
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: defect-detection
+          path: playwright/test-results/defect-detection.json
+          retention-days: 14
+
+  dependencies:
+    name: npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm audit --audit-level=high
