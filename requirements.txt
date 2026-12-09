@@ -1,7 +1,6 @@
-selenium==4.32.0
-pytest==8.3.5
-pytest-html==4.1.1
+selenium==4.54.0
+pytest==9.2.0
+pytest-html==4.2.0
 pytest-metadata==3.1.1
-pytest-xdist==3.6.1
-webdriver-manager==4.0.2
-python-dotenv==1.1.0
+pytest-xdist==3.8.0
+python-dotenv==1.2.4
