@@ -1,8 +1,8 @@
 from crm.locators.navbar_locators import NavbarLocators
-from framework.base_page import BasePage
+from crm.pages.crm_page import CrmPage
 
 
-class AuthenticatedPage(BasePage):
+class AuthenticatedPage(CrmPage):
     """Pages that show the profile menu once the user is signed in."""
 
     def logout(self) -> None:

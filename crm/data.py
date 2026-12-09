@@ -12,9 +12,12 @@ import string
 import uuid
 from dataclasses import dataclass, replace
 
+from faker import Faker
+
 MIN_PASSWORD_LENGTH = 8
 # Fixed, deliberately weak values used by negative tests.
 TOO_SHORT_PASSWORDS = ("A", "Abc12?!")  # 1 char and 7 chars: boundary just below the minimum
+_FAKER = Faker("fr_FR")  # realistic French names: accents, hyphens and apostrophes included
 EMAIL_DOMAIN = "example.com"  # reserved domain (RFC 2606): nothing real is ever contacted
 
 
@@ -72,8 +75,8 @@ class DataFactory:
     def user(cls, **overrides: str) -> UserData:
         """Build a valid user; ``overrides`` replace individual fields."""
         user = UserData(
-            lastname="Martin",
-            firstname="Camille",
+            lastname=_FAKER.last_name(),
+            firstname=_FAKER.first_name(),
             email=cls.valid_email(),
             password=cls.password(),
         )
@@ -83,5 +86,5 @@ class DataFactory:
     def company(cls, **overrides: str) -> CompanyData:
         """Build a valid company; ``overrides`` replace individual fields."""
         digits = "".join(secrets.choice(string.digits) for _ in range(14))
-        company = CompanyData(name="QA Industries", email=cls.valid_email("company"), siret=digits)
+        company = CompanyData(name=_FAKER.company(), email=cls.valid_email("company"), siret=digits)
         return replace(company, **overrides)

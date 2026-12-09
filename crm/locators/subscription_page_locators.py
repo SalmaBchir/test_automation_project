@@ -1,22 +1,20 @@
-from selenium.webdriver.common.by import By
-
 from framework.locators import Locator
+from framework.locators.strategies import by_testid_within
 
-_OFFER_FORM = "//form[input[@name='abonnement_id']"
-_LOWERCASE_TITLE = (
-    "normalize-space(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'))"
-)
+
+def _offer_id(offer: str) -> str:
+    return f"offer-{offer.lower().replace(' ', '-')}"
 
 
 class SubscriptionPageLocators:
-    """Subscription offers. ``offer`` is the lower-case offer name, e.g. ``"essai"``."""
+    """Subscription offers. ``offer`` is the offer name, e.g. ``"essai"``."""
 
     @staticmethod
     def offer_title(offer: str) -> Locator:
         """Locator of the title of the offer called ``offer``."""
-        return (By.XPATH, f"{_OFFER_FORM} and .//h4[{_LOWERCASE_TITLE}='{offer}']]//h4")
+        return by_testid_within(_offer_id(offer), "offer-title")
 
     @staticmethod
     def offer_button(offer: str) -> Locator:
         """Locator of the select button of the offer called ``offer``."""
-        return (By.XPATH, f"{_OFFER_FORM} and .//h4[{_LOWERCASE_TITLE}='{offer}']]//button")
+        return by_testid_within(_offer_id(offer), "offer-select")

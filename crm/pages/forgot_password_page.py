@@ -1,9 +1,9 @@
 from crm.locators.forgot_password_page_locators import ForgotPasswordPageLocators
+from crm.pages.crm_page import CrmPage
 from crm.urls import Urls
-from framework.base_page import BasePage
 
 
-class ForgotPasswordPage(BasePage):
+class ForgotPasswordPage(CrmPage):
     """Form that e-mails a password-reset link."""
 
     def open(self) -> None:

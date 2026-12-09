@@ -1,15 +1,18 @@
-from selenium.webdriver.common.by import By
-
 from crm.urls import Urls
 from framework.locators import Locator
+from framework.locators.strategies import by_testid
 
 
 class LoginPageLocators:
     """Locators of the login page."""
 
-    EMAIL_FIELD: Locator = (By.XPATH, "//input[@name='email']")
-    PASSWORD_FIELD: Locator = (By.XPATH, "//input[@name='password']")
-    LOGIN_BUTTON: Locator = (By.XPATH, "//button[@type='submit']")
-    MESSAGE: Locator = (By.CLASS_NAME, "alert")
-    FORGOT_PASSWORD_LINK: Locator = (By.XPATH, f"//*[@href='{Urls.FORGOT_PASSWORD}']")
-    CREATE_ACCOUNT_LINK: Locator = (By.XPATH, f"//*[@href='{Urls.CREATE_ACCOUNT}']")
+    EMAIL_FIELD: Locator = by_testid("email", fallback="input[name='email']")
+    PASSWORD_FIELD: Locator = by_testid("password", fallback="input[name='password']")
+    LOGIN_BUTTON: Locator = by_testid("submit", fallback="button[type='submit']")
+    MESSAGE: Locator = by_testid("form-message", fallback=".alert")
+    FORGOT_PASSWORD_LINK: Locator = by_testid(
+        "forgot-password-link", fallback=f"a[href='{Urls.FORGOT_PASSWORD}']"
+    )
+    CREATE_ACCOUNT_LINK: Locator = by_testid(
+        "create-account-link", fallback=f"a[href='{Urls.CREATE_ACCOUNT}']"
+    )

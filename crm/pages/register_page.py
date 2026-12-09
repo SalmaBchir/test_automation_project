@@ -1,10 +1,10 @@
 from crm.data import UserData
 from crm.locators.register_page_locators import RegisterPageLocators
+from crm.pages.crm_page import CrmPage
 from crm.urls import Urls
-from framework.base_page import BasePage
 
 
-class RegisterPage(BasePage):
+class RegisterPage(CrmPage):
     """User registration page (step 1 of onboarding)."""
 
     def open(self) -> None:
@@ -47,6 +47,13 @@ class RegisterPage(BasePage):
     def get_message(self) -> str:
         """First validation error displayed on the form."""
         return self.text_of(RegisterPageLocators.MESSAGE)
+
+    def get_all_messages(self) -> list[str]:
+        """Every validation error displayed on the form (one per invalid field).
+
+        Waits for the form to be redisplayed with its errors, so call it after a submission.
+        """
+        return self.wait_for_texts_of(RegisterPageLocators.MESSAGE)
 
     def is_registration_successful(self) -> bool:
         """Whether registration led to the company registration page."""

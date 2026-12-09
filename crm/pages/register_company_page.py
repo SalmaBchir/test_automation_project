@@ -1,10 +1,10 @@
 from crm.data import CompanyData
 from crm.locators.register_company_page_locators import RegisterCompanyPageLocators
+from crm.pages.crm_page import CrmPage
 from crm.urls import Urls
-from framework.base_page import BasePage
 
 
-class RegisterCompanyPage(BasePage):
+class RegisterCompanyPage(CrmPage):
     """Company registration page (step 2 of onboarding, needs a signed-in user)."""
 
     def open(self) -> None:

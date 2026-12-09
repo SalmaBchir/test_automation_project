@@ -15,7 +15,8 @@ import uuid
 from typing import Protocol
 
 from crm.data import DataFactory
-from framework.config import ConfigError, ImapSettings, Settings
+from framework.config import ImapSettings, Settings
+from framework.errors import ConfigError
 
 logger = logging.getLogger(__name__)
 

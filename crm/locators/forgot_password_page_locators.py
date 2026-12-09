@@ -1,11 +1,10 @@
-from selenium.webdriver.common.by import By
-
 from framework.locators import Locator
+from framework.locators.strategies import by_testid
 
 
 class ForgotPasswordPageLocators:
     """Locators of the forgot-password page."""
 
-    EMAIL_FIELD: Locator = (By.XPATH, "//input[@name='email']")
-    SEND_BUTTON: Locator = (By.CLASS_NAME, "btn")
-    MESSAGE: Locator = (By.CLASS_NAME, "alert")
+    EMAIL_FIELD: Locator = by_testid("email", fallback="input[name='email']")
+    SEND_BUTTON: Locator = by_testid("submit", fallback=".btn")
+    MESSAGE: Locator = by_testid("form-message", fallback=".alert")

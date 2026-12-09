@@ -1,9 +1,9 @@
 from crm.locators.reset_password_page_locators import ResetPasswordPageLocators
+from crm.pages.crm_page import CrmPage
 from crm.urls import Urls
-from framework.base_page import BasePage
 
 
-class ResetPasswordPage(BasePage):
+class ResetPasswordPage(CrmPage):
     """Page opened from the link of the reset e-mail."""
 
     def open(self, reset_link: str) -> None:
