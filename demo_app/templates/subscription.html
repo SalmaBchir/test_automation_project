@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Choisir une offre{% endblock %}
+{% block navbar %}{% include "navbar.html" %}{% endblock %}
+{% block content %}
+<h1>Choisissez votre offre</h1>
+<div class="offers">
+  {% for offer_id, name in offers.items() %}
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="abonnement_id" value="{{ offer_id }}">
+    <h4>{{ name }}</h4>
+    <button type="submit">Choisir</button>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

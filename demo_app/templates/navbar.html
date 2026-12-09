@@ -1,0 +1,9 @@
+<nav>
+  <button type="button" class="btn-profil"
+          onclick="document.getElementById('menu').classList.toggle('open')">Mon compte</button>
+  <div id="menu" class="menu">
+    <a href="{{ url_for('profile', _external=True) }}">Profil</a>
+    <a href="{{ url_for('history', _external=True) }}">Historiques</a>
+    <a href="{{ url_for('logout', _external=True) }}">Déconnexion</a>
+  </div>
+</nav>
