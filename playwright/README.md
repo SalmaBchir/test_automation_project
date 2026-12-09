@@ -135,7 +135,7 @@ Choices worth knowing:
 - **Least privilege.** `contents: read` only, no secrets, checkout without persisted credentials.
 - **Not done yet** (roadmap): pinning actions to commit SHAs, zizmor and Gitleaks scans, and a real staging deployment to run `workflow_call` against. They are listed here instead of claimed.
 
-Branch protection (pull request required, the **Playwright gate** and the Python checks required, no direct push) is a repository setting; the steps are in the pull request description.
+Branch protection (pull request required, the **Playwright gate** and the Python checks required, no direct push) is a repository setting (Settings → Rules → Rulesets), not code: it can only be switched on once the checks have run at least once.
 
 ## Known limits
 
