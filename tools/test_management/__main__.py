@@ -18,8 +18,14 @@ from tools.test_management.defects import (
     load_defects,
     load_detection,
 )
-from tools.test_management.markdown import RESULTS_PATH, execution_report, summary_report
+from tools.test_management.markdown import (
+    PLAYWRIGHT_RESULTS_PATH,
+    RESULTS_PATH,
+    execution_report,
+    summary_report,
+)
 from tools.test_management.model import ResultsError, load_results
+from tools.test_management.playwright import with_playwright
 from tools.test_management.workbook import write_test_cases, write_traceability
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -32,6 +38,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--results", type=Path, default=ROOT / RESULTS_PATH)
     parser.add_argument("--output", type=Path, default=ROOT / OUTPUT)
     parser.add_argument(
+        "--playwright",
+        nargs="?",
+        type=Path,
+        const=ROOT / PLAYWRIGHT_RESULTS_PATH,
+        help=f"also include the Playwright results (JSON reporter; default file: "
+        f"{PLAYWRIGHT_RESULTS_PATH})",
+    )
+    parser.add_argument(
         "--defects",
         nargs="?",
         type=Path,
@@ -42,6 +56,8 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     try:
         results = load_results(arguments.results)
+        if arguments.playwright:
+            results = with_playwright(results, arguments.playwright)
         output: Path = arguments.output
         output.mkdir(parents=True, exist_ok=True)
         (output / "test-execution-report.md").write_text(execution_report(results), "utf-8")

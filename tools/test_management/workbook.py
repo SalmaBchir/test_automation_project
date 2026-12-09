@@ -12,18 +12,25 @@ from openpyxl.worksheet.properties import PageSetupProperties
 from openpyxl.worksheet.worksheet import Worksheet
 
 from tools.test_management.analysis import case_ids, coverage_of
-from tools.test_management.markdown import REGENERATE, RESULTS_PATH, moment
+from tools.test_management.markdown import (
+    PLAYWRIGHT_RESULTS_PATH,
+    RESULTS_PATH,
+    moment,
+    regenerate_command,
+)
 from tools.test_management.model import (
     BLOCKED,
     FAIL,
     KNOWN_DEFECT,
     NOT_RUN,
     PASS,
+    PLAYWRIGHT,
     REQUIREMENT_BLOCKED,
     REQUIREMENT_FAILED,
     REQUIREMENT_KNOWN_DEFECT,
     REQUIREMENT_NOT_RUN,
     REQUIREMENT_PASSED,
+    SELENIUM,
     VERDICTS,
     Case,
     Results,
@@ -79,6 +86,15 @@ def _bullets(lines: Iterable[str]) -> str:
     return "\n".join(f"- {line}" for line in lines)[:MAX_CELL]
 
 
+def _playwright_rows(results: Results) -> list[tuple[str, str]]:
+    if not results.playwright:
+        return []
+    return [(
+        "Playwright",
+        f"{PLAYWRIGHT_RESULTS_PATH}, browsers: {', '.join(results.playwright.browsers)}",
+    )]  # fmt: skip
+
+
 def _about(workbook: Workbook, results: Results, title: str, lines: Sequence[str]) -> None:
     sheet = workbook.active
     assert sheet is not None  # noqa: S101  (a new workbook always has an active sheet)
@@ -88,10 +104,11 @@ def _about(workbook: Workbook, results: Results, title: str, lines: Sequence[str
     rows = [
         (title, ""),
         ("", ""),
-        ("Generated", f"do not edit: regenerate with `{REGENERATE}`"),
+        ("Generated", f"do not edit: regenerate with `{regenerate_command(results)}`"),
         ("Source", f"{RESULTS_PATH}, run of {moment(run.started)}"),
         ("Commit", run.commit or "unknown"),
         ("System under test", f"{run.system_under_test} ({run.environment})"),
+        *_playwright_rows(results),
         ("", ""),
         *((line, "") for line in lines),
     ]
@@ -100,7 +117,7 @@ def _about(workbook: Workbook, results: Results, title: str, lines: Sequence[str
     sheet["A1"].font = Font(bold=True, size=14)
     sheet.column_dimensions["A"].width = 24
     sheet.column_dimensions["B"].width = 90
-    for cells in sheet.iter_rows(min_row=3, max_row=6):
+    for cells in sheet.iter_rows(min_row=3, max_row=6 + len(_playwright_rows(results))):
         cells[0].font = Font(bold=True)
     legend_start = len(rows) - len(lines) + 1
     for cells in sheet.iter_rows(min_row=legend_start, max_row=sheet.max_row):
@@ -117,13 +134,17 @@ LEGEND = (
 )
 
 
+def _by_tool(cases: Iterable[Case], tool: str) -> int:
+    return sum(1 for case in cases if case.tool == tool)
+
+
 def _case_row(case: Case, case_id: str, priorities: dict[str, str]) -> list[object]:
     priority = ", ".join(sorted({priorities[r] for r in case.requirements}))
     return [
         case_id, ", ".join(case.requirements), priority, case.title, case.area, case.type,
         _bullets(case.preconditions) or "None", case.parameters or "-", _bullets(case.steps)
         or "See the test (single action).", _bullets(case.expected), case.actual, case.verdict,
-        case.duration_s, case.node_id,
+        case.duration_s, case.tool, case.node_id,
     ]  # fmt: skip
 
 
@@ -134,9 +155,9 @@ def write_test_cases(results: Results, path: Path) -> None:
     headers = [
         "Case ID", "Requirement", "Priority", "Title", "Area", "Type", "Preconditions",
         "Test data (parameters)", "Steps", "Expected result", "Actual result", "Result",
-        "Duration (s)", "Test (pytest node id)",
+        "Duration (s)", "Framework", "Test (pytest node id, or Playwright spec:line [browser])",
     ]  # fmt: skip
-    widths = [16, 14, 10, 42, 16, 14, 34, 22, 34, 44, 44, 13, 11, 60]
+    widths = [16, 14, 10, 42, 16, 14, 34, 22, 34, 44, 44, 13, 11, 18, 60]
     sheet = _sheet(workbook, "Test cases", headers, widths)
     priorities = {r.id: r.priority for r in results.requirements}
     ids = case_ids(results)
@@ -171,42 +192,46 @@ def write_traceability(results: Results, path: Path) -> None:
         "Matrix",
         [
             "Requirement", "Area", "Title", "Type", "Risk", "Priority", "Acceptance criterion",
-            "Source", "Tests", *VERDICTS, "Status", "Not verified (gap)",
+            "Source", "Tests", "pytest", "Playwright (x browsers)", *VERDICTS, "Status",
+            "Not verified (gap)",
         ],
-        [14, 16, 44, 15, 6, 10, 50, 30, 7, 7, 7, 9, 14, 9, 14, 50],
+        [14, 16, 44, 15, 6, 10, 50, 30, 7, 8, 12, 7, 7, 9, 14, 9, 14, 50],
     )  # fmt: skip
     for entry in entries:
         r = entry.requirement
         matrix.append([
             r.id, r.area, r.title, r.type, r.risk, r.priority, r.acceptance, r.source,
-            len(entry.cases), *(entry.counts[v] for v in VERDICTS), entry.status, r.gap,
+            len(entry.cases), _by_tool(entry.cases, SELENIUM), _by_tool(entry.cases, PLAYWRIGHT),
+            *(entry.counts[v] for v in VERDICTS), entry.status, r.gap,
         ])  # fmt: skip
-    _finish(matrix, status_column=15)
+    _finish(matrix, status_column=17)
 
     by_requirement = _sheet(
         workbook,
         "Requirement to tests",
-        ["Requirement", "Case ID", "Test case", "Result", "Test (pytest node id)"],
-        [14, 16, 60, 13, 70],
+        ["Requirement", "Case ID", "Test case", "Result", "Framework", "Test (node id)"],
+        [14, 16, 60, 13, 18, 70],
     )
     for entry in entries:
         for case in entry.cases:
             by_requirement.append([
-                entry.requirement.id, ids[case.node_id], case.title, case.verdict, case.node_id,
+                entry.requirement.id, ids[case.node_id], case.title, case.verdict, case.tool,
+                case.node_id,
             ])  # fmt: skip
         if not entry.cases:
-            by_requirement.append([entry.requirement.id, "-", "No test case", NOT_RUN, "-"])
+            by_requirement.append([entry.requirement.id, "-", "No test case", NOT_RUN, "-", "-"])
     _finish(by_requirement, status_column=4)
 
     by_case = _sheet(
         workbook,
         "Test to requirements",
-        ["Case ID", "Test case", "Requirement(s)", "Result", "Test (pytest node id)"],
-        [16, 60, 22, 13, 70],
+        ["Case ID", "Test case", "Requirement(s)", "Result", "Framework", "Test (node id)"],
+        [16, 60, 22, 13, 18, 70],
     )
     for case in results.system_cases:
         by_case.append([
-            ids[case.node_id], case.title, ", ".join(case.requirements), case.verdict, case.node_id,
+            ids[case.node_id], case.title, ", ".join(case.requirements), case.verdict, case.tool,
+            case.node_id,
         ])  # fmt: skip
     _finish(by_case, status_column=4)
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -29,6 +29,9 @@ VERDICT_OF = {
     "skipped": NOT_RUN,
 }
 
+SELENIUM = "Selenium + pytest"
+PLAYWRIGHT = "Playwright"
+
 REQUIREMENT_FAILED = "Failed"
 REQUIREMENT_BLOCKED = "Blocked"
 REQUIREMENT_KNOWN_DEFECT = "Known defect"
@@ -61,6 +64,7 @@ class Requirement:
     acceptance: str
     tests: tuple[str, ...]
     gap: str
+    playwright: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -84,6 +88,12 @@ class Case:
     reruns: int
     reason: str
     message: str
+    browser: str = ""
+
+    @property
+    def tool(self) -> str:
+        """The framework that ran the test: Playwright specs live under ``playwright/``."""
+        return PLAYWRIGHT if self.node_id.startswith("playwright/") else SELENIUM
 
     @property
     def verdict(self) -> str:
@@ -126,12 +136,22 @@ class Run:
 
 
 @dataclass(frozen=True)
+class PlaywrightRun:
+    """Where and when the Playwright suite was run (the cases are merged into the results)."""
+
+    started: str
+    duration_s: float
+    browsers: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class Results:
-    """The whole run log."""
+    """The whole run log, with the Playwright run when it was provided."""
 
     run: Run
     requirements: tuple[Requirement, ...]
     cases: tuple[Case, ...]
+    playwright: PlaywrightRun | None = None
 
     def cases_of(self, requirement_id: str) -> tuple[Case, ...]:
         """Cases linked to a requirement, in a stable order."""
@@ -159,6 +179,7 @@ def _requirement(raw: dict[str, Any]) -> Requirement:
         id=raw["id"], area=raw["area"], title=raw["title"], type=raw["type"], risk=raw["risk"],
         priority=raw["priority"], source=raw["source"], acceptance=raw["acceptance"],
         tests=tuple(raw["tests"]), gap=raw.get("gap", ""),
+        playwright=tuple(raw.get("playwright", ())),
     )  # fmt: skip
 
 
