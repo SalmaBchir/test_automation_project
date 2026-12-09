@@ -56,10 +56,11 @@ Every test is linked to a requirement. The links are not maintained in a table b
 | Robustness | 1 | High |
 | Company registration | 3 | Medium |
 | Accessibility (automated) | 1 | Medium |
+| Compatibility (Playwright, three browsers) | 1 | Medium |
 | Test tooling | 1 | Medium |
 | Usability and page content | 5 | Low |
 
-Tests of the framework itself (`tests/unit/`) verify the tooling and are excluded from the requirement check.
+Tests of the framework itself (`tests/unit/`) verify the tooling and are excluded from the requirement check. The Playwright suite uses the same catalogue: each of its tests cites its requirements with `trace('REQ-…')`, the catalogue lists the spec files in a `playwright` field, and a Python unit test fails if the two disagree.
 
 ## 5. Test data and stability policy
 

@@ -1,6 +1,6 @@
 # Defect report examples
 
-> **Generated file, do not edit.** Descriptions: `docs/test-management/defects.toml`; evidence: `reports/defect-detection.json` and `reports/results.json` (run of 2026-12-09 20:15 UTC, `e5f26e4`). Regenerate with `python -m tools.test_management --defects`.
+> **Generated file, do not edit.** Descriptions: `docs/test-management/defects.toml`; evidence: `reports/defect-detection.json` and `reports/results.json` (run of 2026-12-09 21:37 UTC, `3cc2796`). Regenerate with `python -m tools.test_management --defects`.
 
 These reports show how a defect is written up. DEF-001 to DEF-009 are **injected defects**: the demo application can be started with one deliberate defect at a time (`DEMO_APP_DEFECTS`), and `python -m tools.defect_detection` checks that the suite catches each one. They are not defects of a real product. The last report is a real observation inherited from the original system.
 
