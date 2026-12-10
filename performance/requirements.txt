@@ -1,0 +1,3 @@
+# The demo application is started under Gunicorn during the performance campaign (one worker with
+# several threads: its data lives in the memory of a single process).
+gunicorn==27.0.1

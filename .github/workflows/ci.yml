@@ -82,7 +82,7 @@ jobs:
       - name: Static analysis (bandit)
         run: bandit -r framework crm demo_app tools -c pyproject.toml --severity-level medium
       - name: Known vulnerabilities in dependencies (pip-audit)
-        run: pip-audit -r requirements-dev.txt
+        run: pip-audit -r requirements-dev.txt -r performance/requirements.txt
 
   api:
     name: API tests (no browser)

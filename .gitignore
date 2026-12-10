@@ -11,6 +11,7 @@ venv/
 
 # Test, lint and coverage output
 reports/
+performance/results/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
