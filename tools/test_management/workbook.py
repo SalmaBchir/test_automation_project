@@ -6,6 +6,7 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.properties import PageSetupProperties
@@ -46,11 +47,27 @@ FILLS = {
 MAX_CELL = 32000  # Excel refuses more than 32 767 characters in a cell
 
 
+def _printable(value: object) -> object:
+    """Show control characters as visible escapes (backslash, x, two digits).
+
+    A worksheet cannot hold them. Tests send hostile and random text on purpose, and the test data,
+    expected and actual results quote it, so a raw control character would make the whole workbook
+    impossible to write.
+    """
+    if isinstance(value, str):
+        return ILLEGAL_CHARACTERS_RE.sub(lambda found: f"\\x{ord(found.group()):02x}", value)
+    return value
+
+
+def _append(sheet: Worksheet, values: Iterable[object]) -> None:
+    sheet.append([_printable(value) for value in values])
+
+
 def _sheet(
     workbook: Workbook, title: str, headers: Sequence[str], widths: Sequence[int]
 ) -> Worksheet:
     sheet: Worksheet = workbook.create_sheet(title)
-    sheet.append(list(headers))
+    _append(sheet, list(headers))
     for column, width in enumerate(widths, start=1):
         sheet.column_dimensions[get_column_letter(column)].width = width
     for header in sheet[1]:
@@ -113,7 +130,7 @@ def _about(workbook: Workbook, results: Results, title: str, lines: Sequence[str
         *((line, "") for line in lines),
     ]
     for row in rows:
-        sheet.append(list(row))
+        _append(sheet, list(row))
     sheet["A1"].font = Font(bold=True, size=14)
     sheet.column_dimensions["A"].width = 24
     sheet.column_dimensions["B"].width = 90
@@ -162,7 +179,7 @@ def write_test_cases(results: Results, path: Path) -> None:
     priorities = {r.id: r.priority for r in results.requirements}
     ids = case_ids(results)
     for case in results.system_cases:
-        sheet.append(_case_row(case, ids[case.node_id], priorities))
+        _append(sheet, _case_row(case, ids[case.node_id], priorities))
     _finish(sheet, status_column=12)
     path.parent.mkdir(parents=True, exist_ok=True)
     workbook.save(path)
@@ -199,7 +216,7 @@ def write_traceability(results: Results, path: Path) -> None:
     )  # fmt: skip
     for entry in entries:
         r = entry.requirement
-        matrix.append([
+        _append(matrix, [
             r.id, r.area, r.title, r.type, r.risk, r.priority, r.acceptance, r.source,
             len(entry.cases), _by_tool(entry.cases, SELENIUM), _by_tool(entry.cases, PLAYWRIGHT),
             *(entry.counts[v] for v in VERDICTS), entry.status, r.gap,
@@ -214,12 +231,12 @@ def write_traceability(results: Results, path: Path) -> None:
     )
     for entry in entries:
         for case in entry.cases:
-            by_requirement.append([
+            _append(by_requirement, [
                 entry.requirement.id, ids[case.node_id], case.title, case.verdict, case.tool,
                 case.node_id,
             ])  # fmt: skip
         if not entry.cases:
-            by_requirement.append([entry.requirement.id, "-", "No test case", NOT_RUN, "-", "-"])
+            _append(by_requirement, [entry.requirement.id, "-", "No test case", NOT_RUN, "-", "-"])
     _finish(by_requirement, status_column=4)
 
     by_case = _sheet(
@@ -229,7 +246,7 @@ def write_traceability(results: Results, path: Path) -> None:
         [16, 60, 22, 13, 18, 70],
     )
     for case in results.system_cases:
-        by_case.append([
+        _append(by_case, [
             ids[case.node_id], case.title, ", ".join(case.requirements), case.verdict, case.tool,
             case.node_id,
         ])  # fmt: skip

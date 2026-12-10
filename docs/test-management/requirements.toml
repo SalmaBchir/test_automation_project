@@ -497,3 +497,103 @@ playwright = [
     "playwright/tests/system/non-functional/compatibility.spec.ts",
 ]
 gap = "Desktop engines only: no real devices, no older browser versions. The Selenium suite runs Chrome only."
+
+# ---- JSON API -------------------------------------------------------------------------------------
+# The demo app gained a JSON API (/api/v1) for the API tests: the retired system had only HTML forms,
+# so these requirements are written from the OpenAPI contract (docs/api/openapi.json), not inherited.
+
+[[requirement]]
+id = "REQ-API-01"
+area = "API"
+title = "The API publishes its OpenAPI contract and every response conforms to it"
+type = "functional"
+risk = 6
+source = "OpenAPI 3.1 contract of the demo API (docs/api/openapi.json); RFC 9457 problem details"
+acceptance = "The application serves a valid OpenAPI 3.1 document, every documented operation is routed, and every response has a documented status, the documented headers, the documented content type and a body that matches its schema."
+tests = ["tests/api/test_contract.py"]
+gap = "Responses are checked as they are produced by the tests: a status or a field that no test provokes is not checked."
+
+[[requirement]]
+id = "REQ-API-02"
+area = "API"
+title = "A visitor can create an account through the API"
+type = "functional"
+risk = 6
+source = "Registration rules of the HTML form, applied to POST /accounts; OWASP API3 (mass assignment)"
+acceptance = "A valid registration answers 201 with the account and its location and never returns the password; missing, malformed, too short, mismatching, too long, duplicate and wrongly typed values are refused with the field named (422, 409); fields the client must not set are ignored."
+tests = ["tests/api/test_accounts.py"]
+
+[[requirement]]
+id = "REQ-API-03"
+area = "API"
+title = "A user can sign in for an access token, use it, revoke it, and it expires"
+type = "functional"
+risk = 6
+source = "OAuth 2.0 bearer tokens (RFC 6750); OWASP API2 (broken authentication)"
+acceptance = "Valid credentials give a bearer token that opens the user's account; a wrong password and an unknown address are refused identically (401); signing out revokes only that token; a token is refused 15 minutes after it was issued."
+tests = ["tests/api/test_sessions.py"]
+gap = "Tokens are opaque and kept in memory: there is no refresh token and no token introspection."
+
+[[requirement]]
+id = "REQ-API-04"
+area = "API"
+title = "Protected operations refuse unauthenticated calls, and a user cannot reach another user's account"
+type = "non-functional"
+risk = 6
+source = "OWASP API1 (broken object level authorization), API2, API5"
+acceptance = "Without a valid bearer token every secured operation answers 401 with a Bearer challenge; the session cookie of the website is not a credential; reading, deleting or changing another account, existing or invented, answers an identical 403 and changes nothing."
+tests = ["tests/api/test_authorization.py"]
+gap = "There is no administrator role in the application, so function-level authorization (OWASP API5) has nothing to test."
+
+[[requirement]]
+id = "REQ-API-05"
+area = "API"
+title = "The company, the subscription and the deletion of an account work in the order of the onboarding"
+type = "functional"
+risk = 6
+source = "Onboarding rules of the HTML application, applied to /accounts/{id}/company and /subscription"
+acceptance = "A company is registered once per account and per address; an offer can only be chosen after the company; the trial is active at once and a paid offer returns the payment URL without subscribing; unknown or mistyped offers are refused (422); deleting an account removes its sessions and frees its addresses."
+tests = ["tests/api/test_onboarding.py"]
+gap = "Payment itself happens on the provider's page and is not tested."
+
+[[requirement]]
+id = "REQ-API-06"
+area = "API"
+title = "A password can be reset through the API without revealing which accounts exist"
+type = "non-functional"
+risk = 6
+source = "OWASP API2; OWASP Forgot Password Cheat Sheet; same business rules as the HTML reset"
+acceptance = "A request answers 202 identically for a known and an unknown address; the link works once, for one hour, and a refused new password does not use it up; the new password replaces the old one and signs out the sessions in progress."
+tests = ["tests/api/test_password_reset.py"]
+gap = "Delivery of the e-mail through a real mail server is not tested (the demo outbox is read)."
+
+[[requirement]]
+id = "REQ-API-07"
+area = "API"
+title = "Repeated failed sign-ins are throttled"
+type = "non-functional"
+risk = 6
+source = "OWASP API4 (unrestricted resource consumption), credential stuffing and brute force"
+acceptance = "After five failed sign-ins for an address the next attempt answers 429 with Retry-After, even with the right password; the lock concerns one address, applies to unknown addresses too, is reset by a success and is released after a minute."
+tests = ["tests/api/test_rate_limit.py"]
+gap = "Throttling is per address in memory: there is no per-IP limit and no global rate limit."
+
+[[requirement]]
+id = "REQ-API-08"
+area = "API"
+title = "Malformed requests are refused cleanly and never crash the API"
+type = "non-functional"
+risk = 4
+source = "OWASP API8 (security misconfiguration); robustness of input handling"
+acceptance = "A body that is not application/json (415), not valid JSON or not an object (400) or larger than 16 KiB (413) is refused as a problem document; unknown routes (404) and wrong methods (405 with Allow) too; random JSON, ids and tokens never cause a server error or leak a stack trace."
+tests = ["tests/api/test_robustness.py"]
+
+[[requirement]]
+id = "REQ-API-09"
+area = "API"
+title = "API responses are protected and expose no secret"
+type = "non-functional"
+risk = 6
+source = "OWASP API3 (excessive data exposure) and API8; OWASP Secure Headers"
+acceptance = "Responses carry the protective headers; private responses are not cached; no response contains a password, a hash or the access token outside the sign-in answer; no CORS header opens the API to other sites; error answers reveal nothing about the server."
+tests = ["tests/api/test_response_hardening.py"]

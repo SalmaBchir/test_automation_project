@@ -1,8 +1,9 @@
 # Defect descriptions used by `python -m tools.test_management --defects reports/defect-detection.json`
 # to write defect-report-examples.md.
 #
-# Nine entries are INJECTED defects: the demo app can be started with one deliberate defect
-# (demo_app.DEFECTS) so the suite can prove it detects it. They are not defects of a real product.
+# Seventeen entries are INJECTED defects (nine of the HTML application, eight of the JSON API): the
+# demo app can be started with one deliberate defect (demo_app.ALL_DEFECTS) so the suite can prove it
+# detects it. They are not defects of a real product.
 # One entry (`observed`) is a real observation inherited from the original system.
 # Severity is the impact of the defect, priority the urgency of fixing it (ISTQB); they are
 # independent: a cosmetic defect on the home page can be low severity and high priority.
@@ -136,6 +137,119 @@ steps = [
 expected = "The visitor is redirected to the login page."
 actual = "The dashboard is displayed."
 impact = "Broken access control: private pages are public."
+
+[[defect]]
+key = "api-mass-assignment"
+title = "Account creation applies fields the client must not set"
+requirement = "REQ-API-02"
+severity = "Critical"
+priority = "High"
+steps = [
+    "POST /api/v1/accounts with a valid body that also contains \"subscribed\": true.",
+    "Sign in and GET /api/v1/accounts/me.",
+]
+expected = "The extra field is ignored: stage \"registered\", subscribed false."
+actual = "The account is already subscribed and skips the company and the offer."
+impact = "A client can grant itself a subscription (OWASP API3, mass assignment)."
+
+[[defect]]
+key = "api-password-hash-exposed"
+title = "The account resource contains the stored password hash"
+requirement = "REQ-API-09"
+severity = "Critical"
+priority = "High"
+steps = [
+    "Sign in through POST /api/v1/sessions.",
+    "GET /api/v1/accounts/me with the token.",
+]
+expected = "Only the fields of the Account schema are returned; no password, hash or secret."
+actual = "The response contains a password_hash field."
+impact = "Excessive data exposure (OWASP API3): a leaked response or log allows offline guessing of the password."
+
+[[defect]]
+key = "api-no-login-throttle"
+title = "Unlimited sign-in attempts are accepted"
+requirement = "REQ-API-07"
+severity = "Major"
+priority = "High"
+steps = [
+    "Register an account.",
+    "POST /api/v1/sessions six times with the right address and a wrong password.",
+    "POST /api/v1/sessions with the right password.",
+]
+expected = "From the sixth attempt the answer is 429 with a Retry-After header, even with the right password."
+actual = "Every attempt is judged on its password; there is no limit."
+impact = "Brute force and credential stuffing are free (OWASP API4)."
+
+[[defect]]
+key = "api-reset-user-enumeration"
+title = "The reset request answers 404 for an unknown address"
+requirement = "REQ-API-06"
+severity = "Major"
+priority = "Medium"
+steps = [
+    "POST /api/v1/password-resets with the address of a registered account.",
+    "POST /api/v1/password-resets with an address that has no account.",
+    "Compare the two answers.",
+]
+expected = "Both answers are 202 with the same body."
+actual = "The unknown address gets 404."
+impact = "Anyone can list which addresses have an account."
+
+[[defect]]
+key = "api-accepts-any-content-type"
+title = "Request bodies are parsed whatever their Content-Type"
+requirement = "REQ-API-08"
+severity = "Minor"
+priority = "Medium"
+steps = [
+    "POST /api/v1/accounts with a valid JSON body and Content-Type text/plain.",
+]
+expected = "415 Unsupported Media Type."
+actual = "The body is read as JSON and the account is created."
+impact = "A cross-site HTML form can send text/plain JSON without a CORS preflight, which weakens the protections that rely on the content type."
+
+[[defect]]
+key = "api-cookie-authentication"
+title = "The session cookie of the website authenticates API requests"
+requirement = "REQ-API-04"
+severity = "Critical"
+priority = "High"
+steps = [
+    "Sign in on the website so the browser holds a session cookie.",
+    "GET /api/v1/accounts/me with that cookie and no Authorization header.",
+]
+expected = "401: only a bearer token is a credential for the API."
+actual = "The account is returned."
+impact = "A page on another site can make the browser send authenticated API calls (cross-site request forgery): the API has no CSRF token."
+
+[[defect]]
+key = "api-bola"
+title = "A signed-in user can read and change another user's account"
+requirement = "REQ-API-04"
+severity = "Critical"
+priority = "High"
+steps = [
+    "Register and sign in two users, A and B; note B's account id.",
+    "As A, GET /api/v1/accounts/{B's id}.",
+]
+expected = "403, and nothing about B in the answer."
+actual = "B's account is returned (and can be changed or deleted)."
+impact = "Broken object level authorization, number 1 of the OWASP API Security Top 10: every user can reach every account."
+
+[[defect]]
+key = "api-tokens-never-expire"
+title = "Access tokens and reset links ignore their expiry"
+requirement = "REQ-API-03"
+severity = "Major"
+priority = "Medium"
+steps = [
+    "Sign in and wait more than 15 minutes (the test ages the token instead).",
+    "GET /api/v1/accounts/me with the old token.",
+]
+expected = "401 after 15 minutes; a reset link is refused after one hour."
+actual = "The old token and the old link still work."
+impact = "A stolen token or an old reset e-mail stays valid forever."
 
 [[defect]]
 key = "observed"

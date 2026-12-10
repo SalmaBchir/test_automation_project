@@ -10,7 +10,7 @@ from typing import Any, cast
 import pytest
 from openpyxl import load_workbook
 
-from demo_app import DEFECTS
+from demo_app import ALL_DEFECTS
 from framework.plugins.results_log import RunLog, build_document
 from framework.traceability import Requirement as CatalogueRequirement
 from framework.traceability import load_requirements
@@ -363,6 +363,23 @@ def test_the_test_case_sheet_has_one_row_per_case_with_its_result(tmp_path: Path
     assert load_workbook(target).sheetnames == ["About", "Test cases"]
 
 
+def test_control_characters_sent_by_a_test_do_not_break_the_workbooks(tmp_path: Path) -> None:
+    results = _load(
+        tmp_path,
+        _document(
+            *ALL_PASS, _test("test_f", "failed", "REQ-AUTH-01", message="got \x00\x1f\ufeff")
+        ),
+    )
+    cases, matrix = tmp_path / "test-cases.xlsx", tmp_path / "matrix.xlsx"
+
+    write_test_cases(results, cases)
+    write_traceability(results, matrix)
+
+    rows = list(load_workbook(cases)["Test cases"].iter_rows(values_only=True))
+    actual = rows[0].index("Actual result")
+    assert any(row[actual] == "got \\x00\\x1f\ufeff" for row in rows[1:])
+
+
 def test_the_matrix_links_requirements_and_cases_both_ways(tmp_path: Path) -> None:
     results = _load(
         tmp_path,
@@ -401,7 +418,7 @@ def test_every_injected_defect_has_a_description_and_a_known_requirement() -> No
 
     injected = {d.key for d in defects if d.kind == "injected"}
 
-    assert injected == set(DEFECTS)
+    assert injected == set(ALL_DEFECTS)
     assert {d.requirement for d in defects} <= catalogue
     assert all(d.steps and d.expected and d.actual and d.impact for d in defects)
 
@@ -413,7 +430,7 @@ def test_the_defect_report_quotes_the_evidence_of_the_injection_run(tmp_path: Pa
         key: Detection(
             detected=True, first_failure=f"tests/x.py::{key}", message="AssertionError: nope"
         )
-        for key in DEFECTS
+        for key in ALL_DEFECTS
     }
     detection["open-dashboard"] = Detection(detected=False, first_failure="", message="")
     detection["no-csrf-check"] = Detection(
@@ -422,7 +439,7 @@ def test_the_defect_report_quotes_the_evidence_of_the_injection_run(tmp_path: Pa
 
     report = defect_report(results, defects, detection)
 
-    assert "8 of 9" in report
+    assert f"{len(ALL_DEFECTS) - 1} of {len(ALL_DEFECTS)}" in report
     assert "tests/x.py::duplicate-email` with: `AssertionError: nope`" in report
     assert "did not detect this defect" in report
     csrf_line = next(line for line in report.splitlines() if "tests/y.py::csrf" in line)

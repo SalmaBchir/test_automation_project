@@ -7,7 +7,7 @@ log_level = "INFO"
 requirements_file = "docs/test-management/requirements.toml"
 traceability_exclude = ["tests/unit/"]
 strict_traceability = true
-precondition_fixtures = ["registered_user", "registered_user_with_company", "opened_login_page", "browser_session"]
+precondition_fixtures = ["registered_user", "registered_user_with_company", "opened_login_page", "browser_session", "api_user", "signed_in_api", "second_signed_in_api"]
 junit_family = "xunit2"
 junit_suite_name = "test_automation_project"
 timeout = 120  # a hung browser test fails instead of blocking the pipeline
@@ -26,6 +26,7 @@ markers = [
     "robustness: boundary and random inputs must never crash the application",
     "maintainability: how well the tests survive changes of the page (selector fallbacks)",
     "bdd: Gherkin scenarios (business-readable acceptance tests)",
+    "api: tests of the JSON API through HTTP, without a browser",
 ]
 
 [tool.ruff]
@@ -60,6 +61,9 @@ convention = "google"
 "crm/data.py" = ["S105", "S106"]
 "crm/messages/*" = ["S105"]  # UI message texts, not credentials
 "crm/ui_texts/*" = ["S105", "RUF001"]  # UI labels (typographic apostrophes are intentional)
+"demo_app/domain.py" = ["S105"]  # message constants, not credentials
+"demo_app/openapi.py" = ["PLR0913"]  # the description of an operation has many parts
+"demo_app/api.py" = ["C901", "PLR0915", "PLR0912"]  # route registration inside a factory, like app.py
 "demo_app/app.py" = [
     "S105",  # message constants, not credentials
     "C901", "PLR0915",  # route registration inside the app factory (stand-in system under test)

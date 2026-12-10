@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import re
 import secrets
-from dataclasses import dataclass, field
+import time
 
 from flask import (
     Flask,
@@ -19,54 +18,26 @@ from flask import (
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.wrappers import Response
 
-MIN_PASSWORD_LENGTH = 8
-_EMAIL = re.compile(r"^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$")
+from demo_app.api import register_api
+from demo_app.domain import (
+    ALL_DEFECTS,
+    CHECKOUT_URL,
+    DEFECTS,
+    MIN_PASSWORD_LENGTH,
+    MSG_CONFIRMATION_REQUIRED,
+    MSG_EMAIL_INVALID,
+    MSG_EMAIL_REQUIRED,
+    MSG_PASSWORD_MISMATCH,
+    MSG_PASSWORD_REQUIRED,
+    MSG_PASSWORD_SHORT,
+    OFFERS,
+    RESET_LINK_LIFETIME,
+    Account,
+    Store,
+    valid_email,
+)
 
-# Defects that can be switched on to check that the test suite really detects them
-# (``DEMO_APP_DEFECTS=password-min-7,no-csrf-check``). The application is correct by default.
-DEFECTS = {
-    "password-min-7": "a 7-character password is accepted (boundary off by one)",
-    "duplicate-email": "an already registered e-mail address can register again",
-    "session-survives-logout": "logging out does not end the session",
-    "reset-link-reusable": "a password-reset link can be used several times",
-    "no-csrf-check": "forms are accepted without a valid CSRF token",
-    "xss-reflected-name": "submitted values are echoed back without escaping",
-    "login-user-enumeration": "login tells unknown e-mails and wrong passwords apart",
-    "no-cache-control": "authenticated pages can be restored from the browser cache",
-    "open-dashboard": "the dashboard is reachable without signing in",
-}
-
-OFFERS = {1: "Essai", 2: "Standard", 3: "Medium", 4: "Premium"}
-CHECKOUT_URL = "https://checkout.stripe.com/c/pay/demo"
-
-MSG_EMAIL_REQUIRED = "Le champ E-mail est obligatoire."
-MSG_EMAIL_INVALID = "Le champ E-mail doit contenir une adresse e-mail valide."
-MSG_PASSWORD_REQUIRED = "Le champ Mot de passe est obligatoire."
-MSG_PASSWORD_SHORT = "Le mot de passe doit contenir au moins 8 caractères."
-MSG_PASSWORD_MISMATCH = "Le champ Confirmation du mot de passe ne correspond pas."
-MSG_CONFIRMATION_REQUIRED = "Le champ Confirmation du mot de passe est obligatoire."
-
-
-@dataclass
-class Account:
-    """A registered user, plus the company and subscription once onboarding progresses."""
-
-    lastname: str
-    firstname: str
-    password_hash: str
-    company: dict[str, str] | None = None
-    subscribed: bool = False
-
-
-@dataclass
-class Store:
-    """In-memory state of the demo app: accounts, reset tokens and the e-mail outbox."""
-
-    accounts: dict[str, Account] = field(default_factory=dict)
-    company_emails: set[str] = field(default_factory=set)
-    reset_tokens: dict[str, str] = field(default_factory=dict)
-    sessions: dict[str, str] = field(default_factory=dict)  # session id -> account e-mail
-    outbox: list[dict[str, str]] = field(default_factory=list)
+__all__ = ["DEFECTS", "create_app"]
 
 
 def _form(name: str) -> str:
@@ -79,17 +50,13 @@ def _secret(name: str) -> str:
     return request.form.get(name, "")
 
 
-def _valid_email(value: str) -> bool:
-    return bool(_EMAIL.match(value))
-
-
 def create_app(secret_key: str | None = None, defects: frozenset[str] = frozenset()) -> Flask:
     """Build the demo application.
 
     ``secret_key`` defaults to a random per-process key. ``defects`` switches on deliberate
     defects (see :data:`DEFECTS`) so the test suite can be checked for detection power.
     """
-    unknown = defects - DEFECTS.keys()
+    unknown = defects - ALL_DEFECTS.keys()
     if unknown:
         raise ValueError(f"Unknown defects: {sorted(unknown)}")
     min_length = 7 if "password-min-7" in defects else MIN_PASSWORD_LENGTH
@@ -110,7 +77,8 @@ def create_app(secret_key: str | None = None, defects: frozenset[str] = frozense
     def protect_forms() -> None:
         if "no-csrf-check" in defects:
             return
-        if request.method == "POST" and not request.path.startswith("/_dev/"):
+        # the JSON API is authenticated by a bearer header, never by the cookie: no CSRF token
+        if request.method == "POST" and not request.path.startswith(("/_dev/", "/api/")):
             expected = session.get("_csrf")
             if not expected or not secrets.compare_digest(expected, request.form.get("_csrf", "")):
                 abort(400, "Invalid CSRF token")
@@ -139,6 +107,14 @@ def create_app(secret_key: str | None = None, defects: frozenset[str] = frozense
         store.sessions[sid] = email
         session["sid"] = sid
 
+    def reset_address(token: str) -> str | None:
+        """The address a reset link was sent to, or ``None`` when it is unknown or has expired."""
+        address = store.reset_tokens.get(token)
+        expired = time.time() - store.reset_issued_at.get(token, 0.0) > RESET_LINK_LIFETIME
+        if address is None or (expired and "api-tokens-never-expire" not in defects):
+            return None
+        return address
+
     def sign_out() -> None:
         if "session-survives-logout" in defects:
             return
@@ -154,6 +130,7 @@ def create_app(secret_key: str | None = None, defects: frozenset[str] = frozense
     def send_reset_mail(address: str) -> None:
         token = secrets.token_urlsafe(24)
         store.reset_tokens[token] = address
+        store.reset_issued_at[token] = time.time()
         link = url_for("reset_password", token=token, _external=True)
         store.outbox.append(
             {
@@ -185,7 +162,7 @@ def create_app(secret_key: str | None = None, defects: frozenset[str] = frozense
                 errors["prenom"] = "Le champ Prénom est obligatoire."
             if not email:
                 errors["email"] = MSG_EMAIL_REQUIRED
-            elif not _valid_email(email):
+            elif not valid_email(email):
                 errors["email"] = MSG_EMAIL_INVALID
             elif email in store.accounts and "duplicate-email" not in defects:
                 errors["email"] = "L'adresse e-mail est déjà utilisée."
@@ -197,7 +174,7 @@ def create_app(secret_key: str | None = None, defects: frozenset[str] = frozense
                 errors["password_confirmation"] = MSG_PASSWORD_MISMATCH
             if not errors:
                 store.accounts[email] = Account(
-                    lastname, firstname, generate_password_hash(password)
+                    lastname, firstname, generate_password_hash(password), email=email
                 )
                 sign_in(email)
                 return redirect(url_for("register_company"))
@@ -222,7 +199,7 @@ def create_app(secret_key: str | None = None, defects: frozenset[str] = frozense
                 errors.append("Le champ nom est obligatoire.")
             if not email:
                 errors.append(MSG_EMAIL_REQUIRED)
-            elif not _valid_email(email):
+            elif not valid_email(email):
                 errors.append("Le format de l'adresse email est invalide.")
             elif email in store.company_emails:
                 errors.append("La valeur du champ E-mail est déjà utilisée.")
@@ -245,7 +222,7 @@ def create_app(secret_key: str | None = None, defects: frozenset[str] = frozense
             category = "danger"
             if not email:
                 message = MSG_EMAIL_REQUIRED
-            elif not _valid_email(email):
+            elif not valid_email(email):
                 message = MSG_EMAIL_INVALID
             elif not password.strip():
                 message = MSG_PASSWORD_REQUIRED
@@ -270,7 +247,7 @@ def create_app(secret_key: str | None = None, defects: frozenset[str] = frozense
             email = _form("email")
             if not email:
                 message = MSG_EMAIL_REQUIRED
-            elif not _valid_email(email):
+            elif not valid_email(email):
                 message = MSG_EMAIL_INVALID
             elif email not in store.accounts:
                 message = "Le champ E-mail sélectionné est invalide."
@@ -285,7 +262,7 @@ def create_app(secret_key: str | None = None, defects: frozenset[str] = frozense
 
     @app.route("/reset-password/<token>", methods=["GET", "POST"])
     def reset_password(token: str) -> str | Response:
-        address = store.reset_tokens.get(token)
+        address = reset_address(token)
         if address is None:
             abort(404)
         message = ""
@@ -355,5 +332,35 @@ def create_app(secret_key: str | None = None, defects: frozenset[str] = frozense
     def mailbox() -> Response:
         recipient = request.args.get("to", "")
         return jsonify([m for m in store.outbox if m["to"] == recipient])
+
+    @app.post("/_dev/age")
+    def age_state() -> Response:
+        """Make a token, a reset link or a login lock older, so a test need not wait for expiry."""
+        body = request.get_json(silent=True) or {}
+        kind, key, seconds = body.get("kind"), body.get("key"), body.get("seconds")
+        if not isinstance(seconds, int | float) or isinstance(seconds, bool) or seconds < 0:
+            abort(400, "seconds must be a positive number")
+        if kind == "access_token" and key in store.api_tokens:
+            email, issued = store.api_tokens[key]
+            store.api_tokens[key] = (email, issued - seconds)
+        elif kind == "reset_link" and key in store.reset_issued_at:
+            store.reset_issued_at[key] -= seconds
+        elif kind == "login_lock" and key in store.login_failures:
+            failures, since = store.login_failures[key]
+            store.login_failures[key] = (failures, since - seconds)
+        else:
+            abort(404, "Nothing to age")
+        return jsonify({"aged": kind, "seconds": seconds})
+
+    register_api(
+        app,
+        store=store,
+        defects=defects,
+        min_password_length=min_length,
+        now=time.time,
+        session_account=current_account,
+        send_reset_mail=send_reset_mail,
+        reset_address=reset_address,
+    )
 
     return app
