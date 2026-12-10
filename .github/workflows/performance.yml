@@ -53,17 +53,28 @@ jobs:
       - run: pip install -r requirements-dev.txt -r performance/requirements.txt
 
       - name: Install Apache JMeter (checksum and signature verified)
+        timeout-minutes: 15
         run: |
           set -euo pipefail
           archive="apache-jmeter-${JMETER_VERSION}.tgz"
-          curl -fsSLO "https://archive.apache.org/dist/jmeter/binaries/${archive}"
-          curl -fsSLO "https://archive.apache.org/dist/jmeter/binaries/${archive}.asc"
-          curl -fsSLO "https://archive.apache.org/dist/jmeter/binaries/${archive}.sha512"
+          fetch() {  # the mirror network first, the archive when the version is no longer current
+            curl -fsSL --retry 3 --connect-timeout 20 --max-time 300 -o "$1" \
+              "https://dlcdn.apache.org/jmeter/binaries/$1" ||
+              curl -fsSL --retry 3 --connect-timeout 20 --max-time 600 -o "$1" \
+                "https://archive.apache.org/dist/jmeter/binaries/$1"
+          }
+          fetch "${archive}"
+          # the checksum and the signature always come from the Apache servers, never from a mirror
+          curl -fsSL --retry 3 --max-time 60 -O "https://downloads.apache.org/jmeter/binaries/${archive}.sha512" ||
+            curl -fsSL --retry 3 --max-time 60 -O "https://archive.apache.org/dist/jmeter/binaries/${archive}.sha512"
+          curl -fsSL --retry 3 --max-time 60 -O "https://downloads.apache.org/jmeter/binaries/${archive}.asc" ||
+            curl -fsSL --retry 3 --max-time 60 -O "https://archive.apache.org/dist/jmeter/binaries/${archive}.asc"
+          curl -fsSL --retry 3 --max-time 60 -o KEYS https://downloads.apache.org/jmeter/KEYS
+          ls -l "${archive}"*
           sha512sum "${archive}" | tee computed.sha512
           [ "$(cut -d' ' -f1 computed.sha512)" = "$(cut -d' ' -f1 "${archive}.sha512")" ]
-          curl -fsSL -o KEYS https://downloads.apache.org/jmeter/KEYS
-          gpg --import KEYS
-          gpg --verify "${archive}.asc" "${archive}"
+          gpg --batch --import KEYS
+          gpg --batch --verify "${archive}.asc" "${archive}"
           tar -xzf "${archive}" -C "${RUNNER_TEMP}"
           echo "${RUNNER_TEMP}/apache-jmeter-${JMETER_VERSION}/bin" >> "${GITHUB_PATH}"
 
