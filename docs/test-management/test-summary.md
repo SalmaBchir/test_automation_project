@@ -1,39 +1,39 @@
 # Test summary (completion report)
 
-> **Generated file, do not edit.** Source: `reports/results.json` and `playwright/test-results/results.json` (chromium) of the run of 2026-12-09 22:36 UTC on `90d8d21`. Regenerate with `python -m tools.test_management --playwright`.
+> **Generated file, do not edit.** Source: `reports/results.json` and `playwright/test-results/results.json` (api, chromium) of the run of 2026-12-10 13:04 UTC on `376f1bd`. Regenerate with `python -m tools.test_management --playwright`.
 
 ## 1. Summary
 
-462 test cases verify 38 requirements: **460 passed**, 0 failed, 0 blocked, 1 known defect, 1 not run. The exit criteria of the [test plan](test-plan.md) are met.
+537 test cases verify 41 requirements: **535 passed**, 0 failed, 0 blocked, 1 known defect, 1 not run. The exit criteria of the [test plan](test-plan.md) are met.
 
 | Item | Value |
 |---|---|
 | System under test | RapidoCRM (http://127.0.0.1:5000) |
 | Environment | LOCAL |
-| Commit | `90d8d21417a2067f504561fc303fb81ce421e5bc` |
-| Started | 2026-12-09 22:36 UTC |
-| Duration | 3 min 38 s |
+| Commit | `376f1bde7d921a1f78a916493912011f5bf9c0e9` |
+| Started | 2026-12-10 13:04 UTC |
+| Duration | 3 min 55 s |
 | Command | `pytest --demo-app -n 4 -q -p no:cacheprovider` |
 | Deselected tests | 0 |
 | Tools | Python 3.13.18, Selenium 4.54.0, pytest 9.2.0 |
-| Platform | Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39 |
-| Playwright run | 2026-12-09T22:34:37.762Z, 49.9 s, browsers: chromium |
+| Platform | Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39 |
+| Playwright run | 2026-12-10T13:09:12.384Z, 1 min 11 s, browsers: api, chromium |
 
 ## 2. Exit criteria
 
 | Exit criterion | Result | Evidence |
 |---|---|---|
-| Every requirement is exercised by at least one executed test | met | 38 of 38 requirements |
+| Every requirement is exercised by at least one executed test | met | 41 of 41 requirements |
 | No test of the system under test failed or is blocked | met | 0 failed, 0 blocked |
-| No High-priority requirement is failed, blocked or not run | met | 26 of 26 High requirements |
+| No High-priority requirement is failed, blocked or not run | met | 28 of 28 High requirements |
 | Every known defect is documented with a reason | met | 1 known defect(s), 0 without a reason |
-| The unit tests of the framework all pass | met | 413 passed, 0 not passing |
+| The unit tests of the framework all pass | met | 416 passed, 0 not passing |
 
 ## 3. Results
 
 | Result | Tests | Share |
 |---|--:|--:|
-| Pass | 460 | 99.6 % |
+| Pass | 535 | 99.6 % |
 | Fail | 0 | 0.0 % |
 | Blocked | 0 | 0.0 % |
 | Known defect | 1 | 0.2 % |
@@ -74,15 +74,18 @@ Details per requirement, failures and timings: [test-execution-report.md](test-e
 | REQ-ROB-01 | Boundary, random and very long inputs never break the application | High | 8 | Passed |
 | REQ-TST-01 | The test tools themselves are trustworthy | Medium | 5 | Passed |
 | REQ-CMP-01 | The public pages and the login form behave the same in the three browser engines | Medium | 5 | Passed |
-| REQ-API-01 | The API publishes its OpenAPI contract and every response conforms to it | High | 16 | Passed |
-| REQ-API-02 | A visitor can create an account through the API | High | 26 | Passed |
-| REQ-API-03 | A user can sign in for an access token, use it, revoke it, and it expires | High | 14 | Passed |
-| REQ-API-04 | Protected operations refuse unauthenticated calls, and a user cannot reach another user's account | High | 19 | Passed |
-| REQ-API-05 | The company, the subscription and the deletion of an account work in the order of the onboarding | High | 24 | Passed |
-| REQ-API-06 | A password can be reset through the API without revealing which accounts exist | High | 16 | Passed |
-| REQ-API-07 | Repeated failed sign-ins are throttled | High | 6 | Passed |
-| REQ-API-08 | Malformed requests are refused cleanly and never crash the API | Medium | 44 | Passed |
-| REQ-API-09 | API responses are protected and expose no secret | High | 11 | Passed |
+| REQ-API-01 | The API publishes its OpenAPI contract and every response conforms to it | High | 19 | Passed |
+| REQ-API-02 | A visitor can create an account through the API | High | 40 | Passed |
+| REQ-API-03 | A user can sign in for an access token, use it, revoke it, and it expires | High | 22 | Passed |
+| REQ-API-04 | Protected operations refuse unauthenticated calls, and a user cannot reach another user's account | High | 25 | Passed |
+| REQ-API-05 | The company, the subscription and the deletion of an account work in the order of the onboarding | High | 33 | Passed |
+| REQ-API-06 | A password can be reset through the API without revealing which accounts exist | High | 23 | Passed |
+| REQ-API-07 | Repeated failed sign-ins are throttled | High | 8 | Passed |
+| REQ-API-08 | Malformed requests are refused cleanly and never crash the API | Medium | 48 | Passed |
+| REQ-API-09 | API responses are protected and expose no secret | High | 15 | Passed |
+| REQ-INT-01 | The website and the API serve the same accounts | High | 6 | Passed |
+| REQ-INT-02 | What is entered on the website is stored and reported by the API exactly as entered | Medium | 9 | Passed |
+| REQ-INT-03 | A credential or a session revoked through one channel stops working through the other | High | 4 | Passed |
 
 The full matrix, with every test case, is in [requirements-traceability.xlsx](requirements-traceability.xlsx).
 
@@ -113,3 +116,6 @@ The full matrix, with every test case, is in [requirements-traceability.xlsx](re
 | REQ-API-05 | High | Payment itself happens on the provider's page and is not tested. |
 | REQ-API-06 | High | Delivery of the e-mail through a real mail server is not tested (the demo outbox is read). |
 | REQ-API-07 | High | Throttling is per address in memory: there is no per-IP limit and no global rate limit. |
+| REQ-INT-01 | High | Only the demo app's own channels are combined: no mobile client, no third-party identity provider. |
+| REQ-INT-02 | Medium | Payment is not exercised: a paid offer is checked up to the redirect to the payment provider, which is not part of the system under test. |
+| REQ-INT-03 | High | A password change from inside a signed-in session does not exist in the demo app, so it is not tested. |
