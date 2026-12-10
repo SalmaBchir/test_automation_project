@@ -138,19 +138,20 @@ class BasePage:
 
     def type_text(self, locator: Locator, text: str) -> None:
         """Replace the content of an input; the value is logged (secrets: ``type_secret``)."""
-        self._fill(locator, text)
+        self._fill(locator, text, shown=str(locator))
         self.logger.info("Typed %r into %s", text, locator)
 
     def type_secret(self, locator: Locator, secret: str) -> None:
-        """Replace the content of an input with a secret (a password): its value is never logged.
+        """Replace the content of an input with a secret (a password): nothing about it is logged.
 
-        The safe behaviour is a method of its own, not a flag, so that a secret can reach the log
-        only through a call that explicitly asks for it, and so that a code scanner can see that.
+        The safe behaviour is a method of its own, not a flag: a secret can reach the log only
+        through a call that visibly asks for it. Neither the value nor the locator of a field that
+        holds a secret is written, so the log cannot be used to learn which field it was.
         """
-        self._fill(locator, secret)
-        self.logger.info("Typed %s into %s", MASK, locator)
+        self._fill(locator, secret, shown="a secret field")
+        self.logger.info("Typed %s into a secret field", MASK)
 
-    def _fill(self, locator: Locator, value: str) -> None:
+    def _fill(self, locator: Locator, value: str, *, shown: str) -> None:
         def fill() -> None:
             field = self.wait.until(ec.element_to_be_clickable(locator))
             field.clear()
@@ -159,7 +160,7 @@ class BasePage:
         try:
             self.retrying(fill)
         except TimeoutException:
-            self.logger.error("Input %s not usable on %s", locator, self.current_url)
+            self.logger.error("Input %s not usable on %s", shown, self.current_url)
             raise
 
     def text_of(self, locator: Locator) -> str:
