@@ -7,7 +7,8 @@ Short, ISTQB-style description of what is tested, how test cases are designed, a
 | In scope | Out of scope |
 |---|---|
 | Account creation (user, then company), login, forgot/reset password, subscription offer selection | Payment on the provider's page (only the redirect is checked) |
-| Field validation, error messages, redirects, access control of protected pages | Performance and load; cross-browser is covered by the Playwright suite only (this suite runs on Chrome) |
+| Field validation, error messages, redirects, access control of protected pages | Cross-browser is covered by the Playwright suite only (this suite runs on Chrome) |
+| Load and stress of the website with Apache JMeter: one visit replayed by 1 to 300 virtual users ([docs/performance/](performance/README.md)) | The capacity of a production system, endurance and sudden-peak tests, the JSON API under load |
 | The JSON API of the demo app (`/api/v1`): contract, registration, sign-in with bearer tokens, onboarding, password reset, authorization, throttling | Functions reserved to an administrator (the demo app has no such role); fuzzing beyond the schema-aware checks of the suite |
 | The website and the API together: accounts, credentials and sessions that must stay consistent between the two channels | A real payment (the paid-offer journey stops at the provider's URL) |
 | Black-box security checks: headers, cookies, CSRF, injection, access control, session handling | Penetration testing, authenticated scanning, infrastructure |

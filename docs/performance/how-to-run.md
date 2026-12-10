@@ -40,7 +40,7 @@ Useful to understand the plan and to see each request and response. Not for meas
 6. Click the green **Start** arrow. The defaults are 1 virtual user for 60 seconds. Every request must be green; click `POST /login` to see the request, the answer and the assertions.
 7. Stop with the red **Stop** button. Close JMeter **without saving** the plan.
 
-The settings are properties of the plan (`-Jthreads=10`, `-Jduration=120` ...); in the window, change them in **Options > ...** or edit the default in the field `${__P(threads,1)}`.
+The settings are properties of the plan (`-Jthreads=10`, `-Jduration=120` ...). In the window, click **Virtual users** and replace the value of a field, for example `${__P(threads,1)}` by `5` in *Number of Threads*.
 
 ## 3. The whole campaign on your own machine
 

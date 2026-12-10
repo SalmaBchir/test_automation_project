@@ -76,9 +76,11 @@ Documented campaigns with their own plan, evidence and report, separate from the
 | Campaign | What it is | Deliverables | Folder |
 |---|---|---|---|
 | **Manual accessibility audit** | Five pages checked against WCAG 2.2 AA (RGAA 4.1.2 as French reference): keyboard, focus, forms, contrast, 200 % zoom, structure; 31 test cases, 25 executed (20 passed, 5 failed), 5 NVDA cases left to a person. 6 defects, 4 of them invisible to axe-core. No conformance claim | Test cases, results grid, defects with severity, evidence per test case, report with limits | [`docs/accessibility/`](docs/accessibility/README.md) |
+| **Performance (JMeter)** | One visit of ten requests replayed by 1 to 300 virtual users on a GitHub runner, 22 runs and 157 945 requests, no error. 95th percentile 63 to 64 ms up to 50 users, the knee is between 150 and 200 users, the CPU saturates at 300 (about 390 requests/s). Figures of the demo app, not of RapidoCRM | JMeter plan, test plan with criteria decided before the first run, raw figures, generated summary, report | [`docs/performance/`](docs/performance/README.md) |
 
 ```bash
 cd playwright && npm run accessibility-evidence   # re-records the evidence of the accessibility campaign
+python -m tools.performance run --jmeter /path/to/apache-jmeter-5.6.3/bin/jmeter --profiles smoke   # the performance campaign on your machine (all of it runs on GitHub: Actions > Performance (JMeter))
 ```
 
 ## Layout
@@ -91,6 +93,7 @@ cd playwright && npm run accessibility-evidence   # re-records the evidence of t
 | `playwright/` | Second framework: Playwright + TypeScript, its own tests, component tests, scripts and [README](playwright/README.md) |
 | `tests/api/` | API tests (requests + OpenAPI contract), no browser |
 | `docs/accessibility/` | Manual accessibility campaign: test cases, results, defects, evidence, report |
+| `performance/`, `docs/performance/`, `tools/performance/` | Performance campaign: JMeter plan and test accounts; test plan, results and report; code that runs JMeter and computes the figures |
 | `tests/integration/` | Tests that use the API and the browser together (Selenium) |
 | `demo_app/` | Flask app used as the system under test (screens and `/api/v1`), with switchable defects |
 | `tools/` | Defect-detection script, test-management document generator, OpenAPI exporter |
