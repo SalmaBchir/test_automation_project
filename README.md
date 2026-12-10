@@ -1,6 +1,55 @@
 # test_automation_project
 
 [![CI](https://github.com/SalmaBchir/test_automation_project/actions/workflows/ci.yml/badge.svg)](https://github.com/SalmaBchir/test_automation_project/actions/workflows/ci.yml)
+[![Playwright](https://github.com/SalmaBchir/test_automation_project/actions/workflows/playwright.yml/badge.svg)](https://github.com/SalmaBchir/test_automation_project/actions/workflows/playwright.yml)
+[![CodeQL](https://github.com/SalmaBchir/test_automation_project/actions/workflows/codeql.yml/badge.svg)](https://github.com/SalmaBchir/test_automation_project/actions/workflows/codeql.yml)
+[![Performance (JMeter)](https://github.com/SalmaBchir/test_automation_project/actions/workflows/performance.yml/badge.svg)](https://github.com/SalmaBchir/test_automation_project/actions/workflows/performance.yml)
+
+A QA portfolio built on a CRM web application: **automated tests** (Selenium, Playwright, API) tied to a catalogue of requirements, **test-management documents** generated from real runs, and two documented campaigns, **accessibility** (WCAG 2.2 AA) and **performance** (JMeter). The automated suites and the performance campaign run in CI, and every figure below comes from a committed run.
+
+> **Where the results come from.** The original application (RapidoCRM) is retired, so every result in this repository comes from the bundled **demo app** (`demo_app/`), which mirrors its screens and rules. The figures describe the demo app, not RapidoCRM and not a production system; what carries over is the method, the tests and the tooling. Set `BASE_URL` to test another environment. Approach and limits: [docs/test-strategy.md](docs/test-strategy.md).
+
+## Results
+
+| Area | What was done | Result | Details |
+|---|---|---|---|
+| **Automated tests** | Selenium, Playwright (Chromium) and API suites; every test belongs to one of 41 requirements | **537 test cases: 535 passed**, 0 failed, 0 blocked, 1 known defect, 1 not run | [Test summary](docs/test-management/test-summary.md) |
+| **Do the tests catch bugs?** | 19 defects switched on in the demo app, one at a time; the suite must fail for each | **19 of 19 caught**; CI fails if one is missed | [Test strategy](docs/test-strategy.md) |
+| **Accessibility** | 31 manual test cases on 5 pages against WCAG 2.2 AA | 20 passed, 5 failed, 1 blocked, 5 not tested (screen reader, left to a person); **6 defects** (3 major, 3 minor), 4 of them not found by axe-core | [Final report](docs/accessibility/final-report.md) |
+| **Performance** | One visit of ten requests replayed by 1 to 300 virtual users with JMeter, on a GitHub runner | **157 945 requests, 0 errors**; 95th percentile 63-64 ms up to 50 users (limit 800 ms); response times start to climb between 150 and 200 users; the CPU saturates at 300 users (about 390 requests/s) | [Final report](docs/performance/final-report.md) |
+
+* Each figure is read from a committed file; a unit test (`tests/unit/test_readme.py`) fails when this table and those files disagree.
+* **Not claimed:** conformance to WCAG or RGAA, results with a screen reader, the capacity of any real system.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    REQ["Requirements<br/>41, in requirements.toml"]
+    subgraph SUITES["Automated suites"]
+        SEL["Selenium + pytest<br/>Page Objects, Gherkin"]
+        PW["Playwright + TypeScript<br/>3 browsers"]
+        API["API tests<br/>OpenAPI contract"]
+    end
+    APP["Demo app (Flask)<br/>defects can be switched on"]
+    REP["Results<br/>Allure, JUnit, JSON"]
+    DOC["Test-management documents<br/>traceability, execution report, summary"]
+    JM["Performance campaign<br/>JMeter, load and stress"]
+    A11Y["Accessibility campaign<br/>manual, WCAG 2.2 AA"]
+    CI["GitHub Actions<br/>lint, types, tests, security, quality gate"]
+
+    REQ --> SUITES
+    SUITES -->|"browser and HTTP"| APP
+    JM -->|"HTTP"| APP
+    A11Y -.->|"keyboard, zoom, contrast"| APP
+    SUITES --> REP --> DOC
+    CI --> SUITES
+    CI --> JM
+```
+
+Inside the Python suite, dependencies only go one way: `tests` use `crm` (what knows the application: pages, selectors, messages), which uses `framework` (what knows nothing about it). A test enforces it. Details with the ISTQB vocabulary: [docs/automation-architecture.md](docs/automation-architecture.md).
+
+## What is in the repository
 
 Black-box test automation for a CRM web app (registration, login, password reset, subscription), built twice on purpose for the browser, plus an API test layer:
 
@@ -12,8 +61,6 @@ Black-box test automation for a CRM web app (registration, login, password reset
 | API + UI | **Python, requests + Selenium** and **Playwright**: the API prepares and reads back the data, the browser acts; what must stay consistent between the website and the API | `tests/integration/`, `playwright/tests/system/hybrid/` |
 
 The two browser frameworks verify the same requirements, listed in one catalogue; the API tests verify their own (`REQ-API-01` to `09`) without a browser, and the tests that use the API and the browser together verify `REQ-INT-01` to `03`.
-
-> The original application (RapidoCRM) is retired, so the suite runs against a bundled demo app (`demo_app/`) that mirrors its screens and rules. Set `BASE_URL` to test another environment. Approach and limits: [docs/test-strategy.md](docs/test-strategy.md).
 
 > The demo app also serves a small JSON API under `/api/v1` ([contract](docs/api/openapi.json)). RapidoCRM had no such API: it is an addition, built so that API testing can be shown, and documented as such in [docs/api/README.md](docs/api/README.md).
 
@@ -75,8 +122,8 @@ Documented campaigns with their own plan, evidence and report, separate from the
 
 | Campaign | What it is | Deliverables | Folder |
 |---|---|---|---|
-| **Manual accessibility audit** | Five pages checked against WCAG 2.2 AA (RGAA 4.1.2 as French reference): keyboard, focus, forms, contrast, 200 % zoom, structure; 31 test cases, 25 executed (20 passed, 5 failed), 5 NVDA cases left to a person. 6 defects, 4 of them invisible to axe-core. No conformance claim | Test cases, results grid, defects with severity, evidence per test case, report with limits | [`docs/accessibility/`](docs/accessibility/README.md) |
-| **Performance (JMeter)** | One visit of ten requests replayed by 1 to 300 virtual users on a GitHub runner, 22 runs and 157 945 requests, no error. 95th percentile 63 to 64 ms up to 50 users, the knee is between 150 and 200 users, the CPU saturates at 300 (about 390 requests/s). Figures of the demo app, not of RapidoCRM | JMeter plan, test plan with criteria decided before the first run, raw figures, generated summary, report | [`docs/performance/`](docs/performance/README.md) |
+| **Manual accessibility audit** | Five pages checked against WCAG 2.2 AA (RGAA 4.1.2 as French reference): keyboard, focus, forms, contrast, 200 % zoom, structure; the screen-reader cases are written but left to a person. No conformance claim | Test cases, results grid, defects with severity, evidence per test case, report with limits | [`docs/accessibility/`](docs/accessibility/README.md) |
+| **Performance (JMeter)** | One visit of ten requests replayed by 1 to 300 virtual users on a GitHub runner, with the CPU of the machine recorded next to the response times; the criteria were written before the first run | JMeter plan, test plan with criteria decided before the first run, raw figures, generated summary, report | [`docs/performance/`](docs/performance/README.md) |
 
 ```bash
 cd playwright && npm run accessibility-evidence   # re-records the evidence of the accessibility campaign
@@ -97,7 +144,7 @@ python -m tools.performance run --jmeter /path/to/apache-jmeter-5.6.3/bin/jmeter
 | `tests/integration/` | Tests that use the API and the browser together (Selenium) |
 | `demo_app/` | Flask app used as the system under test (screens and `/api/v1`), with switchable defects |
 | `tools/` | Defect-detection script, test-management document generator, OpenAPI exporter |
-| `docs/` | Test strategy, architecture, risk assessment, exploratory charters |
+| `docs/` | Test strategy, architecture, risk assessment, exploratory charters, [release notes](docs/release-notes/v1.0.0.md) |
 | `.github/` | Workflows (CI, Playwright, nightly, CodeQL, dependency review), Dependabot, PR and bug-report templates |
 
 Dependencies only go one way (`tests` → `crm` → `framework`), enforced by a test.
