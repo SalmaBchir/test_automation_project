@@ -1,0 +1,311 @@
+{
+  "login": {
+    "computedStyle": [
+      {
+        "element": "input[email]",
+        "kind": "input",
+        "boundary": "2px inset rgb(118, 118, 118)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[password]",
+        "kind": "input",
+        "boundary": "2px inset rgb(118, 118, 118)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "button[submit]",
+        "kind": "button",
+        "boundary": "2px outset rgb(0, 0, 0)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 21
+      }
+    ],
+    "paintedPixels": [
+      {
+        "element": "input[email]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[password]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "button[submit]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      }
+    ]
+  },
+  "registration": {
+    "computedStyle": [
+      {
+        "element": "input[nom]",
+        "kind": "input",
+        "boundary": "2px inset rgb(118, 118, 118)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[prenom]",
+        "kind": "input",
+        "boundary": "2px inset rgb(118, 118, 118)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[email]",
+        "kind": "input",
+        "boundary": "2px inset rgb(118, 118, 118)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[password]",
+        "kind": "input",
+        "boundary": "2px inset rgb(118, 118, 118)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[password_confirmation]",
+        "kind": "input",
+        "boundary": "2px inset rgb(118, 118, 118)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "button[submit]",
+        "kind": "button",
+        "boundary": "2px outset rgb(0, 0, 0)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 21
+      }
+    ],
+    "paintedPixels": [
+      {
+        "element": "input[nom]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[prenom]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[email]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[password]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[password_confirmation]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "button[submit]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      }
+    ]
+  },
+  "registration-company": {
+    "computedStyle": [
+      {
+        "element": "input[nom]",
+        "kind": "input",
+        "boundary": "2px inset rgb(118, 118, 118)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[email]",
+        "kind": "input",
+        "boundary": "2px inset rgb(118, 118, 118)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[siret]",
+        "kind": "input",
+        "boundary": "2px inset rgb(118, 118, 118)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "button[submit]",
+        "kind": "button",
+        "boundary": "2px outset rgb(0, 0, 0)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 21
+      }
+    ],
+    "paintedPixels": [
+      {
+        "element": "input[nom]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[email]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "input[siret]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "button[submit]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      }
+    ]
+  },
+  "forgot-password": {
+    "computedStyle": [
+      {
+        "element": "input[email]",
+        "kind": "input",
+        "boundary": "2px inset rgb(118, 118, 118)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "button[submit]",
+        "kind": "button",
+        "boundary": "2px outset rgb(0, 0, 0)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 21
+      }
+    ],
+    "paintedPixels": [
+      {
+        "element": "input[email]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "button[submit]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      }
+    ]
+  },
+  "dashboard": {
+    "computedStyle": [
+      {
+        "element": "button[profile-menu]",
+        "kind": "button",
+        "boundary": "2px outset rgb(0, 0, 0)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 21
+      }
+    ],
+    "paintedPixels": [
+      {
+        "element": "button[profile-menu]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      }
+    ]
+  },
+  "subscription": {
+    "computedStyle": [
+      {
+        "element": "button[profile-menu]",
+        "kind": "button",
+        "boundary": "2px outset rgb(0, 0, 0)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 21
+      },
+      {
+        "element": "button[offer-select]",
+        "kind": "button",
+        "boundary": "2px outset rgb(0, 0, 0)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 21
+      },
+      {
+        "element": "button[offer-select]",
+        "kind": "button",
+        "boundary": "2px outset rgb(0, 0, 0)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 21
+      },
+      {
+        "element": "button[offer-select]",
+        "kind": "button",
+        "boundary": "2px outset rgb(0, 0, 0)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 21
+      },
+      {
+        "element": "button[offer-select]",
+        "kind": "button",
+        "boundary": "2px outset rgb(0, 0, 0)",
+        "against": "rgb(255, 255, 255)",
+        "ratio": 21
+      }
+    ],
+    "paintedPixels": [
+      {
+        "element": "button[profile-menu]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "button[offer-select]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "button[offer-select]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "button[offer-select]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      },
+      {
+        "element": "button[offer-select]",
+        "boundaryPixel": "rgb(118, 118, 118)",
+        "againstPixel": "rgb(255, 255, 255)",
+        "ratio": 4.54
+      }
+    ]
+  }
+}

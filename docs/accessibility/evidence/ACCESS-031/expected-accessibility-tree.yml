@@ -1,0 +1,17 @@
+- navigation:
+  - button "Mon compte" [expanded]
+  - link "Profil":
+    - /url: http://127.0.0.1:5320/profil
+  - link "Historiques":
+    - /url: http://127.0.0.1:5320/historiques
+  - link "Déconnexion":
+    - /url: http://127.0.0.1:5320/logout
+- heading "Choisissez votre offre" [level=1]
+- heading "Essai" [level=4]
+- button "Choisir"
+- heading "Standard" [level=4]
+- button "Choisir"
+- heading "Medium" [level=4]
+- button "Choisir"
+- heading "Premium" [level=4]
+- button "Choisir"

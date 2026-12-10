@@ -1,0 +1,122 @@
+{
+  "title": "S'inscrire",
+  "messages": [
+    {
+      "text": "Le champ Nom est obligatoire.",
+      "tag": "span",
+      "role": "alert",
+      "ariaLive": null,
+      "className": "invalid-feedback",
+      "testid": "field-error",
+      "foreground": "rgb(138, 28, 28)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 9.28,
+      "previousControl": "label"
+    },
+    {
+      "text": "Le champ Prénom est obligatoire.",
+      "tag": "span",
+      "role": "alert",
+      "ariaLive": null,
+      "className": "invalid-feedback",
+      "testid": "field-error",
+      "foreground": "rgb(138, 28, 28)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 9.28,
+      "previousControl": "label"
+    },
+    {
+      "text": "Le champ E-mail est obligatoire.",
+      "tag": "span",
+      "role": "alert",
+      "ariaLive": null,
+      "className": "invalid-feedback",
+      "testid": "field-error",
+      "foreground": "rgb(138, 28, 28)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 9.28,
+      "previousControl": "label"
+    },
+    {
+      "text": "Le champ Mot de passe est obligatoire.",
+      "tag": "span",
+      "role": "alert",
+      "ariaLive": null,
+      "className": "invalid-feedback",
+      "testid": "field-error",
+      "foreground": "rgb(138, 28, 28)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 9.28,
+      "previousControl": "label"
+    }
+  ],
+  "fieldsAfter": [
+    {
+      "tag": "input",
+      "type": "text",
+      "testid": "nom",
+      "name": "nom",
+      "autocomplete": null,
+      "required": false,
+      "ariaRequired": null,
+      "ariaInvalid": null,
+      "ariaDescribedby": null,
+      "labelText": "Nom",
+      "placeholder": null
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "testid": "prenom",
+      "name": "prenom",
+      "autocomplete": null,
+      "required": false,
+      "ariaRequired": null,
+      "ariaInvalid": null,
+      "ariaDescribedby": null,
+      "labelText": "Prénom",
+      "placeholder": null
+    },
+    {
+      "tag": "input",
+      "type": "text",
+      "testid": "email",
+      "name": "email",
+      "autocomplete": null,
+      "required": false,
+      "ariaRequired": null,
+      "ariaInvalid": null,
+      "ariaDescribedby": null,
+      "labelText": "E-mail",
+      "placeholder": null
+    },
+    {
+      "tag": "input",
+      "type": "password",
+      "testid": "password",
+      "name": "password",
+      "autocomplete": null,
+      "required": false,
+      "ariaRequired": null,
+      "ariaInvalid": null,
+      "ariaDescribedby": null,
+      "labelText": "Mot de passe",
+      "placeholder": null
+    },
+    {
+      "tag": "input",
+      "type": "password",
+      "testid": "password_confirmation",
+      "name": "password_confirmation",
+      "autocomplete": null,
+      "required": false,
+      "ariaRequired": null,
+      "ariaInvalid": null,
+      "ariaDescribedby": null,
+      "labelText": "Confirmation du mot de passe",
+      "placeholder": null
+    }
+  ],
+  "focusAfterSubmit": "document (nothing focused)",
+  "submitButton": "button[submit]"
+}

@@ -1,0 +1,74 @@
+{
+  "login": {
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "horizontalScroll": false,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "outsideViewport": [],
+    "overlappingControls": [],
+    "clippedText": []
+  },
+  "registration": {
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "horizontalScroll": false,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "outsideViewport": [],
+    "overlappingControls": [],
+    "clippedText": []
+  },
+  "registration-company": {
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "horizontalScroll": false,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "outsideViewport": [],
+    "overlappingControls": [],
+    "clippedText": []
+  },
+  "forgot-password": {
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "horizontalScroll": false,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "outsideViewport": [],
+    "overlappingControls": [],
+    "clippedText": []
+  },
+  "dashboard": {
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "horizontalScroll": false,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "outsideViewport": [],
+    "overlappingControls": [],
+    "clippedText": []
+  },
+  "subscription": {
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "horizontalScroll": false,
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "outsideViewport": [],
+    "overlappingControls": [],
+    "clippedText": []
+  }
+}

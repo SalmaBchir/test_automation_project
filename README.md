@@ -69,6 +69,18 @@ python -m tools.test_management --playwright   # ... with the Playwright results
 
 The generated files in the repository are a snapshot of one run (commit and date in each file); CI regenerates them on every run and attaches them to the `e2e-reports` artifact.
 
+## Quality assurance campaigns
+
+Documented campaigns with their own plan, evidence and report, separate from the automated suites.
+
+| Campaign | What it is | Deliverables | Folder |
+|---|---|---|---|
+| **Manual accessibility audit** | Five pages checked against WCAG 2.2 AA (RGAA 4.1.2 as French reference): keyboard, focus, forms, contrast, 200 % zoom, structure; 31 test cases, 25 executed (20 passed, 5 failed), 5 NVDA cases left to a person. 6 defects, 4 of them invisible to axe-core. No conformance claim | Test cases, results grid, defects with severity, evidence per test case, report with limits | [`docs/accessibility/`](docs/accessibility/README.md) |
+
+```bash
+cd playwright && npm run accessibility-evidence   # re-records the evidence of the accessibility campaign
+```
+
 ## Layout
 
 | Path | Content |
@@ -78,6 +90,7 @@ The generated files in the repository are a snapshot of one run (commit and date
 | `tests/functional/`, `non_functional/`, `acceptance/`, `unit/` | Tests by ISTQB type (acceptance = Gherkin in French) |
 | `playwright/` | Second framework: Playwright + TypeScript, its own tests, component tests, scripts and [README](playwright/README.md) |
 | `tests/api/` | API tests (requests + OpenAPI contract), no browser |
+| `docs/accessibility/` | Manual accessibility campaign: test cases, results, defects, evidence, report |
 | `tests/integration/` | Tests that use the API and the browser together (Selenium) |
 | `demo_app/` | Flask app used as the system under test (screens and `/api/v1`), with switchable defects |
 | `tools/` | Defect-detection script, test-management document generator, OpenAPI exporter |

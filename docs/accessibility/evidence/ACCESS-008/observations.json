@@ -1,0 +1,67 @@
+{
+  "login": [
+    {
+      "field": "email",
+      "type": "text",
+      "autocomplete": null
+    },
+    {
+      "field": "password",
+      "type": "password",
+      "autocomplete": null
+    }
+  ],
+  "registration": [
+    {
+      "field": "nom",
+      "type": "text",
+      "autocomplete": null
+    },
+    {
+      "field": "prenom",
+      "type": "text",
+      "autocomplete": null
+    },
+    {
+      "field": "email",
+      "type": "text",
+      "autocomplete": null
+    },
+    {
+      "field": "password",
+      "type": "password",
+      "autocomplete": null
+    },
+    {
+      "field": "password_confirmation",
+      "type": "password",
+      "autocomplete": null
+    }
+  ],
+  "registration-company": [
+    {
+      "field": "nom",
+      "type": "text",
+      "autocomplete": null
+    },
+    {
+      "field": "email",
+      "type": "text",
+      "autocomplete": null
+    },
+    {
+      "field": "siret",
+      "type": "text",
+      "autocomplete": null
+    }
+  ],
+  "forgot-password": [
+    {
+      "field": "email",
+      "type": "text",
+      "autocomplete": null
+    }
+  ],
+  "dashboard": [],
+  "subscription": []
+}

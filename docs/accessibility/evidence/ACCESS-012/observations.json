@@ -1,0 +1,29 @@
+{
+  "messages": [
+    {
+      "text": "Votre compte n'a pas été trouvé. Veuillez réessayer svp",
+      "tag": "div",
+      "role": "alert",
+      "ariaLive": null,
+      "className": "alert alert-danger",
+      "testid": "form-message",
+      "foreground": "rgb(138, 28, 28)",
+      "background": "rgb(253, 232, 232)",
+      "ratio": 7.9,
+      "previousControl": null
+    }
+  ],
+  "focusAfterSubmit": "document (nothing focused)",
+  "fieldsAfter": [
+    {
+      "field": "email",
+      "ariaInvalid": null,
+      "ariaDescribedby": null
+    },
+    {
+      "field": "password",
+      "ariaInvalid": null,
+      "ariaDescribedby": null
+    }
+  ]
+}

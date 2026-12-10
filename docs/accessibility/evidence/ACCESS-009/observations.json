@@ -1,0 +1,96 @@
+{
+  "login": {
+    "fields": [
+      {
+        "field": "email",
+        "label": "E-mail",
+        "requiredAttribute": false,
+        "ariaRequired": null
+      },
+      {
+        "field": "password",
+        "label": "Mot de passe",
+        "requiredAttribute": false,
+        "ariaRequired": null
+      }
+    ],
+    "formsWithNoValidate": 1
+  },
+  "registration": {
+    "fields": [
+      {
+        "field": "nom",
+        "label": "Nom",
+        "requiredAttribute": false,
+        "ariaRequired": null
+      },
+      {
+        "field": "prenom",
+        "label": "Prénom",
+        "requiredAttribute": false,
+        "ariaRequired": null
+      },
+      {
+        "field": "email",
+        "label": "E-mail",
+        "requiredAttribute": false,
+        "ariaRequired": null
+      },
+      {
+        "field": "password",
+        "label": "Mot de passe",
+        "requiredAttribute": false,
+        "ariaRequired": null
+      },
+      {
+        "field": "password_confirmation",
+        "label": "Confirmation du mot de passe",
+        "requiredAttribute": false,
+        "ariaRequired": null
+      }
+    ],
+    "formsWithNoValidate": 1
+  },
+  "registration-company": {
+    "fields": [
+      {
+        "field": "nom",
+        "label": "Nom",
+        "requiredAttribute": false,
+        "ariaRequired": null
+      },
+      {
+        "field": "email",
+        "label": "E-mail",
+        "requiredAttribute": false,
+        "ariaRequired": null
+      },
+      {
+        "field": "siret",
+        "label": "SIRET",
+        "requiredAttribute": false,
+        "ariaRequired": null
+      }
+    ],
+    "formsWithNoValidate": 1
+  },
+  "forgot-password": {
+    "fields": [
+      {
+        "field": "email",
+        "label": "E-mail",
+        "requiredAttribute": false,
+        "ariaRequired": null
+      }
+    ],
+    "formsWithNoValidate": 1
+  },
+  "dashboard": {
+    "fields": [],
+    "formsWithNoValidate": 0
+  },
+  "subscription": {
+    "fields": [],
+    "formsWithNoValidate": 0
+  }
+}

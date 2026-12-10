@@ -1,0 +1,18 @@
+{
+  "accountEmailTypedInStepOne": "qa.1854d0ff-b39@example.com",
+  "step2FieldsPrefilled": [
+    {
+      "field": "nom",
+      "value": ""
+    },
+    {
+      "field": "email",
+      "value": ""
+    },
+    {
+      "field": "siret",
+      "value": ""
+    }
+  ],
+  "step2AsksForAnEmail": true
+}

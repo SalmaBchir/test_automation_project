@@ -1,0 +1,137 @@
+{
+  "login": {
+    "texts": 7,
+    "lowest": {
+      "text": "Mot de passe oublié ?",
+      "element": "a[forgot-password-link]",
+      "foreground": "rgb(0, 0, 238)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 9.4,
+      "fontSizePx": 16,
+      "large": false,
+      "required": 4.5,
+      "passes": true
+    },
+    "failing": []
+  },
+  "registration": {
+    "texts": 9,
+    "lowest": {
+      "text": "s’identifier",
+      "element": "a[login-link]",
+      "foreground": "rgb(0, 0, 238)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 9.4,
+      "fontSizePx": 16,
+      "large": false,
+      "required": 4.5,
+      "passes": true
+    },
+    "failing": []
+  },
+  "registration-company": {
+    "texts": 7,
+    "lowest": {
+      "text": "s’identifier",
+      "element": "a[login-link]",
+      "foreground": "rgb(0, 0, 238)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 9.4,
+      "fontSizePx": 16,
+      "large": false,
+      "required": 4.5,
+      "passes": true
+    },
+    "failing": []
+  },
+  "forgot-password": {
+    "texts": 3,
+    "lowest": {
+      "text": "Envoyer",
+      "element": "button[submit]",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(239, 239, 239)",
+      "ratio": 18.26,
+      "fontSizePx": 13.33,
+      "large": false,
+      "required": 4.5,
+      "passes": true
+    },
+    "failing": []
+  },
+  "dashboard": {
+    "texts": 2,
+    "lowest": {
+      "text": "Mon compte",
+      "element": "button[profile-menu]",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(239, 239, 239)",
+      "ratio": 18.26,
+      "fontSizePx": 13.33,
+      "large": false,
+      "required": 4.5,
+      "passes": true
+    },
+    "failing": []
+  },
+  "subscription": {
+    "texts": 10,
+    "lowest": {
+      "text": "Mon compte",
+      "element": "button[profile-menu]",
+      "foreground": "rgb(0, 0, 0)",
+      "background": "rgb(239, 239, 239)",
+      "ratio": 18.26,
+      "fontSizePx": 13.33,
+      "large": false,
+      "required": 4.5,
+      "passes": true
+    },
+    "failing": []
+  },
+  "login-error": {
+    "texts": 8,
+    "lowest": {
+      "text": "Votre compte n'a pas été trouvé. Veuillez réessayer svp",
+      "element": "div[form-message]",
+      "foreground": "rgb(138, 28, 28)",
+      "background": "rgb(253, 232, 232)",
+      "ratio": 7.9,
+      "fontSizePx": 16,
+      "large": false,
+      "required": 4.5,
+      "passes": true
+    },
+    "failing": []
+  },
+  "registration-errors": {
+    "texts": 13,
+    "lowest": {
+      "text": "Le champ Nom est obligatoire.",
+      "element": "span[field-error]",
+      "foreground": "rgb(138, 28, 28)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 9.28,
+      "fontSizePx": 14.4,
+      "large": false,
+      "required": 4.5,
+      "passes": true
+    },
+    "failing": []
+  },
+  "forgot-password-confirmation": {
+    "texts": 4,
+    "lowest": {
+      "text": "Nous avons envoyé par e-mail le lien de réinitialisation de ",
+      "element": "div[form-message]",
+      "foreground": "rgb(30, 91, 47)",
+      "background": "rgb(230, 244, 234)",
+      "ratio": 7.13,
+      "fontSizePx": 16,
+      "large": false,
+      "required": 4.5,
+      "passes": true
+    },
+    "failing": []
+  }
+}

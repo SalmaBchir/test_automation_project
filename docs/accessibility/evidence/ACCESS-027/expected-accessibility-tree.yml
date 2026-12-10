@@ -1,0 +1,13 @@
+- heading "Connexion" [level=1]
+- text: E-mail
+- textbox "E-mail"
+- text: Mot de passe
+- textbox "Mot de passe"
+- button "Connexion"
+- paragraph:
+  - link "Mot de passe oublié ?":
+    - /url: http://127.0.0.1:5320/forgot-password
+- paragraph:
+  - text: Pas de compte ?
+  - link "créer un compte":
+    - /url: http://127.0.0.1:5320/register

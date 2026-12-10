@@ -1,0 +1,20 @@
+- heading "S'inscrire" [level=1]
+- text: Nom
+- textbox "Nom"
+- alert: Le champ Nom est obligatoire.
+- text: Prénom
+- textbox "Prénom"
+- alert: Le champ Prénom est obligatoire.
+- text: E-mail
+- textbox "E-mail"
+- alert: Le champ E-mail est obligatoire.
+- text: Mot de passe
+- textbox "Mot de passe"
+- alert: Le champ Mot de passe est obligatoire.
+- text: Confirmation du mot de passe
+- textbox "Confirmation du mot de passe"
+- button "Suivant"
+- paragraph:
+  - text: Déjà inscrit ?
+  - link "s’identifier":
+    - /url: http://127.0.0.1:5320/login

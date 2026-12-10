@@ -11,7 +11,7 @@ Short, ISTQB-style description of what is tested, how test cases are designed, a
 | The JSON API of the demo app (`/api/v1`): contract, registration, sign-in with bearer tokens, onboarding, password reset, authorization, throttling | Functions reserved to an administrator (the demo app has no such role); fuzzing beyond the schema-aware checks of the suite |
 | The website and the API together: accounts, credentials and sessions that must stay consistent between the two channels | A real payment (the paid-offer journey stops at the provider's URL) |
 | Black-box security checks: headers, cookies, CSRF, injection, access control, session handling | Penetration testing, authenticated scanning, infrastructure |
-| Accessibility (WCAG 2.x A/AA, automated), keyboard use, responsive layout, browser console | Manual accessibility review with assistive technology |
+| Accessibility (WCAG 2.x A/AA, automated), keyboard use, responsive layout, browser console; a manual campaign on five pages ([docs/accessibility/](accessibility/README.md)) | Accessibility with a screen reader: the NVDA test cases are written but not run |
 | Secrets handling inside the test framework itself | |
 
 **Test object:** the web application *RapidoCRM*, no longer reachable. The suite therefore runs against a small **demo app** (`demo_app/`) that reproduces the same screens, field names, validation rules and French messages. Point `BASE_URL` at any compatible environment to reuse the tests.
@@ -168,5 +168,5 @@ Standards used for the structure of this work: ISTQB CTFL 4.0 (test design techn
 
 - The demo app is a re-creation: passing here does not prove the real RapidoCRM behaves identically. A few behaviours (message for an unregistered login, redirect of anonymous users to `/login`) are assumptions from the original tests and could not be re-verified.
 - The "forgot password" screen answers differently for unknown and known addresses. On a real product this lets an attacker enumerate accounts; the test is a strict `xfail` that documents the current behaviour, and it would be worth raising as a finding.
-- Chrome only. Automated accessibility checks only find part of the possible problems; they do not replace a manual review.
+- Chrome only. Automated accessibility checks only find part of the possible problems; they do not replace a manual review. The [manual campaign](accessibility/README.md) found 6 defects on pages where axe-core is green, 4 of them invisible to axe-core even with all its rules; its NVDA test cases are still to be run by a person.
 - The security tests are black-box checks of common weaknesses, not a penetration test.

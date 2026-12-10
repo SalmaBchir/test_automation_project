@@ -1,0 +1,4 @@
+- heading "Mot de passe oublié" [level=1]
+- text: E-mail
+- textbox "E-mail"
+- button "Envoyer"

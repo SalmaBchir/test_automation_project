@@ -1,0 +1,136 @@
+{
+  "login": {
+    "violations": [
+      {
+        "rule": "landmark-one-main",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 1
+      },
+      {
+        "rule": "region",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 5
+      }
+    ],
+    "needsReview": []
+  },
+  "registration": {
+    "violations": [
+      {
+        "rule": "landmark-one-main",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 1
+      },
+      {
+        "rule": "region",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 7
+      }
+    ],
+    "needsReview": []
+  },
+  "registration-company": {
+    "violations": [
+      {
+        "rule": "landmark-one-main",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 1
+      },
+      {
+        "rule": "region",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 5
+      }
+    ],
+    "needsReview": []
+  },
+  "forgot-password": {
+    "violations": [
+      {
+        "rule": "landmark-one-main",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 1
+      },
+      {
+        "rule": "region",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 2
+      }
+    ],
+    "needsReview": []
+  },
+  "dashboard": {
+    "violations": [
+      {
+        "rule": "landmark-one-main",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 1
+      },
+      {
+        "rule": "region",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 1
+      }
+    ],
+    "needsReview": []
+  },
+  "subscription": {
+    "violations": [
+      {
+        "rule": "heading-order",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 1
+      },
+      {
+        "rule": "landmark-one-main",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 1
+      },
+      {
+        "rule": "region",
+        "impact": "moderate",
+        "tags": [
+          "best-practice"
+        ],
+        "elements": 5
+      }
+    ],
+    "needsReview": []
+  }
+}

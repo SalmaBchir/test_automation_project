@@ -34,7 +34,8 @@ Priority is the product-risk level (likelihood × impact, 1-9) of [risk-assessme
 **Not tested** (each is also a `gap` in the requirements catalogue where it applies):
 
 - payment on the provider's page (only the redirect is checked);
-- performance and load, manual accessibility with assistive technology: not part of this version of the plan;
+- performance and load: not part of this version of the plan;
+- accessibility with a screen reader: the NVDA test cases of the [manual campaign](../accessibility/README.md) are written but not run; that campaign has its own plan and results, outside the counts of this plan;
 - functions reserved to an administrator in the API (the demo app has no such role), so function-level authorization is not tested;
 - browsers other than Chromium, Firefox and WebKit (desktop engines) and real mobile devices: only the Playwright suite crosses browsers, and the phone-sized window is an emulated viewport;
 - penetration testing and infrastructure;
