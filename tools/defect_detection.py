@@ -64,6 +64,15 @@ DETECTORS: dict[str, tuple[str, ...]] = {
         "tests/api/test_sessions.py::test_a_token_expires_after_fifteen_minutes",
         "tests/api/test_password_reset.py::test_a_reset_link_expires_after_one_hour",
     ),
+    # Only tests that use both channels can see these two.
+    "web-reset-keeps-api-tokens": (
+        "tests/integration/api_selenium/test_login_flow.py::"
+        "test_a_password_reset_on_the_website_signs_the_api_out",
+    ),
+    "api-delete-keeps-web-session": (
+        "tests/integration/api_selenium/test_login_flow.py::"
+        "test_a_new_account_does_not_inherit_the_browser_session_of_a_deleted_one",
+    ),
 }
 # a response that breaks the contract can fail while a fixture prepares the data: pytest reports
 # that as an ERROR of the test, which is as much a detection as a FAILED
