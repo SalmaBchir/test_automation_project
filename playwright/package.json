@@ -4,6 +4,7 @@
   "description": "Playwright + TypeScript end-to-end tests of the RapidoCRM demo application.",
   "scripts": {
     "test": "playwright test",
+    "test:api": "playwright test --project=api",
     "test:chromium": "playwright test --project=chromium",
     "test:smoke": "playwright test --project=chromium --grep @smoke",
     "test:component": "vitest run",
