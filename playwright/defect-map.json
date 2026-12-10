@@ -7,5 +7,13 @@
   "xss-reflected-name": ["tests/system/non-functional/security.spec.ts"],
   "login-user-enumeration": ["tests/system/authentication/login.spec.ts"],
   "no-cache-control": ["tests/system/non-functional/security.spec.ts"],
-  "open-dashboard": ["tests/system/authentication/access-control.spec.ts"]
+  "open-dashboard": ["tests/system/authentication/access-control.spec.ts"],
+  "api-mass-assignment": ["tests/api/security/access-control.spec.ts"],
+  "api-password-hash-exposed": ["tests/api/authentication/sessions.spec.ts"],
+  "api-no-login-throttle": ["tests/api/security/hardening.spec.ts"],
+  "api-reset-user-enumeration": ["tests/api/password-reset/password-reset.spec.ts"],
+  "api-accepts-any-content-type": ["tests/api/security/hardening.spec.ts"],
+  "api-cookie-authentication": ["tests/api/security/access-control.spec.ts"],
+  "api-bola": ["tests/api/security/access-control.spec.ts"],
+  "api-tokens-never-expire": ["tests/api/authentication/sessions.spec.ts"]
 }

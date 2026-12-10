@@ -44,6 +44,12 @@ export default defineConfig({
   },
   projects: [
     {
+      // The JSON API tested through requests alone: no browser is started, so it needs no
+      // download, runs in seconds and fails first, before the slower browser projects start.
+      name: 'api',
+      testDir: './tests/api',
+    },
+    {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],

@@ -1,7 +1,8 @@
 # Defect descriptions used by `python -m tools.test_management --defects reports/defect-detection.json`
 # to write defect-report-examples.md.
 #
-# Seventeen entries are INJECTED defects (nine of the HTML application, eight of the JSON API): the
+# Nineteen entries are INJECTED defects (nine of the HTML application, eight of the JSON API, two
+# between the two channels): the
 # demo app can be started with one deliberate defect (demo_app.ALL_DEFECTS) so the suite can prove it
 # detects it. They are not defects of a real product.
 # One entry (`observed`) is a real observation inherited from the original system.
@@ -250,6 +251,36 @@ steps = [
 expected = "401 after 15 minutes; a reset link is refused after one hour."
 actual = "The old token and the old link still work."
 impact = "A stolen token or an old reset e-mail stays valid forever."
+
+[[defect]]
+key = "web-reset-keeps-api-tokens"
+title = "A password reset on the website leaves earlier API tokens valid"
+requirement = "REQ-INT-03"
+severity = "Critical"
+priority = "High"
+steps = [
+    "Register an account through the API and sign in: keep the access token.",
+    "On the website, request a password reset, open the e-mailed link and choose a new password.",
+    "GET /api/v1/accounts/me with the token kept at step 1.",
+]
+expected = "401: the token was issued with the old password and is revoked by the reset."
+actual = "200: the account is still readable and changeable with the old token."
+impact = "Someone who stole a token keeps access after the owner reacted by resetting the password."
+
+[[defect]]
+key = "api-delete-keeps-web-session"
+title = "An account deleted through the API keeps its browser session"
+requirement = "REQ-INT-03"
+severity = "Major"
+priority = "High"
+steps = [
+    "Sign in on the website, then delete the account through the API.",
+    "Register the same address again through the API.",
+    "In the browser that was signed in, open /dashboard.",
+]
+expected = "The browser is sent to the login page: its session ended with the old account."
+actual = "The browser is taken into the new account that has the same address."
+impact = "A new owner of an address is exposed to whoever still holds the old browser session."
 
 [[defect]]
 key = "observed"

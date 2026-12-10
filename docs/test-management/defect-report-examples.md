@@ -1,12 +1,12 @@
 # Defect report examples
 
-> **Generated file, do not edit.** Descriptions: `docs/test-management/defects.toml`; evidence: `reports/defect-detection.json` and `reports/results.json` (run of 2026-12-09 22:36 UTC, `90d8d21`). Regenerate with `python -m tools.test_management --defects`.
+> **Generated file, do not edit.** Descriptions: `docs/test-management/defects.toml`; evidence: `reports/defect-detection.json` and `reports/results.json` (run of 2026-12-10 13:04 UTC, `376f1bd`). Regenerate with `python -m tools.test_management --defects`.
 
-These reports show how a defect is written up. DEF-001 to DEF-017 are **injected defects**: the demo application can be started with one deliberate defect at a time (`DEMO_APP_DEFECTS`), and `python -m tools.defect_detection` checks that the suite catches each one. They are not defects of a real product. The last report is a real observation inherited from the original system.
+These reports show how a defect is written up. DEF-001 to DEF-019 are **injected defects**: the demo application can be started with one deliberate defect at a time (`DEMO_APP_DEFECTS`), and `python -m tools.defect_detection` checks that the suite catches each one. They are not defects of a real product. The last report is a real observation inherited from the original system.
 
 **Severity** is the impact of the defect on the user or the business; **priority** is how soon it should be fixed. They are decided separately.
 
-Detection result: **17 of 17** injected defects caught.
+Detection result: **19 of 19** injected defects caught.
 
 ## DEF-001: Registration accepts a password of only 7 characters
 
@@ -404,7 +404,55 @@ Detection result: **17 of 17** injected defects caught.
 
 **Evidence:** Caught by `tests/api/test_sessions.py::test_a_token_expires_after_fifteen_minutes[901-401]` with: `assert 200 == 401`
 
-## DEF-018: The forgot-password form tells registered and unknown addresses apart
+## DEF-018: A password reset on the website leaves earlier API tokens valid
+
+| Field | Value |
+|---|---|
+| Type | Injected defect |
+| Requirement | REQ-INT-03 |
+| Severity / priority | Critical / High |
+| Environment | RapidoCRM demo app, LOCAL |
+| Found by | Automated suite |
+
+**Steps to reproduce**
+
+1. Register an account through the API and sign in: keep the access token.
+2. On the website, request a password reset, open the e-mailed link and choose a new password.
+3. GET /api/v1/accounts/me with the token kept at step 1.
+
+**Expected result:** 401: the token was issued with the old password and is revoked by the reset.
+
+**Actual result:** 200: the account is still readable and changeable with the old token.
+
+**Impact:** Someone who stole a token keeps access after the owner reacted by resetting the password.
+
+**Evidence:** Caught by `tests/integration/api_selenium/test_login_flow.py::test_a_password_reset_on_the_website_signs_the_api_out` with: `AssertionError: The access token issued before the reset still works`
+
+## DEF-019: An account deleted through the API keeps its browser session
+
+| Field | Value |
+|---|---|
+| Type | Injected defect |
+| Requirement | REQ-INT-03 |
+| Severity / priority | Major / High |
+| Environment | RapidoCRM demo app, LOCAL |
+| Found by | Automated suite |
+
+**Steps to reproduce**
+
+1. Sign in on the website, then delete the account through the API.
+2. Register the same address again through the API.
+3. In the browser that was signed in, open /dashboard.
+
+**Expected result:** The browser is sent to the login page: its session ended with the old account.
+
+**Actual result:** The browser is taken into the new account that has the same address.
+
+**Impact:** A new owner of an address is exposed to whoever still holds the old browser session.
+
+**Evidence:** Caught by `tests/integration/api_selenium/test_login_flow.py::test_a_new_account_does_not_inherit_the_browser_session_of_a_deleted_one` with: `AssertionError: The browser session of the deleted account opened the new account (on http://127.0.0.1:5119/register/company)`
+
+## DEF-020: The forgot-password form tells registered and unknown addresses apart
 
 | Field | Value |
 |---|---|

@@ -7,6 +7,6 @@ It is a test double: in-memory data, no persistence, not meant for production us
 """
 
 from demo_app.app import create_app
-from demo_app.domain import ALL_DEFECTS, API_DEFECTS, DEFECTS
+from demo_app.domain import ALL_DEFECTS, API_DEFECTS, CROSS_CHANNEL_DEFECTS, DEFECTS
 
-__all__ = ["ALL_DEFECTS", "API_DEFECTS", "DEFECTS", "create_app"]
+__all__ = ["ALL_DEFECTS", "API_DEFECTS", "CROSS_CHANNEL_DEFECTS", "DEFECTS", "create_app"]

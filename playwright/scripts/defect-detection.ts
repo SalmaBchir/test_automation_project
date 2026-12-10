@@ -30,7 +30,16 @@ function run(label: string, specs: string[], defect: string | undefined): RunSta
   const reportFile = path.join(scratch, `${label}.json`);
   const result = spawnSync(
     'npx',
-    ['playwright', 'test', '--project=chromium', '--retries=0', '--reporter=json', ...specs],
+    [
+      'playwright',
+      'test',
+      // The API specs run without a browser; the others in Chromium.
+      '--project=api',
+      '--project=chromium',
+      '--retries=0',
+      '--reporter=json',
+      ...specs,
+    ],
     {
       env: {
         ...process.env,
@@ -63,7 +72,7 @@ const rows = defects.map((defect) => {
 
 const caught = rows.filter((row) => row.caught).length;
 const markdown = [
-  '## Defect detection (Playwright, Chromium)',
+  '## Defect detection (Playwright: API project and Chromium)',
   '',
   `Baseline on the correct application: ${baselineGreen ? 'green' : 'RED'} (${String(baseline.expected)} tests passed, ${String(baseline.unexpected)} failed).`,
   '',

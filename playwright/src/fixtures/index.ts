@@ -9,7 +9,8 @@ import {
   ResetPasswordPage,
   SubscriptionPage,
 } from '@/pages';
-import { AppClient, type AccountStage, type Onboarded } from '@/api/AppClient';
+import { ApiClient, type Onboarding } from '@/api/ApiClient';
+import { AccountStage, AppClient, type Onboarded } from '@/api/AppClient';
 
 interface Fixtures {
   /** Fails any test that does not declare the requirement it verifies (see `trace`). */
@@ -18,6 +19,12 @@ interface Fixtures {
   newClient: () => Promise<AppClient>;
   /** HTTP access to the application, with its own cookie jar (isolated per test). */
   app: AppClient;
+  /** Another client of the JSON API, with its own token and cookie jar (a second user, say). */
+  newApi: () => Promise<ApiClient>;
+  /** The JSON API, not signed in. The accounts it registers are deleted when the test ends. */
+  api: ApiClient;
+  /** Create an account through the API, advanced to a stage and signed in on its own client. */
+  onboard: (stage?: AccountStage) => Promise<Onboarding & { client: ApiClient }>;
   /** Create an account that has reached a stage and sign the browser in as that user. */
   signIn: (stage: AccountStage) => Promise<Onboarded>;
   loginPage: LoginPage;
@@ -57,6 +64,35 @@ export const test = base.extend<Fixtures>({
 
   app: async ({ newClient }, use) => {
     await use(await newClient());
+  },
+
+  newApi: async ({ playwright, baseURL }, use) => {
+    const clients: ApiClient[] = [];
+    await use(async () => {
+      const http = await playwright.request.newContext({ ...(baseURL ? { baseURL } : {}) });
+      const client = new ApiClient(http);
+      clients.push(client);
+      return client;
+    });
+    // Whatever the test registered is deleted, so runs against a shared deployment stay clean.
+    try {
+      for (const client of clients) {
+        await client.cleanUp();
+      }
+    } finally {
+      await Promise.all(clients.map((client) => client.http.dispose()));
+    }
+  },
+
+  api: async ({ newApi }, use) => {
+    await use(await newApi());
+  },
+
+  onboard: async ({ newApi }, use) => {
+    await use(async (stage = AccountStage.Registered) => {
+      const client = await newApi();
+      return { ...(await client.advanceTo(stage)), client };
+    });
   },
 
   // Preconditions are created through HTTP and the session cookie is handed to the browser:

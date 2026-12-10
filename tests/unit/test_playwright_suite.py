@@ -11,12 +11,12 @@ import json
 import re
 from pathlib import Path
 
-from demo_app import DEFECTS
+from demo_app import ALL_DEFECTS, DEFECTS
 from framework.traceability import load_requirements
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PLAYWRIGHT = PROJECT_ROOT / "playwright"
-SPECS = sorted((PLAYWRIGHT / "tests" / "system").rglob("*.spec.ts"))
+SPECS = sorted((PLAYWRIGHT / "tests").rglob("*.spec.ts"))
 CATALOGUE = PROJECT_ROOT / "docs" / "test-management" / "requirements.toml"
 REQUIREMENT_IDS = re.compile(r"REQ-[A-Z0-9]+-\d{2}")
 TRACE_CALL = re.compile(r"\btrace\(\s*(\[[^\]]*\]|'[^']*')")
@@ -84,10 +84,16 @@ def test_every_test_declares_its_requirement() -> None:
         assert traced >= tests, f"{spec.name}: {tests} tests but only {traced} trace() calls"
 
 
-def test_the_defect_map_covers_every_defect_of_the_demo_app() -> None:
+def test_the_defect_map_covers_every_defect_of_the_screens_and_only_real_defects() -> None:
+    """Every defect of the screens must be mapped; API and cross-channel ones may be.
+
+    The Playwright suite does not repeat what the Python suites already prove: the two defects that
+    only appear when the website and the API are driven by a real browser stay with the Selenium
+    tests of ``tests/integration``.
+    """
     mapping = json.loads((PLAYWRIGHT / "defect-map.json").read_text(encoding="utf-8"))
 
-    assert set(mapping) == set(DEFECTS)
+    assert set(DEFECTS) <= set(mapping) <= set(ALL_DEFECTS)
     for defect, specs in mapping.items():
         assert specs, f"{defect}: no spec is expected to catch it"
         for spec in specs:

@@ -210,10 +210,6 @@ def register_api(  # noqa: PLR0913
             return target
         raise ApiError(403, "Forbidden", "You can only access your own account.")
 
-    def revoke_tokens_of(email: str) -> None:
-        for token in [t for t, (owner, _) in store.api_tokens.items() if owner == email]:
-            del store.api_tokens[token]
-
     def check_not_locked(email: str) -> None:
         if "api-no-login-throttle" in defects:
             return
@@ -296,9 +292,10 @@ def register_api(  # noqa: PLR0913
     @api.delete("/accounts/<account_id>")
     def delete_account(account_id: str) -> Response:
         account = owned(account_id)
-        revoke_tokens_of(account.email)
-        for sid in [s for s, owner in store.sessions.items() if owner == account.email]:
-            del store.sessions[sid]
+        store.revoke_api_tokens(account.email)
+        if "api-delete-keeps-web-session" not in defects:
+            for sid in [s for s, owner in store.sessions.items() if owner == account.email]:
+                del store.sessions[sid]
         for token in [t for t, owner in store.reset_tokens.items() if owner == account.email]:
             del store.reset_tokens[token]
         if account.company is not None:
@@ -430,7 +427,7 @@ def register_api(  # noqa: PLR0913
         if errors:
             _invalid(errors)
         store.accounts[address].password_hash = generate_password_hash(password)
-        revoke_tokens_of(address)  # whoever held a token before the reset is signed out
+        store.revoke_api_tokens(address)  # whoever held a token before the reset is signed out
         if "reset-link-reusable" not in defects:
             store.reset_tokens.pop(token, None)
         return Response(status=204)

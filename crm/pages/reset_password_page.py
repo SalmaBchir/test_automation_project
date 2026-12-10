@@ -16,11 +16,9 @@ class ResetPasswordPage(CrmPage):
 
     def reset_password(self, password: str, password_confirmation: str) -> None:
         """Enter the new password and its confirmation, then submit."""
-        self.type_text(ResetPasswordPageLocators.PASSWORD_FIELD, password, sensitive=True)
-        self.type_text(
-            ResetPasswordPageLocators.PASSWORD_CONFIRMATION_FIELD,
-            password_confirmation,
-            sensitive=True,
+        self.type_secret(ResetPasswordPageLocators.PASSWORD_FIELD, password)
+        self.type_secret(
+            ResetPasswordPageLocators.PASSWORD_CONFIRMATION_FIELD, password_confirmation
         )
         self.click(ResetPasswordPageLocators.RESET_BUTTON)
 

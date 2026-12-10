@@ -32,7 +32,7 @@ export interface BrowserSummary {
 
 export interface SpecSummary {
   file: string;
-  /** Tests of the file, counted once per browser. */
+  /** Tests of the file, counted once per project (browser). */
   tests: number;
   /** Time spent in the tests of the file, added up over the browsers. */
   seconds: number;
@@ -162,7 +162,7 @@ export function toMarkdown(summary: Summary): string {
     `| Environment | ${summary.environment} |`,
     `| Requirements verified | ${String(summary.requirementsVerified.length)} of ${String(summary.requirementsInCatalogue)} in the catalogue |`,
     '',
-    '| Browser | Tests | Passed | Flaky | Failed |',
+    '| Project (browser or API) | Tests | Passed | Flaky | Failed |',
     '| --- | --- | --- | --- | --- |',
     ...rows,
     '',

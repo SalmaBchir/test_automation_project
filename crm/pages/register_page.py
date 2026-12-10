@@ -24,10 +24,8 @@ class RegisterPage(CrmPage):
         self.type_text(RegisterPageLocators.LASTNAME_FIELD, lastname)
         self.type_text(RegisterPageLocators.FIRSTNAME_FIELD, firstname)
         self.type_text(RegisterPageLocators.EMAIL_FIELD, email)
-        self.type_text(RegisterPageLocators.PASSWORD_FIELD, password, sensitive=True)
-        self.type_text(
-            RegisterPageLocators.PASSWORD_CONFIRMATION_FIELD, password_confirmation, sensitive=True
-        )
+        self.type_secret(RegisterPageLocators.PASSWORD_FIELD, password)
+        self.type_secret(RegisterPageLocators.PASSWORD_CONFIRMATION_FIELD, password_confirmation)
         self.click(RegisterPageLocators.CONTINUE_BUTTON)
 
     def register_user(self, user: UserData) -> None:

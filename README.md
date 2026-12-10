@@ -8,9 +8,10 @@ Black-box test automation for a CRM web app (registration, login, password reset
 |---|---|---|
 | Selenium | **Python, Selenium, Pytest, Page Object Model, Cucumber (Gherkin in French)**, with security, accessibility, usability and robustness checks | this folder (`framework/`, `crm/`, `tests/`) |
 | Playwright | **TypeScript, Playwright Test, Page Object Model, fixtures**, Chromium + Firefox + WebKit, traces, QA indicators | [`playwright/`](playwright/README.md) |
-| API | **Python, requests, OpenAPI 3.1 contract, jsonschema**: every response is checked against the contract; authorization (BOLA), token expiry, throttling, password reset, mass assignment, response hardening | `tests/api/`, [docs/api/](docs/api/README.md) |
+| API | **Python, requests, OpenAPI 3.1 contract, jsonschema**: every response is checked against the contract; authorization (BOLA), token expiry, throttling, password reset, mass assignment, response hardening. **TypeScript, Playwright request context, Zod**: the consumer's expectations as strict schemas, run before any browser | `tests/api/`, `playwright/tests/api/`, [docs/api/](docs/api/README.md) |
+| API + UI | **Python, requests + Selenium** and **Playwright**: the API prepares and reads back the data, the browser acts; what must stay consistent between the website and the API | `tests/integration/`, `playwright/tests/system/hybrid/` |
 
-The two browser frameworks verify the same requirements, listed in one catalogue; the API tests verify their own (`REQ-API-01` to `09`) without a browser.
+The two browser frameworks verify the same requirements, listed in one catalogue; the API tests verify their own (`REQ-API-01` to `09`) without a browser, and the tests that use the API and the browser together verify `REQ-INT-01` to `03`.
 
 > The original application (RapidoCRM) is retired, so the suite runs against a bundled demo app (`demo_app/`) that mirrors its screens and rules. Set `BASE_URL` to test another environment. Approach and limits: [docs/test-strategy.md](docs/test-strategy.md).
 
@@ -26,10 +27,11 @@ pip install -r requirements-dev.txt
 
 pytest --demo-app -m smoke      # critical path
 pytest --demo-app -m api -n 4   # API suite (176 tests, no browser, about 20 s)
-pytest --demo-app -n 4          # browser suite (199 tests) and API suite, in parallel
+pytest --demo-app -m integration -n 4   # API + browser together (15 tests)
+pytest --demo-app -n 4          # everything: browser, API and integration suites, in parallel
 pytest --demo-app -m bdd        # Gherkin scenarios (also: security, a11y, usability, robustness)
 pytest tests/unit               # framework unit tests (no browser)
-python -m tools.defect_detection  # does the suite fail when the app is broken? (17 defects)
+python -m tools.defect_detection  # does the suite fail when the app is broken? (19 defects)
 python -m tools.export_openapi --check   # is docs/api/openapi.json up to date?
 ```
 
@@ -58,7 +60,7 @@ python -m tools.test_management --playwright   # ... with the Playwright results
 | Document | Content | Source |
 |---|---|---|
 | [test-plan.md](docs/test-management/test-plan.md) | Scope, approach, pass/fail and exit criteria, environment, roles, risks, defect management | by hand |
-| [requirements.toml](docs/test-management/requirements.toml) | 38 requirements with risk, acceptance criterion and the tests that verify them (pytest and Playwright) | by hand |
+| [requirements.toml](docs/test-management/requirements.toml) | 41 requirements with risk, acceptance criterion and the tests that verify them (pytest and Playwright) | by hand |
 | [requirements-traceability.xlsx](docs/test-management/requirements-traceability.xlsx) | Requirement ↔ test cases, both directions, coverage and gaps | generated |
 | [test-cases.xlsx](docs/test-management/test-cases.xlsx) | Test cases: preconditions, data, steps, expected, actual, result | generated |
 | [test-execution-report.md](docs/test-management/test-execution-report.md) | Results by requirement and priority, failures, known defects | generated |
@@ -76,6 +78,7 @@ The generated files in the repository are a snapshot of one run (commit and date
 | `tests/functional/`, `non_functional/`, `acceptance/`, `unit/` | Tests by ISTQB type (acceptance = Gherkin in French) |
 | `playwright/` | Second framework: Playwright + TypeScript, its own tests, component tests, scripts and [README](playwright/README.md) |
 | `tests/api/` | API tests (requests + OpenAPI contract), no browser |
+| `tests/integration/` | Tests that use the API and the browser together (Selenium) |
 | `demo_app/` | Flask app used as the system under test (screens and `/api/v1`), with switchable defects |
 | `tools/` | Defect-detection script, test-management document generator, OpenAPI exporter |
 | `docs/` | Test strategy, architecture, risk assessment, exploratory charters |
@@ -85,6 +88,6 @@ Dependencies only go one way (`tests` → `crm` → `framework`), enforced by a 
 
 ## Continuous integration
 
-Every push and pull request runs lint (`ruff`), types (`mypy --strict`), unit tests on Python 3.12 and 3.13 (coverage ≥ 80 %), security scans (`bandit`, `pip-audit`, CodeQL), the API suite (a job of its own, before any browser test), the E2E suite in headless Chrome and the defect-detection job. Weekday mornings add a flakiness check (3 random-order runs). Reports are uploaded as artifacts.
+Every push and pull request runs lint (`ruff`), types (`mypy --strict`), unit tests on Python 3.12 and 3.13 (coverage ≥ 80 %), security scans (`bandit`, `pip-audit`, CodeQL), the API suite (a job of its own, before any browser test), the E2E suite (which includes the API + browser tests) in headless Chrome and the defect-detection job. Weekday mornings add a flakiness check (3 random-order runs). Reports are uploaded as artifacts.
 
-The Playwright suite has its own pipeline (`playwright.yml`): TypeScript, ESLint and Prettier, component tests, smoke tests, then the whole suite in Chromium, Firefox and WebKit, a merged report with QA indicators, and a single gate job; the nightly workflow adds repeated runs for flakiness, the defect detection rate and `npm audit`. Details: [playwright/README.md](playwright/README.md#cicd).
+The Playwright suite has its own pipeline (`playwright.yml`): TypeScript, ESLint and Prettier, component tests, the API tests (no browser, a job of their own that runs first), smoke tests, then the whole suite in Chromium, Firefox and WebKit, a merged report with QA indicators, and a single gate job; the nightly workflow adds repeated runs for flakiness, the defect detection rate and `npm audit`. Details: [playwright/README.md](playwright/README.md#cicd).
