@@ -68,6 +68,7 @@ _EPICS = {
     "non_functional": "Non-functional",
     "acceptance": "Acceptance (BDD)",
     "api": "API",
+    "integration": "API + UI",
 }
 
 

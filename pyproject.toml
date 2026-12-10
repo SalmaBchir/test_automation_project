@@ -7,7 +7,7 @@ log_level = "INFO"
 requirements_file = "docs/test-management/requirements.toml"
 traceability_exclude = ["tests/unit/"]
 strict_traceability = true
-precondition_fixtures = ["registered_user", "registered_user_with_company", "opened_login_page", "browser_session", "api_user", "signed_in_api", "second_signed_in_api"]
+precondition_fixtures = ["registered_user", "registered_user_with_company", "opened_login_page", "browser_session", "api_user", "signed_in_api", "second_signed_in_api", "accounts", "new_account"]
 junit_family = "xunit2"
 junit_suite_name = "test_automation_project"
 timeout = 120  # a hung browser test fails instead of blocking the pipeline
@@ -27,6 +27,7 @@ markers = [
     "maintainability: how well the tests survive changes of the page (selector fallbacks)",
     "bdd: Gherkin scenarios (business-readable acceptance tests)",
     "api: tests of the JSON API through HTTP, without a browser",
+    "integration: tests that use the JSON API and the browser together (tests/integration)",
 ]
 
 [tool.ruff]
