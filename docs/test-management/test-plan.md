@@ -6,7 +6,7 @@ Project test plan, structured after ISO/IEC/IEEE 29119-3 (test documentation) an
 |---|---|
 | Test object | Web application *RapidoCRM*, reproduced by the bundled demo app (`demo_app/`) |
 | Owner | Salma Bchir (test manager, test analyst and test automation engineer) |
-| Test basis | [requirements.toml](requirements.toml): 38 requirements, each with a risk rating and acceptance criterion |
+| Test basis | [requirements.toml](requirements.toml): 41 requirements, each with a risk rating and acceptance criterion |
 | Related | [risk-assessment.md](../risk-assessment.md), [exploratory-charters.md](../exploratory-charters.md) |
 
 ## 1. Test items and scope
@@ -20,7 +20,8 @@ The original application is no longer reachable, so the requirements were recons
 | Subscription and onboarding | REQ-SUB-01, REQ-ONB-01 | High | System (UI), acceptance |
 | Password reset | REQ-PWD-01/02 | High | System (UI), acceptance |
 | Security (black-box) | REQ-SEC-01 to 06 | High | System (HTTP and UI) |
-| JSON API | REQ-API-01 to 09 | High (08: Medium) | System (HTTP, OpenAPI contract), unit for the contract checker |
+| JSON API | REQ-API-01 to 09 | High (08: Medium) | System (HTTP, OpenAPI contract) in Python and in TypeScript (Zod), unit for the contract checker |
+| Website and API together | REQ-INT-01 to 03 | High (02: Medium) | Integration (API + browser), in Python (Selenium) and in TypeScript (Playwright) |
 | Robustness | REQ-ROB-01 | High | System (property-based, fuzzing) |
 | Company registration | REQ-COM-01/02/03 | Medium | System (UI) |
 | Accessibility (automated) | REQ-A11Y-01 | Medium | System (axe-core) |
@@ -47,6 +48,8 @@ Priority is the product-risk level (likelihood × impact, 1-9) of [risk-assessme
 | Unit | The test framework itself: configuration, HTTP client, redaction, drivers, plugins, document generator | `pytest tests/unit`, coverage ≥ 80 % | every commit |
 | System | The application through the browser (Selenium) and through HTTP | `pytest --demo-app`, parallel, random order | every pull request, weekday mornings |
 | System (API) | The JSON API of the demo app without a browser: contract, authorization, tokens, throttling, password reset | `pytest --demo-app -m api`, own CI job that runs before the browser suite | every pull request, weekday mornings |
+| System (API, second framework) | The same API through Playwright's request context, with the consumer's expectations as strict Zod schemas | `npm run test:api` in `playwright/`, own CI job that runs before the browsers | every pull request, every night |
+| Integration (API + browser) | The two channels of the demo app together: the API prepares and reads back, the browser acts | `pytest --demo-app -m integration` (Selenium) and `tests/system/hybrid/` in `playwright/` | every pull request |
 | System (second framework) | The same application through the browser with Playwright + TypeScript, in three browser engines | `npm test` in `playwright/`, parallel | every pull request, every night |
 | Component (second framework) | The supporting code of the Playwright suite: configuration, test data, traceability, QA indicators | `npm run test:component:coverage` (Vitest), coverage thresholds 90 % lines, 85 % branches | every pull request |
 | Acceptance | Business rules in French (Gherkin) | `pytest -m bdd` | with the system run |

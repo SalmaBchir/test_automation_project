@@ -511,6 +511,9 @@ risk = 6
 source = "OpenAPI 3.1 contract of the demo API (docs/api/openapi.json); RFC 9457 problem details"
 acceptance = "The application serves a valid OpenAPI 3.1 document, every documented operation is routed, and every response has a documented status, the documented headers, the documented content type and a body that matches its schema."
 tests = ["tests/api/test_contract.py"]
+playwright = [
+    "playwright/tests/api/contract/contract.spec.ts",
+]
 gap = "Responses are checked as they are produced by the tests: a status or a field that no test provokes is not checked."
 
 [[requirement]]
@@ -522,6 +525,10 @@ risk = 6
 source = "Registration rules of the HTML form, applied to POST /accounts; OWASP API3 (mass assignment)"
 acceptance = "A valid registration answers 201 with the account and its location and never returns the password; missing, malformed, too short, mismatching, too long, duplicate and wrongly typed values are refused with the field named (422, 409); fields the client must not set are ignored."
 tests = ["tests/api/test_accounts.py"]
+playwright = [
+    "playwright/tests/api/registration/accounts.spec.ts",
+    "playwright/tests/api/security/access-control.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-API-03"
@@ -532,6 +539,9 @@ risk = 6
 source = "OAuth 2.0 bearer tokens (RFC 6750); OWASP API2 (broken authentication)"
 acceptance = "Valid credentials give a bearer token that opens the user's account; a wrong password and an unknown address are refused identically (401); signing out revokes only that token; a token is refused 15 minutes after it was issued."
 tests = ["tests/api/test_sessions.py"]
+playwright = [
+    "playwright/tests/api/authentication/sessions.spec.ts",
+]
 gap = "Tokens are opaque and kept in memory: there is no refresh token and no token introspection."
 
 [[requirement]]
@@ -543,6 +553,9 @@ risk = 6
 source = "OWASP API1 (broken object level authorization), API2, API5"
 acceptance = "Without a valid bearer token every secured operation answers 401 with a Bearer challenge; the session cookie of the website is not a credential; reading, deleting or changing another account, existing or invented, answers an identical 403 and changes nothing."
 tests = ["tests/api/test_authorization.py"]
+playwright = [
+    "playwright/tests/api/security/access-control.spec.ts",
+]
 gap = "There is no administrator role in the application, so function-level authorization (OWASP API5) has nothing to test."
 
 [[requirement]]
@@ -554,6 +567,9 @@ risk = 6
 source = "Onboarding rules of the HTML application, applied to /accounts/{id}/company and /subscription"
 acceptance = "A company is registered once per account and per address; an offer can only be chosen after the company; the trial is active at once and a paid offer returns the payment URL without subscribing; unknown or mistyped offers are refused (422); deleting an account removes its sessions and frees its addresses."
 tests = ["tests/api/test_onboarding.py"]
+playwright = [
+    "playwright/tests/api/subscription/onboarding.spec.ts",
+]
 gap = "Payment itself happens on the provider's page and is not tested."
 
 [[requirement]]
@@ -565,6 +581,9 @@ risk = 6
 source = "OWASP API2; OWASP Forgot Password Cheat Sheet; same business rules as the HTML reset"
 acceptance = "A request answers 202 identically for a known and an unknown address; the link works once, for one hour, and a refused new password does not use it up; the new password replaces the old one and signs out the sessions in progress."
 tests = ["tests/api/test_password_reset.py"]
+playwright = [
+    "playwright/tests/api/password-reset/password-reset.spec.ts",
+]
 gap = "Delivery of the e-mail through a real mail server is not tested (the demo outbox is read)."
 
 [[requirement]]
@@ -576,6 +595,9 @@ risk = 6
 source = "OWASP API4 (unrestricted resource consumption), credential stuffing and brute force"
 acceptance = "After five failed sign-ins for an address the next attempt answers 429 with Retry-After, even with the right password; the lock concerns one address, applies to unknown addresses too, is reset by a success and is released after a minute."
 tests = ["tests/api/test_rate_limit.py"]
+playwright = [
+    "playwright/tests/api/security/hardening.spec.ts",
+]
 gap = "Throttling is per address in memory: there is no per-IP limit and no global rate limit."
 
 [[requirement]]
@@ -587,6 +609,9 @@ risk = 4
 source = "OWASP API8 (security misconfiguration); robustness of input handling"
 acceptance = "A body that is not application/json (415), not valid JSON or not an object (400) or larger than 16 KiB (413) is refused as a problem document; unknown routes (404) and wrong methods (405 with Allow) too; random JSON, ids and tokens never cause a server error or leak a stack trace."
 tests = ["tests/api/test_robustness.py"]
+playwright = [
+    "playwright/tests/api/security/hardening.spec.ts",
+]
 
 [[requirement]]
 id = "REQ-API-09"
@@ -597,6 +622,9 @@ risk = 6
 source = "OWASP API3 (excessive data exposure) and API8; OWASP Secure Headers"
 acceptance = "Responses carry the protective headers; private responses are not cached; no response contains a password, a hash or the access token outside the sign-in answer; no CORS header opens the API to other sites; error answers reveal nothing about the server."
 tests = ["tests/api/test_response_hardening.py"]
+playwright = [
+    "playwright/tests/api/security/hardening.spec.ts",
+]
 
 # ---- The website and the API together ------------------------------------------------------------
 # The website and the JSON API of the demo app share one set of accounts. These requirements can only
@@ -617,6 +645,9 @@ tests = [
     "tests/integration/api_selenium/test_registration_flow.py::test_an_address_registered_through_the_api_is_refused_on_the_website",
     "tests/integration/api_selenium/test_registration_flow.py::test_an_address_freed_by_the_api_can_register_again_on_the_website",
 ]
+playwright = [
+    "playwright/tests/system/hybrid/api-and-ui.spec.ts",
+]
 gap = "Only the demo app's own channels are combined: no mobile client, no third-party identity provider."
 
 [[requirement]]
@@ -626,12 +657,15 @@ title = "What is entered on the website is stored and reported by the API exactl
 type = "functional"
 risk = 4
 source = "Data integrity between the presentation layer and the store"
-acceptance = "Names with accents, apostrophes, ampersands and markup, the company and the offer chosen on the website are returned unchanged by the API; company addresses are unique across both channels; the offer chosen through the API decides where the website sends the account at the next sign-in."
+acceptance = "Names with accents, apostrophes, ampersands and markup, the company and the offer chosen on the website are returned unchanged by the API; company addresses are unique across both channels; the offers listed on the website are those the API publishes; the offer chosen through the API decides where the website sends the account at the next sign-in."
 tests = [
     "tests/integration/api_selenium/test_registration_flow.py::test_names_typed_on_the_website_are_stored_exactly_as_typed",
     "tests/integration/api_selenium/test_registration_flow.py::test_a_company_registered_on_the_website_is_reported_by_the_api",
     "tests/integration/api_selenium/test_registration_flow.py::test_a_company_address_taken_on_the_website_is_refused_to_the_api",
     "tests/integration/api_selenium/test_subscription_flow.py",
+]
+playwright = [
+    "playwright/tests/system/hybrid/api-and-ui.spec.ts",
 ]
 gap = "Payment is not exercised: a paid offer is checked up to the redirect to the payment provider, which is not part of the system under test."
 
@@ -642,10 +676,13 @@ title = "A credential or a session revoked through one channel stops working thr
 type = "non-functional"
 risk = 6
 source = "OWASP ASVS 3.3 (session termination) and 2.5 (credential recovery); OWASP API2 (broken authentication)"
-acceptance = "After a password reset on the website, access tokens issued earlier are refused by the API and only the new password signs in; the cookie of a browser session is never accepted by the API; the browser session of a deleted account is not inherited by a new account registered with the same address."
+acceptance = "After a password reset on the website, access tokens issued earlier are refused by the API and only the new password signs in; the cookie of a browser session is never accepted by the API; a new account registered with the address of a deleted one does not inherit the browser session of the deleted account; signing out of one channel ends that channel's credential only, and neither revokes the other's."
 tests = [
     "tests/integration/api_selenium/test_login_flow.py::test_a_password_reset_on_the_website_signs_the_api_out",
     "tests/integration/api_selenium/test_login_flow.py::test_the_cookie_of_a_browser_session_does_not_open_the_api",
     "tests/integration/api_selenium/test_login_flow.py::test_a_new_account_does_not_inherit_the_browser_session_of_a_deleted_one",
+]
+playwright = [
+    "playwright/tests/system/hybrid/api-and-ui.spec.ts",
 ]
 gap = "A password change from inside a signed-in session does not exist in the demo app, so it is not tested."

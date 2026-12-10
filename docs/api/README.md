@@ -51,9 +51,23 @@ A real deployment would not have them; the tests that need `/_dev/age` are skipp
 
 **The contract is checked on every response**, not only in `test_contract.py`: the API client validates the status, the documented headers, the content type and the body (JSON Schema 2020-12, with `additionalProperties: false`) of each answer it receives, so a leaked field fails the test that provoked it.
 
+## The API and the website together
+
+The website and the API share one set of accounts, so some rules can only be verified by tests that use both. `pytest --demo-app -m integration` runs 14 tests (15 cases) in `tests/integration/api_selenium/`: the API creates and deletes the accounts and reads back what the screens did to them; Selenium does what only a browser can.
+
+| File | What it verifies | Requirement |
+|---|---|---|
+| `test_login_flow.py` | an account created through the API signs in on the website and a deleted one does not; a real browser cookie does not open the API; a password reset on the website signs the API out; a new account does not inherit the browser session of a deleted one | REQ-INT-01, REQ-INT-03 |
+| `test_registration_flow.py` | what is typed on the website is stored and reported as typed (accents, apostrophes, markup); an address taken through one channel is refused by the other without changing the first account; a freed address can register again | REQ-INT-01, REQ-INT-02 |
+| `test_subscription_flow.py` | the trial chosen on the website is recorded for the API; the offer chosen through the API decides where the website sends the account; a paid offer leaves the account unsubscribed | REQ-INT-02 |
+
+Writing these tests found a real inconsistency: a password reset on the website signed nobody out of the API, whereas a reset through the API did. The website now revokes the API tokens too, and the old behaviour is kept as an injectable defect (`web-reset-keeps-api-tokens`) so that the tests prove they would catch it. Paid offers are not driven to the end through Selenium: they would leave the demo app for the payment provider.
+
+Playwright adds three tests of its own (`playwright/tests/system/hybrid/`): a journey that crosses the two channels several times, the offers on the website against the offers the API publishes, and the independence of the two sign-outs. See the [Playwright README](../../playwright/README.md#three-layers-three-questions) for how the three layers divide the work.
+
 ### Defects the suite must catch
 
-Eight deliberate defects can be switched on (`DEMO_APP_DEFECTS=<id>`), next to the nine of the screens: `api-mass-assignment`, `api-password-hash-exposed`, `api-no-login-throttle`, `api-reset-user-enumeration`, `api-accepts-any-content-type`, `api-cookie-authentication`, `api-bola`, `api-tokens-never-expire`. `python -m tools.defect_detection` runs the matching tests against each one (17 of 17 detected), and a unit test proves each defect is really present only when enabled.
+Ten deliberate defects can be switched on (`DEMO_APP_DEFECTS=<id>`), next to the nine of the screens. Eight are in the API: `api-mass-assignment`, `api-password-hash-exposed`, `api-no-login-throttle`, `api-reset-user-enumeration`, `api-accepts-any-content-type`, `api-cookie-authentication`, `api-bola`, `api-tokens-never-expire`. Two are between the channels: `web-reset-keeps-api-tokens`, `api-delete-keeps-web-session`. `python -m tools.defect_detection` runs the matching tests against each one (19 of 19 detected), and a unit test proves each defect is really present only when enabled. The Playwright suite catches the eight API defects as well (see its README).
 
 ## What is not covered
 

@@ -9,6 +9,7 @@ Short, ISTQB-style description of what is tested, how test cases are designed, a
 | Account creation (user, then company), login, forgot/reset password, subscription offer selection | Payment on the provider's page (only the redirect is checked) |
 | Field validation, error messages, redirects, access control of protected pages | Performance and load; cross-browser is covered by the Playwright suite only (this suite runs on Chrome) |
 | The JSON API of the demo app (`/api/v1`): contract, registration, sign-in with bearer tokens, onboarding, password reset, authorization, throttling | Functions reserved to an administrator (the demo app has no such role); fuzzing beyond the schema-aware checks of the suite |
+| The website and the API together: accounts, credentials and sessions that must stay consistent between the two channels | A real payment (the paid-offer journey stops at the provider's URL) |
 | Black-box security checks: headers, cookies, CSRF, injection, access control, session handling | Penetration testing, authenticated scanning, infrastructure |
 | Accessibility (WCAG 2.x A/AA, automated), keyboard use, responsive layout, browser console | Manual accessibility review with assistive technology |
 | Secrets handling inside the test framework itself | |
@@ -35,8 +36,20 @@ The tests only use what a user or an attacker can see (pages, HTTP responses, co
 | Usability | Keyboard-only navigation, no horizontal scroll on small screens, no JavaScript errors in the console |
 | Contract testing | `tests/api/`: every response of the API (status, headers, content type, body) is checked against the OpenAPI document, so a leaked field or a changed type fails the test that triggered it |
 | Authorization (OWASP API Top 10) | `tests/api/test_authorization.py`: broken object-level authorization (BOLA), missing or malformed credentials, a browser cookie that must not open the API, mass assignment, excessive data exposure |
+| Integration of the two channels | `tests/integration/api_selenium/` (Python) and `playwright/tests/system/hybrid/` (TypeScript): the API creates and deletes the data and reads back what the screens did to it; the browser does what only a browser can. They found a real inconsistency: a password reset on the website left the API tokens valid (fixed, and kept as an injectable defect) |
+| Consumer contract | `playwright/tests/api/`: the expectations of a client written as strict Zod schemas, compared with the OpenAPI document by `contract.spec.ts` |
 | Time-dependent behaviour | Token and reset-link expiry, login lockout: the demo app's `/_dev/age` hook moves one timestamp into the past instead of waiting 15 minutes |
 | Exploratory | Time-boxed charters in [exploratory-charters.md](exploratory-charters.md) |
+
+### Three layers on the API, three questions
+
+The same JSON API is tested from three places. They are kept apart on purpose: a scenario automated three times would triple the maintenance and prove nothing more.
+
+| Layer | Folder | Question it answers |
+|---|---|---|
+| Python, requests | `tests/api/` (82 test functions, 176 cases) | Does every response keep the contract, including at the boundaries, under fuzzing, at expiry and under lockout? |
+| Python, requests + Selenium | `tests/integration/api_selenium/` (14 tests) | Do the website and the API serve the same accounts, and does a credential revoked through one channel stop working through the other? |
+| TypeScript, Playwright | `playwright/tests/api/` (57 tests, no browser) and `playwright/tests/system/hybrid/` (3 tests) | Does the API give a client what the client relies on (strict Zod schemas), before any browser starts in CI, and does a journey that crosses the two channels hold? |
 
 ### Business-readable scenarios (Cucumber / Gherkin)
 
@@ -59,6 +72,8 @@ Every test is linked to a requirement. The links are not maintained in a table b
 | Subscription and onboarding | 2 | High |
 | Password reset | 2 | High |
 | Security (black-box) | 6 | High |
+| API (contract, authentication, authorization, onboarding, reset, throttling, robustness, hardening) | 9 | High |
+| API + UI (accounts, data and sessions shared by the two channels) | 3 | High |
 | Robustness | 1 | High |
 | Company registration | 3 | Medium |
 | Accessibility (automated) | 1 | Medium |
@@ -123,8 +138,10 @@ A green suite proves little if it would stay green on a broken application. `pyt
 | `api-cookie-authentication` | the website's session cookie authenticates API requests | `test_authorization.py::test_the_session_cookie_of_the_website_does_not_open_the_api` |
 | `api-bola` | any signed-in user can read or change any account | `test_authorization.py::test_a_user_cannot_read_another_users_account` |
 | `api-tokens-never-expire` | access tokens and reset links never expire | `test_sessions.py::test_a_token_expires_after_fifteen_minutes` |
+| `web-reset-keeps-api-tokens` | a password reset on the website leaves earlier API tokens valid | `test_login_flow.py::test_a_password_reset_on_the_website_signs_the_api_out` |
+| `api-delete-keeps-web-session` | an account deleted through the API keeps its browser session | `test_login_flow.py::test_a_new_account_does_not_inherit_the_browser_session_of_a_deleted_one` |
 
-Result of the last local run: 17 of 17 defects detected.
+Result of the last local run: 19 of 19 defects detected by the Python suites. The Playwright suite maps 17 of them (the nine of the screens and the eight of the API) and catches all 17; the two defects between the channels need both channels driven by a real browser and stay with the Python integration tests (see [playwright/README.md](../playwright/README.md#does-the-suite-catch-defects)).
 
 ## 10. Alignment with Selenium's recommendations
 
