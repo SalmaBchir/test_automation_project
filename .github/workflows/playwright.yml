@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-playwright
@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-playwright
@@ -80,7 +80,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-playwright
@@ -98,7 +98,7 @@ jobs:
       matrix:
         browser: ${{ fromJSON(inputs.project != '' && inputs.project != 'all' && format('["{0}"]', inputs.project) || '["chromium","firefox","webkit"]') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-playwright
@@ -114,7 +114,7 @@ jobs:
           npx playwright test "${options[@]}"
       - name: Keep the blob report (merged below)
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blob-report-${{ matrix.browser }}
           path: playwright/blob-report
@@ -122,7 +122,7 @@ jobs:
           if-no-files-found: ignore
       - name: Keep the evidence of failures (traces, screenshots, videos)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: failure-evidence-${{ matrix.browser }}
           path: playwright/test-results
@@ -136,11 +136,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-playwright
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: blob-report-*
           path: playwright/blob-artifacts
@@ -154,7 +154,7 @@ jobs:
       - name: QA indicators (pass rate, flaky tests, duration, browsers, requirements)
         run: npm run qa-summary
       - name: Keep the reports (HTML report, JUnit XML, JSON results)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-reports
           path: |
