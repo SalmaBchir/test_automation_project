@@ -67,14 +67,14 @@ PROFILES = (
     Profile("smoke-baseline", "smoke", 1, 0, 20, 3, 1),
     Profile("smoke-load", "smoke", 5, 5, 25, 7, 1),
     Profile("baseline", "baseline", 1, 0, 120, 10, 3),
-    Profile("load-5", "load", 5, 10, 90, 15, 3),
     Profile("load-10", "load", 10, 10, 90, 15, 3),
-    Profile("load-20", "load", 20, 10, 90, 15, 3),
-    Profile("stress-25", "stress", 25, 15, 60, 20, 1),
-    Profile("stress-50", "stress", 50, 15, 60, 20, 1),
+    Profile("load-25", "load", 25, 10, 90, 15, 3),
+    Profile("load-50", "load", 50, 10, 90, 15, 3),
     Profile("stress-100", "stress", 100, 15, 60, 20, 1),
     Profile("stress-150", "stress", 150, 15, 60, 20, 1),
     Profile("stress-200", "stress", 200, 15, 60, 20, 1),
+    Profile("stress-250", "stress", 250, 15, 60, 20, 1),
+    Profile("stress-300", "stress", 300, 15, 60, 20, 1),
 )
 
 

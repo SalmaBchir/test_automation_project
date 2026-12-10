@@ -339,7 +339,8 @@ def _output(command: list[str]) -> str:
 
 def _jmeter_version(jmeter: Path) -> str:
     banner = _output([str(jmeter), "--version"])
-    match = re.search(r"^\s*(\d+\.\d+(?:\.\d+)?)\s*$", banner, re.MULTILINE)
+    # the banner is a drawing whose last line ends with the version number
+    match = re.search(r"(\d+\.\d+\.\d+)\s*$", banner.split("Copyright")[0], re.MULTILINE)
     return match.group(1) if match else "unknown"
 
 

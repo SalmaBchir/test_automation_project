@@ -4,7 +4,9 @@ name: Performance (JMeter)
 # under Gunicorn on the same runner. See docs/performance/.
 #  - a push that touches the campaign runs a quick check (smoke profiles, about 3 minutes): the
 #    plan still runs and the application answers without error;
-#  - "Run workflow" runs the whole campaign (baseline, load, stress) or the profiles you choose.
+#  - "Run workflow" runs the whole campaign (baseline, load, stress) or the profiles you choose;
+#  - a push to a branch whose name starts with "perf-run" runs the whole campaign too (it is how a
+#    full run is started from a branch that is not merged yet).
 on:
   push:
     paths:
@@ -31,7 +33,9 @@ concurrency:
 env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   JMETER_VERSION: "5.6.3"
-  PROFILES: ${{ inputs.profiles || 'smoke' }}
+  # SHA-512 of apache-jmeter-5.6.3.tgz, checked against the file published by Apache
+  JMETER_SHA512: 5978a1a35edb5a7d428e270564ff49d2b1b257a65e17a759d259a9283fc17093e522fe46f474a043864aea6910683486340706d745fcdf3db1505fd71e689083
+  PROFILES: ${{ inputs.profiles || (startsWith(github.ref_name, 'perf-run') && 'all' || 'smoke') }}
   REPETITIONS: ${{ inputs.repetitions }}
 
 jobs:
@@ -72,6 +76,7 @@ jobs:
           curl -fsSL --retry 3 --max-time 60 -o KEYS https://downloads.apache.org/jmeter/KEYS
           ls -l "${archive}"*
           sha512sum "${archive}" | tee computed.sha512
+          [ "$(cut -d' ' -f1 computed.sha512)" = "${JMETER_SHA512}" ]
           [ "$(cut -d' ' -f1 computed.sha512)" = "$(cut -d' ' -f1 "${archive}.sha512")" ]
           gpg --batch --import KEYS
           gpg --batch --verify "${archive}.asc" "${archive}"

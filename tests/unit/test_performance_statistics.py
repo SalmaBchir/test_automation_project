@@ -17,7 +17,7 @@ from urllib.parse import unquote
 import pytest
 
 from tools.performance import __main__ as cli
-from tools.performance import jtl, probe, profiles, report
+from tools.performance import campaign, jtl, probe, profiles, report
 
 HEADER = (
     "timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,"
@@ -265,3 +265,14 @@ def test_a_file_travels_through_the_annotations_unchanged(
     assert all("\n" not in command and "\r" not in command for command in commands)
     rebuilt = "".join(unquote(command.split("::", 2)[2]) for command in commands)
     assert rebuilt.encode("utf-8") == text.encode("utf-8").replace(b"\r\n", b"\n")
+
+
+def test_the_version_of_jmeter_is_read_from_its_banner(tmp_path: Path) -> None:
+    script = tmp_path / "jmeter"
+    script.write_text(
+        "#!/bin/sh\necho 'a drawing | | 5.6.3'\n"
+        "echo 'Copyright (c) 1999-2024 The Apache Software Foundation'\n",
+        encoding="utf-8",
+    )
+    script.chmod(0o755)
+    assert campaign._jmeter_version(script) == "5.6.3"  # the one parsing rule
