@@ -49,11 +49,11 @@ Ramp-up is the time JMeter takes to start all virtual users. The *left out at th
 | load-10 | load | 10 | 10 | 90 | 15 | 3 |
 | load-25 | load | 25 | 10 | 90 | 15 | 3 |
 | load-50 | load | 50 | 10 | 90 | 15 | 3 |
-| stress-100 | stress | 100 | 15 | 60 | 20 | 1 |
-| stress-150 | stress | 150 | 15 | 60 | 20 | 1 |
-| stress-200 | stress | 200 | 15 | 60 | 20 | 1 |
-| stress-250 | stress | 250 | 15 | 60 | 20 | 1 |
-| stress-300 | stress | 300 | 15 | 60 | 20 | 1 |
+| stress-100 | stress | 100 | 15 | 60 | 20 | 2 |
+| stress-125 | stress | 125 | 15 | 60 | 20 | 2 |
+| stress-150 | stress | 150 | 15 | 60 | 20 | 2 |
+| stress-200 | stress | 200 | 15 | 60 | 20 | 2 |
+| stress-300 | stress | 300 | 15 | 60 | 20 | 2 |
 
 The smoke profiles are a quick check that the plan and the application still work together (they run on every change to the campaign); their figures are not results.
 

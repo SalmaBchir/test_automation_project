@@ -10,7 +10,7 @@ Three ways, from the simplest. None of them needs anything installed to get the 
    * `baseline`, `load` or `stress`: one family of profiles;
    * `all`: the whole campaign, about 35 minutes;
    * or names separated by commas, for example `load-10,stress-100`.
-3. Leave **Repetitions** empty to follow the test plan (3 for baseline and load, 1 for stress).
+3. Leave **Repetitions** empty to follow the test plan (3 for baseline and load, 2 for stress).
 4. When the run is green, open it: the tables of the results are shown on the **Summary** page. The raw samples and JMeter's HTML dashboards are in **Artifacts** (`jmeter-results`, kept 30 days): unzip, then open `raw/<profile>/rep-1/html-report/index.html`.
 
 A push that touches the campaign (`performance/`, `tools/performance/`, `demo_app/` or the workflow) runs the `smoke` profiles by itself. A push to a branch named `perf-run-<anything>` runs everything, which is how a full run is started before the work is merged.
