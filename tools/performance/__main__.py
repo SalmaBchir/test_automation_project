@@ -3,36 +3,103 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import gzip
+import hashlib
+import io
+import json
+import re
+import subprocess  # nosec B404 - runs the GitHub CLI
 import sys
+import tarfile
 from pathlib import Path
 
 from tools.performance import campaign, profiles, report, seed
 
 DEFAULT_RESULTS = profiles.REPO_ROOT / "performance" / "results"
-ANNOTATION_LIMIT = 60_000  # GitHub shows at most 64 KB per annotation
+# GitHub cuts the message of an annotation at 4 096 characters and shows ten notices per step.
+ANNOTATION_LIMIT = 3_000
+MAX_ANNOTATIONS = 9
+PAYLOAD = "results.tar.gz.b64"
+_TITLE = re.compile(r"^" + re.escape(PAYLOAD) + r" \[(\d+)/(\d+)\] sha256 ([0-9a-f]{64})$")
 
 
-def _escape(text: str, *, as_property: bool = False) -> str:
-    escaped = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-    return escaped.replace(":", "%3A").replace(",", "%2C") if as_property else escaped
+def _escape(text: str) -> str:
+    return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
 
-def workflow_annotations(path: Path, name: str) -> list[str]:
-    """The workflow commands that carry a file, in order, cut in parts when it is long.
+def pack(paths: list[Path]) -> bytes:
+    """The files in one compressed archive (the same files always give the same bytes)."""
+    buffer = io.BytesIO()
+    with (
+        gzip.GzipFile(fileobj=buffer, mode="wb", mtime=0) as compressed,
+        tarfile.open(fileobj=compressed, mode="w") as archive,
+    ):
+        for path in sorted(paths):
+            info = tarfile.TarInfo(path.name)
+            data = path.read_bytes()
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
+    return buffer.getvalue()
 
-    A job can show its files in the annotations of its check: that is how the results of a run
-    reach a person who cannot download the artifacts of the workflow.
+
+def workflow_annotations(payload: bytes) -> list[str]:
+    """The workflow commands that carry ``payload`` out of a run, in order.
+
+    A job shows what it prints as annotations of its check, which can be read without downloading
+    the artifacts of the run. The archive is sent as text in parts; each title holds the part
+    number and the SHA-256 of the whole, so that :func:`unpack` can tell a complete copy.
     """
-    chunks: list[str] = [""]
-    for line in path.read_text(encoding="utf-8").splitlines(keepends=True):
-        if len(chunks[-1]) + len(line) > ANNOTATION_LIMIT:
-            chunks.append("")
-        chunks[-1] += line
-    count = len(chunks)
+    text = base64.b64encode(payload).decode("ascii")
+    chunks = [text[i : i + ANNOTATION_LIMIT] for i in range(0, len(text), ANNOTATION_LIMIT)]
+    if len(chunks) > MAX_ANNOTATIONS:
+        raise SystemExit(f"the results need {len(chunks)} annotations, at most {MAX_ANNOTATIONS}")
+    digest = hashlib.sha256(payload).hexdigest()
     return [
-        f"::notice title={_escape(f'{name} [{i}/{count}]', as_property=True)}::{_escape(chunk)}"
+        f"::notice title={PAYLOAD} [{i}/{len(chunks)}] sha256 {digest}::{_escape(chunk)}"
         for i, chunk in enumerate(chunks, start=1)
     ]
+
+
+def unpack(annotations: list[dict[str, str]], output: Path) -> list[str]:
+    """Rebuild the files from the annotations of a run, after checking the SHA-256 of the whole."""
+    parts: dict[int, str] = {}
+    expected: tuple[int, str] | None = None
+    for annotation in annotations:
+        match = _TITLE.match(annotation["title"])
+        if match:
+            expected = (int(match.group(2)), match.group(3))
+            parts[int(match.group(1))] = annotation["message"]
+    if expected is None:
+        raise SystemExit("no results in these annotations")
+    count, digest = expected
+    if sorted(parts) != list(range(1, count + 1)):
+        raise SystemExit(f"incomplete results: parts {sorted(parts)} of {count}")
+    payload = base64.b64decode("".join(parts[i] for i in range(1, count + 1)))
+    if hashlib.sha256(payload).hexdigest() != digest:
+        raise SystemExit("the checksum of the results does not match")
+    output.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as archive:
+        archive.extractall(output, filter="data")
+        return sorted(archive.getnames())
+
+
+def _fetch(repository: str, job: str, output: Path) -> list[str]:
+    """Read the annotations of a job with the GitHub CLI and rebuild the files."""
+    shown = subprocess.run(  # noqa: S603  # nosec B603 - fixed command, arguments are not shell-parsed
+        [  # noqa: S607  # nosec B607 - gh is the GitHub CLI
+            "gh",
+            "api",
+            f"repos/{repository}/check-runs/{job}/annotations",
+            "--paginate",
+            "--jq",
+            ".[] | {title, message}",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    return unpack([json.loads(line) for line in shown.splitlines() if line.strip()], output)
 
 
 def main() -> int:
@@ -61,6 +128,11 @@ def main() -> int:
     publish = commands.add_parser("publish", help="print files as workflow annotations")
     publish.add_argument("files", nargs="+", type=Path)
 
+    fetch = commands.add_parser("fetch", help="get the files published by a run from its job")
+    fetch.add_argument("--job", required=True, help="id of the job (the number in its URL)")
+    fetch.add_argument("--repository", default="SalmaBchir/test_automation_project")
+    fetch.add_argument("--output", type=Path, default=DEFAULT_RESULTS)
+
     args = parser.parse_args()
     if args.command == "users":
         text = seed.render_csv(seed.generate_users())
@@ -81,10 +153,12 @@ def main() -> int:
             args.output.write_text(text, encoding="utf-8")
         else:
             sys.stdout.write(text)
+    elif args.command == "publish":
+        for command in workflow_annotations(pack(args.files)):
+            print(command)
     else:
-        for path in args.files:
-            for command in workflow_annotations(path, path.name):
-                print(command)
+        for name in _fetch(args.repository, args.job, args.output):
+            print(f"Wrote {args.output / name}")
     return 0
 
 

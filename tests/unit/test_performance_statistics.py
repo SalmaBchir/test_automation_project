@@ -252,19 +252,65 @@ def test_the_probe_sees_a_busy_process() -> None:
     assert max(s.server_memory_mb for s in samples) > 0
 
 
-def test_a_file_travels_through_the_annotations_unchanged(
+def _annotations(commands: list[str]) -> list[dict[str, str]]:
+    """What the GitHub API shows of workflow commands: the title and the unescaped message."""
+    shown = []
+    for command in commands:
+        head, message = command.removeprefix("::notice title=").split("::", 1)
+        shown.append({"title": head, "message": unquote(message)})
+    return shown
+
+
+def test_results_travel_through_the_annotations_unchanged(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    text = 'profile,label\nbaseline,100% of "a, b": ok\r\nstress,é\n' * 40
-    path = tmp_path / "runs.csv"
-    path.write_bytes(text.encode("utf-8"))
-    monkeypatch.setattr(cli, "ANNOTATION_LIMIT", 500)
-    commands = cli.workflow_annotations(path, "runs.csv")
+    rows = "".join(f"row{i},{i * 7919 % 1009},100% of é\n" for i in range(600))
+    files = {"runs.csv": "profile,label\n" + rows, "campaign.json": '{"a": 1}\n'}
+    for name, content in files.items():
+        (tmp_path / name).write_text(content, encoding="utf-8")
+    monkeypatch.setattr(cli, "ANNOTATION_LIMIT", 400)
+    monkeypatch.setattr(cli, "MAX_ANNOTATIONS", 1000)
+    commands = cli.workflow_annotations(cli.pack([tmp_path / n for n in files]))
     assert len(commands) > 1
-    assert commands[0].startswith("::notice title=runs.csv [1/")
-    assert all("\n" not in command and "\r" not in command for command in commands)
-    rebuilt = "".join(unquote(command.split("::", 2)[2]) for command in commands)
-    assert rebuilt.encode("utf-8") == text.encode("utf-8").replace(b"\r\n", b"\n")
+    assert all("\n" not in command for command in commands)
+    shown = _annotations(commands)
+    assert all(len(a["message"]) <= 400 for a in shown)
+    written = cli.unpack(list(reversed(shown)), tmp_path / "out")  # the order of arrival is free
+    assert written == sorted(files)
+    for name, content in files.items():
+        assert (tmp_path / "out" / name).read_text(encoding="utf-8") == content
+
+
+def test_incomplete_or_altered_results_are_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rows = "".join(f"{i},{i * 7919 % 1009}\n" for i in range(600))
+    (tmp_path / "runs.csv").write_text("a,b\n" + rows, encoding="utf-8")
+    monkeypatch.setattr(cli, "ANNOTATION_LIMIT", 100)
+    monkeypatch.setattr(cli, "MAX_ANNOTATIONS", 1000)
+    shown = _annotations(cli.workflow_annotations(cli.pack([tmp_path / "runs.csv"])))
+    with pytest.raises(SystemExit, match="incomplete"):
+        cli.unpack(shown[:-1], tmp_path / "out")
+    shown[0] = {**shown[0], "message": "A" + shown[0]["message"][1:]}
+    with pytest.raises(SystemExit, match="checksum"):
+        cli.unpack(shown, tmp_path / "out")
+    with pytest.raises(SystemExit, match="no results"):
+        cli.unpack([], tmp_path / "out")
+
+
+def test_too_many_annotations_are_an_error_not_a_silent_cut(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "runs.csv").write_text("x" * 5000, encoding="utf-8")
+    monkeypatch.setattr(cli, "ANNOTATION_LIMIT", 5)
+    with pytest.raises(SystemExit, match="annotations"):
+        cli.workflow_annotations(cli.pack([tmp_path / "runs.csv"]))
+
+
+@pytest.mark.skipif(not probe.available(), reason="needs /proc (Linux)")
+def test_a_process_that_ends_does_not_make_the_cpu_figure_fall() -> None:
+    assert probe._ticks_used({1: 100, 2: 50}, {1: 130}) == 30
+    assert probe._ticks_used({}, {7: 4}) == 4  # a process that started in between
 
 
 def test_the_version_of_jmeter_is_read_from_its_banner(tmp_path: Path) -> None:

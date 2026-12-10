@@ -61,8 +61,22 @@ def process_tree(root: int) -> list[int]:
     return tree
 
 
-def _tree_ticks(root: int) -> int:
-    return sum(found[1] for pid in process_tree(root) if (found := _stat_fields(pid)) is not None)
+def _ticks_by_process(root: int) -> dict[int, int]:
+    """CPU ticks used so far by each process of the tree of ``root``."""
+    ticks = {}
+    for pid in process_tree(root):
+        found = _stat_fields(pid)
+        if found is not None:
+            ticks[pid] = found[1]
+    return ticks
+
+
+def _ticks_used(before: dict[int, int], after: dict[int, int]) -> int:
+    """CPU ticks used between two readings.
+
+    Counted process by process: a process that ended in between must not make the total fall.
+    """
+    return sum(max(0, ticks - before.get(pid, 0)) for pid, ticks in after.items())
 
 
 def _tree_memory_mb(root: int) -> float:
@@ -115,29 +129,25 @@ class ResourceProbe:
             elapsed = current[0] - previous[0]
             if elapsed > 0:
                 idle, total = current[3] - previous[3], current[4] - previous[4]
+                server_ticks = _ticks_used(previous[1], current[1])
+                jmeter_ticks = _ticks_used(previous[2], current[2])
                 self.samples.append(
                     ResourceSample(
                         at=current[0],
-                        server_cpu_percent=100.0
-                        * (current[1] - previous[1])
-                        / _TICKS_PER_S
-                        / elapsed,
-                        jmeter_cpu_percent=100.0
-                        * (current[2] - previous[2])
-                        / _TICKS_PER_S
-                        / elapsed,
+                        server_cpu_percent=100.0 * server_ticks / _TICKS_PER_S / elapsed,
+                        jmeter_cpu_percent=100.0 * jmeter_ticks / _TICKS_PER_S / elapsed,
                         machine_cpu_percent=100.0 * (1 - idle / total) if total else 0.0,
                         server_memory_mb=_tree_memory_mb(self._server_pid),
                     )
                 )
             previous = current
 
-    def _read(self) -> tuple[float, int, int, int, int]:
+    def _read(self) -> tuple[float, dict[int, int], dict[int, int], int, int]:
         idle, total = _machine_ticks()
         return (
             time.time(),
-            _tree_ticks(self._server_pid),
-            _tree_ticks(self._jmeter_pid),
+            _ticks_by_process(self._server_pid),
+            _ticks_by_process(self._jmeter_pid),
             idle,
             total,
         )
