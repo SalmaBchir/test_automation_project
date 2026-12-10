@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from demo_app import DEFECTS
+from demo_app import ALL_DEFECTS
 from tools.defect_detection import (
     DETECTORS,
     FAILED_LINE,
@@ -17,7 +17,7 @@ from tools.defect_detection import (
 
 
 def test_every_defect_has_detectors() -> None:
-    assert set(DETECTORS) == set(DEFECTS)
+    assert set(DETECTORS) == set(ALL_DEFECTS)
 
 
 def test_detectors_point_at_existing_tests() -> None:
@@ -57,6 +57,22 @@ def test_a_failure_line_without_a_message_is_still_found() -> None:
     assert match.groups() == ("tests/a.py::test_b", None)
 
 
+def test_a_test_id_with_spaces_is_found_whole() -> None:
+    line = "FAILED tests/a.py::test_b[text-POST /accounts] - assert 422 == 415"
+
+    match = FAILED_LINE.search(line)
+
+    assert match is not None
+    assert match.groups() == ("tests/a.py::test_b[text-POST /accounts]", "assert 422 == 415")
+
+
+def test_an_error_while_a_fixture_prepares_the_data_counts_as_a_detection() -> None:
+    match = FAILED_LINE.search("ERROR tests/a.py::test_b - AssertionError: schema mismatch")
+
+    assert match is not None
+    assert match.groups() == ("tests/a.py::test_b", "AssertionError: schema mismatch")
+
+
 def test_the_outcomes_are_written_as_evidence_for_the_defect_reports() -> None:
     written = json.loads(
         to_json(
@@ -67,7 +83,7 @@ def test_the_outcomes_are_written_as_evidence_for_the_defect_reports() -> None:
     assert written == [
         {
             "defect": "no-csrf-check",
-            "description": DEFECTS["no-csrf-check"],
+            "description": ALL_DEFECTS["no-csrf-check"],
             "detected": True,
             "first_failure": "tests/a.py::t",
             "message": "boom",

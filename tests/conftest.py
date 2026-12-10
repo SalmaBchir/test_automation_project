@@ -36,6 +36,8 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
             item.add_marker(pytest.mark.e2e)
         if "acceptance" in item.path.parts:
             item.add_marker(pytest.mark.bdd)
+        if "api" in item.path.parts:
+            item.add_marker(pytest.mark.api)
 
 
 @pytest.fixture(scope="session")

@@ -12,6 +12,7 @@ ISTQB (CTFL 4.0) prioritises testing by **product risk**: the likelihood that so
 | Company registration | Wrong or duplicate company data | 2 | 2 | 4 | `register_company` | every run |
 | Accessibility | Part of the users cannot use the forms | 2 | 2 | 4 | `accessibility` | every run |
 | Compatibility | A browser other than Chrome shows or handles the pages differently | 2 | 2 | 4 | `playwright/` (Chromium, Firefox, WebKit) | every run |
+| JSON API | Another user's data readable (BOLA), brute force, secrets or stack traces in answers, contract drift | 2 | 3 | 6 | `tests/api` (requests, OpenAPI contract) | every run |
 | Wording and layout | Wrong labels, broken small screens, console errors | 2 | 1 | 2 | `ui`, `usability` | every run |
 
 How the level drives the work:

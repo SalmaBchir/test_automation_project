@@ -45,6 +45,8 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
+      - name: The committed OpenAPI document matches the application
+        run: python -m tools.export_openapi --check
 
   unit:
     name: Unit tests (Python ${{ matrix.python }})
@@ -82,9 +84,34 @@ jobs:
       - name: Known vulnerabilities in dependencies (pip-audit)
         run: pip-audit -r requirements-dev.txt
 
+  api:
+    name: API tests (no browser)
+    needs: [quality, unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Run the API suite (requests, OpenAPI contract), before any browser test
+        run: pytest --demo-app -n 4 -m api
+      - name: Upload the API test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-reports
+          path: reports/junit.xml
+          retention-days: 14
+
   e2e:
     name: E2E (Chrome)
-    needs: [quality, unit]
+    needs: [quality, unit, api]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

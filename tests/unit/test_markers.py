@@ -27,6 +27,7 @@ def _marks(path: str) -> set[str]:
         ("tests/functional/login/test_login_valid.py", {"e2e"}),
         ("tests/non_functional/security/test_injection.py", {"e2e"}),
         ("tests/acceptance/test_connexion.py", {"e2e", "bdd"}),
+        ("tests/api/test_accounts.py", {"e2e", "api"}),
         ("tests/unit/test_config.py", set()),
     ],
 )
