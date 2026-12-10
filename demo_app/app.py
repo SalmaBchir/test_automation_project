@@ -278,6 +278,8 @@ def create_app(secret_key: str | None = None, defects: frozenset[str] = frozense
                 message = MSG_PASSWORD_MISMATCH
             else:
                 store.accounts[address].password_hash = generate_password_hash(password)
+                if "web-reset-keeps-api-tokens" not in defects:
+                    store.revoke_api_tokens(address)  # as the API's own reset does
                 if "reset-link-reusable" not in defects:
                     del store.reset_tokens[token]
                 session["flash"] = "Votre mot de passe a été modifié !"

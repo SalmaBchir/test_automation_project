@@ -35,7 +35,14 @@ API_DEFECTS = {
     "api-bola": "an account can be read and changed by any signed-in user (broken object access)",
     "api-tokens-never-expire": "access tokens and reset links ignore their expiry",
 }
-ALL_DEFECTS = {**DEFECTS, **API_DEFECTS}
+# Defects between the two channels: the website and the API share one set of accounts, so a
+# credential that is changed or removed through one must stop working through the other. Neither
+# the screens alone nor the API alone can see these; the tests that use both can.
+CROSS_CHANNEL_DEFECTS = {
+    "web-reset-keeps-api-tokens": "a password reset on the website leaves earlier API tokens valid",
+    "api-delete-keeps-web-session": "an account deleted through the API keeps its browser session",
+}
+ALL_DEFECTS = {**DEFECTS, **API_DEFECTS, **CROSS_CHANNEL_DEFECTS}
 
 OFFERS = {1: "Essai", 2: "Standard", 3: "Medium", 4: "Premium"}
 CHECKOUT_URL = "https://checkout.stripe.com/c/pay/demo"
@@ -83,3 +90,8 @@ class Store:
     )  # token -> (e-mail, time)
     login_failures: dict[str, tuple[int, float]] = field(default_factory=dict)  # e-mail -> (n, t)
     outbox: list[dict[str, str]] = field(default_factory=list)
+
+    def revoke_api_tokens(self, email: str) -> None:
+        """Sign an account out of the API everywhere: its access tokens stop working."""
+        for token in [t for t, (owner, _) in self.api_tokens.items() if owner == email]:
+            del self.api_tokens[token]
