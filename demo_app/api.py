@@ -173,8 +173,8 @@ def register_api(  # noqa: PLR0913
             data["password_hash"] = account.password_hash
         return data
 
-    def unauthorized() -> NoReturn:
-        _fail(
+    def unauthorized() -> ApiError:
+        return ApiError(
             401,
             "Authentication required",
             "Send a valid access token: Authorization: Bearer <token>.",
@@ -196,7 +196,7 @@ def register_api(  # noqa: PLR0913
                 return account, token
         elif "api-cookie-authentication" in defects and (account := session_account()):
             return account, ""
-        unauthorized()
+        raise unauthorized()
 
     def owned(account_id: str) -> Account:
         """The account of the caller, designated by its id or by ``me``; nobody else's."""
@@ -206,9 +206,9 @@ def register_api(  # noqa: PLR0913
         if "api-bola" in defects:
             target = next((a for a in store.accounts.values() if a.id == account_id), None)
             if target is None:
-                _fail(404, "Not found", "No such account.")
+                raise ApiError(404, "Not found", "No such account.")
             return target
-        _fail(403, "Forbidden", "You can only access your own account.")
+        raise ApiError(403, "Forbidden", "You can only access your own account.")
 
     def revoke_tokens_of(email: str) -> None:
         for token in [t for t, (owner, _) in store.api_tokens.items() if owner == email]:
