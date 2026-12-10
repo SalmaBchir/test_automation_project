@@ -1,7 +1,8 @@
 name: Playwright
 
 # Quality gate for the Playwright + TypeScript suite (playwright/). On a pull request it runs
-# the static checks, the component tests, a fast smoke run and the whole suite in the three browsers.
+# the static checks, the component tests, the API tests (no browser, they fail first), a fast smoke
+# run and the whole suite in the three browsers.
 # The suite is small (about a minute per browser); when it grows, move Firefox and WebKit to the
 # nightly run (playwright-nightly.yml) and keep Chromium here.
 on:
@@ -74,6 +75,41 @@ jobs:
       - uses: ./.github/actions/setup-playwright
       - run: npm run test:component:coverage
 
+  api:
+    name: API tests (Playwright, no browser)
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # No browser is installed: the API project sends requests and nothing else.
+      - uses: ./.github/actions/setup-playwright
+      - name: Run the API tests
+        env:
+          GREP: ${{ inputs.grep }}
+        run: |
+          options=(--project=api --pass-with-no-tests)
+          if [ -n "$GREP" ]; then options+=(--grep "$GREP"); fi
+          npx playwright test "${options[@]}"
+      - name: Keep the blob report (merged below)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: blob-report-api
+          path: playwright/blob-report
+          retention-days: 1
+          if-no-files-found: ignore
+      - name: Keep the evidence of failures (request traces)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failure-evidence-api
+          path: playwright/test-results
+          retention-days: 14
+          if-no-files-found: ignore
+
   smoke:
     name: Smoke tests (Chromium)
     needs: quality
@@ -90,7 +126,8 @@ jobs:
 
   e2e:
     name: End-to-end (${{ matrix.browser }})
-    needs: [quality, smoke]
+    # The API tests come first: a broken API is reported in seconds, before any browser starts.
+    needs: [quality, api, smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -131,7 +168,7 @@ jobs:
 
   report:
     name: Merged report and QA indicators
-    needs: e2e
+    needs: [api, e2e]
     if: ${{ !cancelled() && needs.e2e.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -165,7 +202,7 @@ jobs:
 
   gate:
     name: Playwright gate
-    needs: [quality, component, smoke, e2e, report]
+    needs: [quality, component, api, smoke, e2e, report]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
