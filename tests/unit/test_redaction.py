@@ -2,17 +2,10 @@ import json
 
 from framework.redaction import (
     MASK,
-    mask_text,
     redact_headers,
     redact_network_entry,
     redact_post_data,
 )
-
-
-def test_mask_text_only_masks_sensitive_non_empty_values() -> None:
-    assert mask_text("secret", sensitive=True) == MASK
-    assert mask_text("", sensitive=True) == ""
-    assert mask_text("visible", sensitive=False) == "visible"
 
 
 def test_sensitive_headers_are_masked_case_insensitively() -> None:

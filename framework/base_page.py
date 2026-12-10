@@ -20,7 +20,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 from framework.config import Settings, get_settings
 from framework.locators import Locator
-from framework.redaction import mask_text
+from framework.redaction import MASK
 
 T = TypeVar("T")
 
@@ -136,20 +136,31 @@ class BasePage:
             raise
         self.logger.info("Clicked %s", locator)
 
-    def type_text(self, locator: Locator, text: str, *, sensitive: bool = False) -> None:
-        """Replace the content of an input. ``sensitive`` keeps the value out of the logs."""
+    def type_text(self, locator: Locator, text: str) -> None:
+        """Replace the content of an input; the value is logged (secrets: ``type_secret``)."""
+        self._fill(locator, text)
+        self.logger.info("Typed %r into %s", text, locator)
 
+    def type_secret(self, locator: Locator, secret: str) -> None:
+        """Replace the content of an input with a secret (a password): its value is never logged.
+
+        The safe behaviour is a method of its own, not a flag, so that a secret can reach the log
+        only through a call that explicitly asks for it, and so that a code scanner can see that.
+        """
+        self._fill(locator, secret)
+        self.logger.info("Typed %s into %s", MASK, locator)
+
+    def _fill(self, locator: Locator, value: str) -> None:
         def fill() -> None:
             field = self.wait.until(ec.element_to_be_clickable(locator))
             field.clear()
-            field.send_keys(text)
+            field.send_keys(value)
 
         try:
             self.retrying(fill)
         except TimeoutException:
             self.logger.error("Input %s not usable on %s", locator, self.current_url)
             raise
-        self.logger.info("Typed %r into %s", mask_text(text, sensitive=sensitive), locator)
 
     def text_of(self, locator: Locator) -> str:
         """Visible text of an element, falling back to its ``value`` (inputs, buttons)."""

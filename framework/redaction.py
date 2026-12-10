@@ -18,11 +18,6 @@ SENSITIVE_FIELDS = frozenset(
 )
 
 
-def mask_text(value: str, *, sensitive: bool) -> str:
-    """Return ``value`` unchanged, or a mask when it is sensitive."""
-    return MASK if sensitive and value else value
-
-
 def redact_headers(headers: Mapping[str, Any] | None) -> dict[str, Any]:
     """Mask the value of every sensitive HTTP header (case-insensitive)."""
     return {

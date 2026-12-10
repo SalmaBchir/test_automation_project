@@ -13,7 +13,7 @@ class LoginPage(CrmPage):
     def login(self, email: str, password: str) -> None:
         """Sign in with ``email`` and ``password`` (the password is masked in logs)."""
         self.type_text(LoginPageLocators.EMAIL_FIELD, email)
-        self.type_text(LoginPageLocators.PASSWORD_FIELD, password, sensitive=True)
+        self.type_secret(LoginPageLocators.PASSWORD_FIELD, password)
         self.click(LoginPageLocators.LOGIN_BUTTON)
 
     def click_forgot_password_link(self) -> None:
@@ -27,7 +27,7 @@ class LoginPage(CrmPage):
     def type_credentials(self, email: str, password: str) -> None:
         """Fill the form without submitting it (to test keyboard submission)."""
         self.type_text(LoginPageLocators.EMAIL_FIELD, email)
-        self.type_text(LoginPageLocators.PASSWORD_FIELD, password, sensitive=True)
+        self.type_secret(LoginPageLocators.PASSWORD_FIELD, password)
 
     def focus_email_field(self) -> None:
         """Put the keyboard focus in the e-mail field."""
