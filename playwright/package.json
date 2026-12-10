@@ -17,7 +17,8 @@
     "report": "playwright show-report",
     "merge-reports": "playwright merge-reports --config=merge.config.ts blob-reports",
     "qa-summary": "tsx scripts/qa-summary.ts",
-    "defect-detection": "tsx scripts/defect-detection.ts"
+    "defect-detection": "tsx scripts/defect-detection.ts",
+    "accessibility-evidence": "tsx scripts/accessibility-evidence.ts"
   },
   "engines": {
     "node": ">=20"

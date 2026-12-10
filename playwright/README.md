@@ -204,4 +204,4 @@ Branch protection (pull request required, the **Playwright gate** and the Python
 
 - Firefox and WebKit could not be run on the machine where this was written (browser downloads are blocked there): they only run in GitHub Actions.
 - The payment provider (checkout.stripe.com) is stubbed with `page.route`; only the redirect is checked.
-- Automated accessibility (axe-core, WCAG 2.x A/AA, serious and critical) finds part of the problems; the manual campaign is separate.
+- Automated accessibility (axe-core, WCAG 2.x A/AA, serious and critical) finds part of the problems; the manual campaign is separate ([docs/accessibility/](../docs/accessibility/README.md); `npm run accessibility-evidence` re-records its evidence: a script that presses keys, measures and takes screenshots, but gives no verdict).
