@@ -5,12 +5,10 @@ name: Performance (JMeter)
 #  - a push that touches the campaign runs a quick check (smoke profiles, about 3 minutes): the
 #    plan still runs and the application answers without error;
 #  - "Run workflow" runs the whole campaign (baseline, load, stress) or the profiles you choose;
-#  - pushing a tag named perf-run-* runs the whole campaign on that commit (it is how a full run is
-#    started from a branch that is not merged yet; the tag records which commit was measured).
+#  - a push to a branch named perf-run-* runs the whole campaign on that commit (it is how a full
+#    run is started before the work is merged: push the commit to such a branch).
 on:
   push:
-    branches: ["**"]
-    tags: ["perf-run-*"]  # path filters are not applied to tags
     paths:
       - performance/**
       - tools/performance/**
@@ -37,7 +35,7 @@ env:
   JMETER_VERSION: "5.6.3"
   # SHA-512 of apache-jmeter-5.6.3.tgz, checked against the file published by Apache
   JMETER_SHA512: 5978a1a35edb5a7d428e270564ff49d2b1b257a65e17a759d259a9283fc17093e522fe46f474a043864aea6910683486340706d745fcdf3db1505fd71e689083
-  PROFILES: ${{ inputs.profiles || (startsWith(github.ref, 'refs/tags/perf-run') && 'all' || 'smoke') }}
+  PROFILES: ${{ inputs.profiles || (startsWith(github.ref_name, 'perf-run') && 'all' || 'smoke') }}
   REPETITIONS: ${{ inputs.repetitions }}
 
 jobs:
