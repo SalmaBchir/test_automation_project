@@ -72,6 +72,6 @@ Ten deliberate defects can be switched on (`DEMO_APP_DEFECTS=<id>`), next to the
 ## What is not covered
 
 - Functions reserved to an administrator (the demo app has no such role): function-level authorization is not tested.
-- Performance and load (planned as a separate lot with JMeter).
+- Performance and load of the JSON API: the [JMeter campaign](../performance/README.md) loads the website, not `/api/v1`.
 - A real mail server: the reset e-mail is read from the demo outbox.
 - Anything that the demo API does not do. The tests do not invent behaviour: they check the contract of the document above.

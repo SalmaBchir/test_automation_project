@@ -1,0 +1,98 @@
+{
+  "campaign": "PERF-001",
+  "started_at": "2026-12-10 16:07 UTC",
+  "finished_at": "2026-12-10 16:39 UTC",
+  "commit": "fc3d2978839b91c5192572c77499fec54fe4de05",
+  "workflow_run": "https://github.com/SalmaBchir/test_automation_project/actions/runs/48588609698",
+  "profiles": [
+    {
+      "name": "baseline",
+      "virtual_users": 1,
+      "ramp_up_s": 0,
+      "duration_s": 120,
+      "warmup_s": 10,
+      "repetitions": 3
+    },
+    {
+      "name": "load-10",
+      "virtual_users": 10,
+      "ramp_up_s": 10,
+      "duration_s": 90,
+      "warmup_s": 15,
+      "repetitions": 3
+    },
+    {
+      "name": "load-25",
+      "virtual_users": 25,
+      "ramp_up_s": 10,
+      "duration_s": 90,
+      "warmup_s": 15,
+      "repetitions": 3
+    },
+    {
+      "name": "load-50",
+      "virtual_users": 50,
+      "ramp_up_s": 10,
+      "duration_s": 90,
+      "warmup_s": 15,
+      "repetitions": 3
+    },
+    {
+      "name": "stress-100",
+      "virtual_users": 100,
+      "ramp_up_s": 15,
+      "duration_s": 60,
+      "warmup_s": 20,
+      "repetitions": 2
+    },
+    {
+      "name": "stress-125",
+      "virtual_users": 125,
+      "ramp_up_s": 15,
+      "duration_s": 60,
+      "warmup_s": 20,
+      "repetitions": 2
+    },
+    {
+      "name": "stress-150",
+      "virtual_users": 150,
+      "ramp_up_s": 15,
+      "duration_s": 60,
+      "warmup_s": 20,
+      "repetitions": 2
+    },
+    {
+      "name": "stress-200",
+      "virtual_users": 200,
+      "ramp_up_s": 15,
+      "duration_s": 60,
+      "warmup_s": 20,
+      "repetitions": 2
+    },
+    {
+      "name": "stress-300",
+      "virtual_users": 300,
+      "ramp_up_s": 15,
+      "duration_s": 60,
+      "warmup_s": 20,
+      "repetitions": 2
+    }
+  ],
+  "think_time_ms": 500,
+  "server": {
+    "command": "gunicorn demo_app:create_app() --workers 1 --threads 16 --worker-class gthread",
+    "gunicorn": "27.0.1",
+    "flask": "3.1.3"
+  },
+  "machine": {
+    "system": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "runner_image": "ubuntu26 20261129.15.1",
+    "cpu_cores": 4,
+    "memory_gb": 15.6
+  },
+  "tools": {
+    "jmeter": "5.6.3",
+    "java": "openjdk version \"25.0.5.1\" 2026-11-17 LTS",
+    "python": "3.12.16"
+  }
+}
