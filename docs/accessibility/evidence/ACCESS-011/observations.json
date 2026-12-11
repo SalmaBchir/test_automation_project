@@ -1,0 +1,38 @@
+{
+  "messagesBeforeCorrection": [
+    "Le champ Nom est obligatoire.",
+    "Le champ Prénom est obligatoire.",
+    "Le champ E-mail est obligatoire.",
+    "Le champ Mot de passe est obligatoire."
+  ],
+  "messagesAfterCorrectingNameFirstNameAndEmail": [
+    "Le champ Mot de passe est obligatoire."
+  ],
+  "enteredValuesKept": [
+    {
+      "field": "nom",
+      "type": "text",
+      "kept": true
+    },
+    {
+      "field": "prenom",
+      "type": "text",
+      "kept": true
+    },
+    {
+      "field": "email",
+      "type": "text",
+      "kept": true
+    },
+    {
+      "field": "password",
+      "type": "password",
+      "kept": false
+    },
+    {
+      "field": "password_confirmation",
+      "type": "password",
+      "kept": false
+    }
+  ]
+}

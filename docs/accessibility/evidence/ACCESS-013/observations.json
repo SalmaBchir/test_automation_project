@@ -1,0 +1,45 @@
+{
+  "instructionsShownBeforeSubmitting": "Mot de passe oublié E-mail Envoyer",
+  "emptySubmission": [
+    {
+      "text": "Le champ E-mail est obligatoire.",
+      "tag": "div",
+      "role": "alert",
+      "ariaLive": null,
+      "className": "alert alert-danger",
+      "testid": "form-message",
+      "foreground": "rgb(138, 28, 28)",
+      "background": "rgb(253, 232, 232)",
+      "ratio": 7.9,
+      "previousControl": null
+    }
+  ],
+  "unknownAddress": [
+    {
+      "text": "Le champ E-mail sélectionné est invalide.",
+      "tag": "div",
+      "role": "alert",
+      "ariaLive": null,
+      "className": "alert alert-danger",
+      "testid": "form-message",
+      "foreground": "rgb(138, 28, 28)",
+      "background": "rgb(253, 232, 232)",
+      "ratio": 7.9,
+      "previousControl": null
+    }
+  ],
+  "registeredAddress": [
+    {
+      "text": "Nous avons envoyé par e-mail le lien de réinitialisation de votre mot de passe!",
+      "tag": "div",
+      "role": "alert",
+      "ariaLive": null,
+      "className": "alert alert-success",
+      "testid": "form-message",
+      "foreground": "rgb(30, 91, 47)",
+      "background": "rgb(230, 244, 234)",
+      "ratio": 7.13,
+      "previousControl": null
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "buttonsInTheAccessibilityTree": {
+    "login": [
+      "- button \"Connexion\""
+    ],
+    "registration": [
+      "- button \"Suivant\""
+    ],
+    "registration-company": [
+      "- button \"Connexion\""
+    ],
+    "forgot-password": [
+      "- button \"Envoyer\""
+    ],
+    "dashboard": [
+      "- button \"Mon compte\" [expanded]"
+    ],
+    "subscription": [
+      "- button \"Mon compte\" [expanded]",
+      "- button \"Choisir\"",
+      "- button \"Choisir\"",
+      "- button \"Choisir\"",
+      "- button \"Choisir\""
+    ]
+  }
+}

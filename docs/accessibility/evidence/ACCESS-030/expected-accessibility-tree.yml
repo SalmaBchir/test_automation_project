@@ -1,0 +1,9 @@
+- navigation:
+  - button "Mon compte" [expanded]
+  - link "Profil":
+    - /url: http://127.0.0.1:5320/profil
+  - link "Historiques":
+    - /url: http://127.0.0.1:5320/historiques
+  - link "Déconnexion":
+    - /url: http://127.0.0.1:5320/logout
+- heading "Tableau de bord" [level=1]

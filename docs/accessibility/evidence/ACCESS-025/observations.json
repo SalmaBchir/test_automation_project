@@ -1,0 +1,20 @@
+{
+  "login": {
+    "lang": "fr"
+  },
+  "registration": {
+    "lang": "fr"
+  },
+  "registration-company": {
+    "lang": "fr"
+  },
+  "forgot-password": {
+    "lang": "fr"
+  },
+  "dashboard": {
+    "lang": "fr"
+  },
+  "subscription": {
+    "lang": "fr"
+  }
+}

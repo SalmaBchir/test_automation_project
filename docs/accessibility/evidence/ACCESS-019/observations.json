@@ -1,0 +1,28 @@
+{
+  "linksInsideSentences": {
+    "login": [
+      {
+        "text": "créer un compte",
+        "underline": true,
+        "insideText": true
+      }
+    ],
+    "registration": [
+      {
+        "text": "s’identifier",
+        "underline": true,
+        "insideText": true
+      }
+    ],
+    "registration-company": [
+      {
+        "text": "s’identifier",
+        "underline": true,
+        "insideText": true
+      }
+    ],
+    "forgot-password": [],
+    "dashboard": [],
+    "subscription": []
+  }
+}

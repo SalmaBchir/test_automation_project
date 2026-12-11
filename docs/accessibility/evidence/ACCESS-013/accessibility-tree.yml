@@ -1,0 +1,5 @@
+- heading "Mot de passe oublié" [level=1]
+- alert: Nous avons envoyé par e-mail le lien de réinitialisation de votre mot de passe!
+- text: E-mail
+- textbox "E-mail"
+- button "Envoyer"

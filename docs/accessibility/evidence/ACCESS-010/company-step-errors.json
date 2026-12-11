@@ -1,0 +1,38 @@
+[
+  {
+    "text": "Le champ nom est obligatoire.",
+    "tag": "div",
+    "role": "alert",
+    "ariaLive": null,
+    "className": "alert alert-danger",
+    "testid": "form-message",
+    "foreground": "rgb(138, 28, 28)",
+    "background": "rgb(253, 232, 232)",
+    "ratio": 7.9,
+    "previousControl": null
+  },
+  {
+    "text": "Le champ E-mail est obligatoire.",
+    "tag": "div",
+    "role": "alert",
+    "ariaLive": null,
+    "className": "alert alert-danger",
+    "testid": "form-message",
+    "foreground": "rgb(138, 28, 28)",
+    "background": "rgb(253, 232, 232)",
+    "ratio": 7.9,
+    "previousControl": null
+  },
+  {
+    "text": "Le champ siret est obligatoire.",
+    "tag": "div",
+    "role": "alert",
+    "ariaLive": null,
+    "className": "alert alert-danger",
+    "testid": "form-message",
+    "foreground": "rgb(138, 28, 28)",
+    "background": "rgb(253, 232, 232)",
+    "ratio": 7.9,
+    "previousControl": null
+  }
+]

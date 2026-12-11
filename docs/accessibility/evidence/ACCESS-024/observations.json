@@ -1,0 +1,20 @@
+{
+  "login": {
+    "title": "Connexion"
+  },
+  "registration": {
+    "title": "S'inscrire"
+  },
+  "registration-company": {
+    "title": "S'inscrire"
+  },
+  "forgot-password": {
+    "title": "Mot de passe oublié"
+  },
+  "dashboard": {
+    "title": "Tableau de bord"
+  },
+  "subscription": {
+    "title": "Choisir une offre"
+  }
+}

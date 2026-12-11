@@ -1,0 +1,112 @@
+[
+  {
+    "page": "Login",
+    "forward": [
+      "input[email]",
+      "input[password]",
+      "button[submit]",
+      "a[forgot-password-link]",
+      "a[create-account-link]"
+    ],
+    "backwardFromTheEnd": [
+      "a[create-account-link]",
+      "a[forgot-password-link]",
+      "button[submit]",
+      "input[password]",
+      "input[email]"
+    ],
+    "backwardIsTheReverse": true,
+    "stopsThatAreNotControls": 0,
+    "focusOrderMatchesTopToBottom": true
+  },
+  {
+    "page": "Registration, step 1 (account)",
+    "forward": [
+      "input[nom]",
+      "input[prenom]",
+      "input[email]",
+      "input[password]",
+      "input[password_confirmation]",
+      "button[submit]",
+      "a[login-link]"
+    ],
+    "backwardFromTheEnd": [
+      "a[login-link]",
+      "button[submit]",
+      "input[password_confirmation]",
+      "input[password]",
+      "input[email]",
+      "input[prenom]",
+      "input[nom]"
+    ],
+    "backwardIsTheReverse": true,
+    "stopsThatAreNotControls": 0,
+    "focusOrderMatchesTopToBottom": true
+  },
+  {
+    "page": "Registration, step 2 (company)",
+    "forward": [
+      "input[nom]",
+      "input[email]",
+      "input[siret]",
+      "button[submit]",
+      "a[login-link]"
+    ],
+    "backwardFromTheEnd": [
+      "a[login-link]",
+      "button[submit]",
+      "input[siret]",
+      "input[email]",
+      "input[nom]"
+    ],
+    "backwardIsTheReverse": true,
+    "stopsThatAreNotControls": 0,
+    "focusOrderMatchesTopToBottom": true
+  },
+  {
+    "page": "Forgotten password",
+    "forward": [
+      "input[email]",
+      "button[submit]"
+    ],
+    "backwardFromTheEnd": [
+      "button[submit]",
+      "input[email]"
+    ],
+    "backwardIsTheReverse": true,
+    "stopsThatAreNotControls": 0,
+    "focusOrderMatchesTopToBottom": true
+  },
+  {
+    "page": "Dashboard",
+    "forward": [
+      "button[profile-menu]"
+    ],
+    "backwardFromTheEnd": [
+      "button[profile-menu]"
+    ],
+    "backwardIsTheReverse": true,
+    "stopsThatAreNotControls": 0,
+    "focusOrderMatchesTopToBottom": true
+  },
+  {
+    "page": "Subscription",
+    "forward": [
+      "button[profile-menu]",
+      "button[offer-select]",
+      "button[offer-select]",
+      "button[offer-select]",
+      "button[offer-select]"
+    ],
+    "backwardFromTheEnd": [
+      "button[offer-select]",
+      "button[offer-select]",
+      "button[offer-select]",
+      "button[offer-select]",
+      "button[profile-menu]"
+    ],
+    "backwardIsTheReverse": true,
+    "stopsThatAreNotControls": 0,
+    "focusOrderMatchesTopToBottom": true
+  }
+]

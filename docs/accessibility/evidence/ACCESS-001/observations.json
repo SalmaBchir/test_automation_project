@@ -1,0 +1,19 @@
+{
+  "mouseUsed": false,
+  "steps": [
+    {
+      "key": "Tab",
+      "focus": "input[email]"
+    },
+    {
+      "key": "Tab",
+      "focus": "input[password]"
+    },
+    {
+      "key": "Tab",
+      "focus": "button[submit]"
+    }
+  ],
+  "landedOn": "/dashboard",
+  "title": "Tableau de bord"
+}

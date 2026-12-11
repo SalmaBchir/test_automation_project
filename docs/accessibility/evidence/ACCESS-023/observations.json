@@ -1,0 +1,203 @@
+{
+  "login": {
+    "targets": 5,
+    "undersized": [
+      {
+        "element": "a[forgot-password-link]",
+        "size": "156.55x17",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "a[create-account-link]",
+        "size": "115.61x17",
+        "inlineInASentence": true,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      }
+    ],
+    "failing": []
+  },
+  "registration": {
+    "targets": 7,
+    "undersized": [
+      {
+        "element": "a[login-link]",
+        "size": "72.03x17",
+        "inlineInASentence": true,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      }
+    ],
+    "failing": []
+  },
+  "registration-company": {
+    "targets": 5,
+    "undersized": [
+      {
+        "element": "a[login-link]",
+        "size": "72.03x17",
+        "inlineInASentence": true,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      }
+    ],
+    "failing": []
+  },
+  "forgot-password": {
+    "targets": 2,
+    "undersized": [],
+    "failing": []
+  },
+  "dashboard": {
+    "targets": 1,
+    "undersized": [
+      {
+        "element": "button[profile-menu]",
+        "size": "89.34x21",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      }
+    ],
+    "failing": []
+  },
+  "dashboard (menu open)": {
+    "targets": 4,
+    "undersized": [
+      {
+        "element": "button[profile-menu]",
+        "size": "89.34x21",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "a[profile-link]",
+        "size": "36.45x17",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "a[history-link]",
+        "size": "80.03x17",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "a[logout-link]",
+        "size": "93.41x17",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      }
+    ],
+    "failing": []
+  },
+  "subscription": {
+    "targets": 5,
+    "undersized": [
+      {
+        "element": "button[profile-menu]",
+        "size": "89.34x21",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "button[offer-select]",
+        "size": "57.48x21",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "button[offer-select]",
+        "size": "57.48x21",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "button[offer-select]",
+        "size": "57.48x21",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "button[offer-select]",
+        "size": "57.48x21",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      }
+    ],
+    "failing": []
+  },
+  "subscription (menu open)": {
+    "targets": 8,
+    "undersized": [
+      {
+        "element": "button[profile-menu]",
+        "size": "89.34x21",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "a[profile-link]",
+        "size": "36.45x17",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "a[history-link]",
+        "size": "80.03x17",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "a[logout-link]",
+        "size": "93.41x17",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "button[offer-select]",
+        "size": "57.48x21",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "button[offer-select]",
+        "size": "57.48x21",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "button[offer-select]",
+        "size": "57.48x21",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      },
+      {
+        "element": "button[offer-select]",
+        "size": "57.48x21",
+        "inlineInASentence": false,
+        "spacingExceptionMet": true,
+        "nearTo": []
+      }
+    ],
+    "failing": []
+  }
+}

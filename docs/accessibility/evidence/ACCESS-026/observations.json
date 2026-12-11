@@ -1,0 +1,66 @@
+{
+  "login": {
+    "headings": [
+      {
+        "level": 1,
+        "text": "Connexion"
+      }
+    ]
+  },
+  "registration": {
+    "headings": [
+      {
+        "level": 1,
+        "text": "S'inscrire"
+      }
+    ]
+  },
+  "registration-company": {
+    "headings": [
+      {
+        "level": 1,
+        "text": "Votre entreprise"
+      }
+    ]
+  },
+  "forgot-password": {
+    "headings": [
+      {
+        "level": 1,
+        "text": "Mot de passe oublié"
+      }
+    ]
+  },
+  "dashboard": {
+    "headings": [
+      {
+        "level": 1,
+        "text": "Tableau de bord"
+      }
+    ]
+  },
+  "subscription": {
+    "headings": [
+      {
+        "level": 1,
+        "text": "Choisissez votre offre"
+      },
+      {
+        "level": 4,
+        "text": "Essai"
+      },
+      {
+        "level": 4,
+        "text": "Standard"
+      },
+      {
+        "level": 4,
+        "text": "Medium"
+      },
+      {
+        "level": 4,
+        "text": "Premium"
+      }
+    ]
+  }
+}

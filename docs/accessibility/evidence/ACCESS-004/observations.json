@@ -1,0 +1,263 @@
+[
+  {
+    "page": "Login",
+    "fixedOrStickyElements": 0,
+    "stops": [
+      {
+        "control": "input[email]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "input[password]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "button[submit]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "a[forgot-password-link]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "1px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "a[create-account-link]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "1px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      }
+    ]
+  },
+  {
+    "page": "Registration, step 1 (account)",
+    "fixedOrStickyElements": 0,
+    "stops": [
+      {
+        "control": "input[nom]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "input[prenom]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "input[email]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "input[password]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "input[password_confirmation]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "button[submit]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "a[login-link]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "1px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      }
+    ]
+  },
+  {
+    "page": "Registration, step 2 (company)",
+    "fixedOrStickyElements": 0,
+    "stops": [
+      {
+        "control": "input[nom]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "input[email]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "input[siret]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "button[submit]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "a[login-link]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "1px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      }
+    ]
+  },
+  {
+    "page": "Forgotten password",
+    "fixedOrStickyElements": 0,
+    "stops": [
+      {
+        "control": "input[email]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "button[submit]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      }
+    ]
+  },
+  {
+    "page": "Dashboard",
+    "fixedOrStickyElements": 0,
+    "stops": [
+      {
+        "control": "button[profile-menu]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      }
+    ]
+  },
+  {
+    "page": "Subscription",
+    "fixedOrStickyElements": 0,
+    "stops": [
+      {
+        "control": "button[profile-menu]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "button[offer-select]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "button[offer-select]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "button[offer-select]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      },
+      {
+        "control": "button[offer-select]",
+        "outlineStyle": "auto",
+        "outlineWidth": "1px",
+        "outlineColor": "rgb(16, 16, 16)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "indicatorDrawn": true
+      }
+    ]
+  }
+]

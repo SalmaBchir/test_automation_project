@@ -1,0 +1,15 @@
+- heading "Votre entreprise" [level=1]
+- alert: Le champ nom est obligatoire.
+- alert: Le champ E-mail est obligatoire.
+- alert: Le champ siret est obligatoire.
+- text: Nom
+- textbox "Nom"
+- text: E-mail
+- textbox "E-mail"
+- text: SIRET
+- textbox "SIRET"
+- button "Connexion"
+- paragraph:
+  - text: Déjà inscrit ?
+  - link "s’identifier":
+    - /url: http://127.0.0.1:5320/login

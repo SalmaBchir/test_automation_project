@@ -1,0 +1,80 @@
+[
+  {
+    "page": "Login",
+    "focusableControls": 5,
+    "forwardWalk": {
+      "stops": 5,
+      "ended": "focus left the page"
+    },
+    "backwardWalk": {
+      "stops": 5,
+      "ended": "focus came back to a stop already visited"
+    },
+    "trapped": false
+  },
+  {
+    "page": "Registration, step 1 (account)",
+    "focusableControls": 7,
+    "forwardWalk": {
+      "stops": 7,
+      "ended": "focus left the page"
+    },
+    "backwardWalk": {
+      "stops": 7,
+      "ended": "focus came back to a stop already visited"
+    },
+    "trapped": false
+  },
+  {
+    "page": "Registration, step 2 (company)",
+    "focusableControls": 5,
+    "forwardWalk": {
+      "stops": 5,
+      "ended": "focus left the page"
+    },
+    "backwardWalk": {
+      "stops": 5,
+      "ended": "focus came back to a stop already visited"
+    },
+    "trapped": false
+  },
+  {
+    "page": "Forgotten password",
+    "focusableControls": 2,
+    "forwardWalk": {
+      "stops": 2,
+      "ended": "focus left the page"
+    },
+    "backwardWalk": {
+      "stops": 2,
+      "ended": "focus came back to a stop already visited"
+    },
+    "trapped": false
+  },
+  {
+    "page": "Dashboard",
+    "focusableControls": 1,
+    "forwardWalk": {
+      "stops": 1,
+      "ended": "focus left the page"
+    },
+    "backwardWalk": {
+      "stops": 1,
+      "ended": "focus came back to a stop already visited"
+    },
+    "trapped": false
+  },
+  {
+    "page": "Subscription",
+    "focusableControls": 5,
+    "forwardWalk": {
+      "stops": 5,
+      "ended": "focus left the page"
+    },
+    "backwardWalk": {
+      "stops": 5,
+      "ended": "focus came back to a stop already visited"
+    },
+    "trapped": false
+  }
+]

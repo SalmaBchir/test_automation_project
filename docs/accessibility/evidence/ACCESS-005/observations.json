@@ -1,0 +1,127 @@
+{
+  "log": [
+    {
+      "action": "page loaded",
+      "state": {
+        "expanded": "false",
+        "open": false,
+        "focus": "document"
+      }
+    },
+    {
+      "action": "Tab",
+      "state": {
+        "expanded": "false",
+        "open": false,
+        "focus": "button[profile-menu]"
+      }
+    },
+    {
+      "action": "Enter on the menu button",
+      "state": {
+        "expanded": "true",
+        "open": true,
+        "focus": "button[profile-menu]"
+      }
+    },
+    {
+      "action": "Tab (into the menu: first link)",
+      "state": {
+        "expanded": "true",
+        "open": true,
+        "focus": "a[profile-link]"
+      }
+    },
+    {
+      "action": "Tab (second link)",
+      "state": {
+        "expanded": "true",
+        "open": true,
+        "focus": "a[history-link]"
+      }
+    },
+    {
+      "action": "Tab (third link)",
+      "state": {
+        "expanded": "true",
+        "open": true,
+        "focus": "a[logout-link]"
+      }
+    },
+    {
+      "action": "Tab (past the last link)",
+      "state": {
+        "expanded": "true",
+        "open": true,
+        "focus": "document"
+      }
+    },
+    {
+      "action": "Shift+Tab (back on the third link)",
+      "state": {
+        "expanded": "true",
+        "open": true,
+        "focus": "a[logout-link]"
+      }
+    },
+    {
+      "action": "Shift+Tab (second link)",
+      "state": {
+        "expanded": "true",
+        "open": true,
+        "focus": "a[history-link]"
+      }
+    },
+    {
+      "action": "Shift+Tab (first link)",
+      "state": {
+        "expanded": "true",
+        "open": true,
+        "focus": "a[profile-link]"
+      }
+    },
+    {
+      "action": "Shift+Tab (the menu button)",
+      "state": {
+        "expanded": "true",
+        "open": true,
+        "focus": "button[profile-menu]"
+      }
+    },
+    {
+      "action": "Escape while the menu is open",
+      "state": {
+        "expanded": "true",
+        "open": true,
+        "focus": "button[profile-menu]"
+      }
+    },
+    {
+      "action": "Space on the menu button (close)",
+      "state": {
+        "expanded": "false",
+        "open": false,
+        "focus": "button[profile-menu]"
+      }
+    },
+    {
+      "action": "Space again (open)",
+      "state": {
+        "expanded": "true",
+        "open": true,
+        "focus": "button[profile-menu]"
+      }
+    },
+    {
+      "action": "Enter (close)",
+      "state": {
+        "expanded": "false",
+        "open": false,
+        "focus": "button[profile-menu]"
+      }
+    }
+  ],
+  "note": "Focus stays on the menu button while the menu opens; Tab then enters the menu links in order.",
+  "ariaControls": "menu",
+  "linksReachableWhileClosed": 0
+}

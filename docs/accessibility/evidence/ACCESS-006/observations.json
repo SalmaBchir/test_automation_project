@@ -1,0 +1,44 @@
+{
+  "login": {
+    "firstTabStop": "input[email]",
+    "skipLinks": [],
+    "mainLandmarks": 0,
+    "navigationLandmarks": 0,
+    "navigationLandmarksWithAName": 0
+  },
+  "registration": {
+    "firstTabStop": "input[nom]",
+    "skipLinks": [],
+    "mainLandmarks": 0,
+    "navigationLandmarks": 0,
+    "navigationLandmarksWithAName": 0
+  },
+  "registration-company": {
+    "firstTabStop": "input[nom]",
+    "skipLinks": [],
+    "mainLandmarks": 0,
+    "navigationLandmarks": 0,
+    "navigationLandmarksWithAName": 0
+  },
+  "forgot-password": {
+    "firstTabStop": "input[email]",
+    "skipLinks": [],
+    "mainLandmarks": 0,
+    "navigationLandmarks": 0,
+    "navigationLandmarksWithAName": 0
+  },
+  "dashboard": {
+    "firstTabStop": "button[profile-menu]",
+    "skipLinks": [],
+    "mainLandmarks": 0,
+    "navigationLandmarks": 1,
+    "navigationLandmarksWithAName": 0
+  },
+  "subscription": {
+    "firstTabStop": "button[profile-menu]",
+    "skipLinks": [],
+    "mainLandmarks": 0,
+    "navigationLandmarks": 1,
+    "navigationLandmarksWithAName": 0
+  }
+}
