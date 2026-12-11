@@ -31,7 +31,7 @@ tests ──▶ crm ──▶ framework          demo_app and tools depend on no
 | Implementation and maintainability | Typed code (`mypy --strict`), `ruff`, docstrings enforced, stable selectors policy (`framework/locators/strategies.py`), API set-up, no sleeps |
 | CI/CD integration | `.github/workflows/`: lint, types, unit, security, E2E, defect detection, flakiness check, CodeQL, dependency review |
 | Reporting | **Allure report** (steps, categories, environment), screenshot, network log, **console log (WebDriver BiDi)**, redacted DOM snapshot attached to each failure, GitHub job summary, JUnit XML |
-| Verification of the automation solution itself | 360 unit tests of the framework (coverage ≥ 80 %), architecture test, selector policy test, **defect injection** (`python -m tools.defect_detection`) |
+| Verification of the automation solution itself | unit tests of the framework (coverage ≥ 80 %), architecture test, selector policy test, **defect injection** (`python -m tools.defect_detection`) |
 | Continuous improvement | Scheduled flakiness check, Dependabot, `pip-audit`, re-run only on infrastructure errors so that flaky tests stay visible |
 
 ## 3. Metrics worth tracking
