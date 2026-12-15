@@ -26,7 +26,7 @@ tests ──▶ crm ──▶ framework          demo_app and tools depend on no
 
 | CTAL-TAE v2.0 topic | Evidence |
 |---|---|
-| Objectives and limits of automation | What is *not* automated and why: [test-strategy.md](test-strategy.md) §10, exploratory charters |
+| Objectives and limits of automation | What is *not* automated and why: [test-strategy.md](test-strategy.md) §1 and §11, exploratory charters |
 | Architecture (gTAA, page object, data-driven, BDD) | Section 1; parametrised tests; Gherkin scenarios |
 | Implementation and maintainability | Typed code (`mypy --strict`), `ruff`, docstrings enforced, stable selectors policy (`framework/locators/strategies.py`), API set-up, no sleeps |
 | CI/CD integration | `.github/workflows/`: lint, types, unit, security, E2E, defect detection, flakiness check, CodeQL, dependency review |
