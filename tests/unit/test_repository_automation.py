@@ -70,3 +70,10 @@ def test_dependabot_watches_every_folder_with_a_manifest() -> None:
     for ecosystem, folders in watched.items():
         for folder in folders:
             assert (ROOT / folder.lstrip("/")).is_dir(), f"{ecosystem}: {folder} does not exist"
+
+
+def test_the_browser_job_leaves_the_unit_tests_to_their_own_jobs() -> None:
+    """Its last log line is then the figure of the README, without the unit tests added."""
+    steps = _steps(ROOT / ".github" / "workflows" / "ci.yml")
+    run = next(step["run"] for step in steps if step.get("name") == "Run the browser suite")
+    assert "--ignore=tests/unit" in run

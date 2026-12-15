@@ -124,7 +124,7 @@ def _about(workbook: Workbook, results: Results, title: str, lines: Sequence[str
         ("Generated", f"do not edit: regenerate with `{regenerate_command(results)}`"),
         ("Source", f"{RESULTS_PATH}, run of {moment(run.started)}"),
         ("Commit", run.commit or "unknown"),
-        ("System under test", f"{run.system_under_test} ({run.environment})"),
+        ("System under test", f"{run.system_label} ({run.environment})"),
         *_playwright_rows(results),
         ("", ""),
         *((line, "") for line in lines),

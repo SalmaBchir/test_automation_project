@@ -314,6 +314,19 @@ def test_the_execution_report_lists_every_anomaly(tmp_path: Path) -> None:
     assert "pass rate **33.3 %**" in report
 
 
+def test_the_documents_name_the_demo_app_when_the_run_started_it(tmp_path: Path) -> None:
+    demo = _document(*ALL_PASS)
+    real = _document(*ALL_PASS)
+    real["run"]["command"] = "pytest -n 4"
+
+    assert "| System under test | App demo app (http://127.0.0.1:5000) |" in summary_report(
+        _load(tmp_path, demo)
+    )
+    assert "| System under test | App (http://127.0.0.1:5000) |" in summary_report(
+        _load(tmp_path, real)
+    )
+
+
 def test_the_summary_states_whether_the_exit_criteria_are_met(tmp_path: Path) -> None:
     clean = summary_report(_load(tmp_path, _document(*ALL_PASS)))
     broken = summary_report(

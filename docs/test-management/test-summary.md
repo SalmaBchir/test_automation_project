@@ -8,7 +8,7 @@
 
 | Item | Value |
 |---|---|
-| System under test | RapidoCRM (http://127.0.0.1:5000) |
+| System under test | RapidoCRM demo app (http://127.0.0.1:5000) |
 | Environment | LOCAL |
 | Commit | `376f1bde7d921a1f78a916493912011f5bf9c0e9` |
 | Started | 2026-12-10 13:04 UTC |

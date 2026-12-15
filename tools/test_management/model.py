@@ -134,6 +134,13 @@ class Run:
     pytest: str
     platform: str
 
+    @property
+    def system_label(self) -> str:
+        """The system under test as the documents name it: the demo app when the run started it."""
+        if "--demo-app" in self.command:
+            return f"{self.system_under_test} demo app"
+        return self.system_under_test
+
 
 @dataclass(frozen=True)
 class PlaywrightRun:
