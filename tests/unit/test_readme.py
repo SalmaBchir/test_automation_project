@@ -201,11 +201,26 @@ def test_the_release_notes_repeat_the_results_of_the_page() -> None:
     assert "not from RapidoCRM" in notes
 
 
-def _notes_links() -> list[str]:
-    notes = (DOCS / "release-notes" / "v1.0.0.md").read_text(encoding="utf-8")
-    return sorted(set(re.findall(r"\]\((\.\./[^)\s#]+)", notes)))
+BLOB = "https://github.com/SalmaBchir/test_automation_project/blob/master/"
 
 
-@pytest.mark.parametrize("target", _notes_links())
-def test_the_links_of_the_release_notes_lead_somewhere(target: str) -> None:
-    assert (DOCS / "release-notes" / target).resolve().exists(), target
+def _notes() -> str:
+    return (DOCS / "release-notes" / "v1.0.0.md").read_text(encoding="utf-8")
+
+
+def _notes_links() -> list[tuple[str, str]]:
+    found = re.findall(r"\]\(" + re.escape(BLOB) + r"([^)\s#]+)(?:#([^)\s]+))?\)", _notes())
+    return sorted(set(found))
+
+
+def test_the_release_notes_only_use_absolute_links() -> None:
+    """The notes are pasted into the release page, where a relative link would not resolve."""
+    assert not re.findall(r"\]\((?![a-z]+://|mailto:)", _notes())
+
+
+@pytest.mark.parametrize(("target", "anchor"), _notes_links())
+def test_the_links_of_the_release_notes_lead_somewhere(target: str, anchor: str) -> None:
+    path = ROOT / target
+    assert path.exists(), target
+    if anchor:
+        assert anchor in _anchors(path), f"{target}#{anchor}: no such heading"
