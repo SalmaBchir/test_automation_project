@@ -83,6 +83,26 @@ def test_the_automated_test_figures_are_those_of_the_test_summary() -> None:
     assert f"one of {requirements} requirements" in README
 
 
+def test_the_check_the_figures_table_adds_up_to_the_test_summary() -> None:
+    """The counts of the "Check the figures" table are the frameworks of the execution report."""
+    report = (DOCS / "test-management" / "test-execution-report.md").read_text(encoding="utf-8")
+    frameworks = {
+        cells[0]: int(cells[1])
+        for line in report.split("By framework", 1)[1].splitlines()
+        if line.startswith("| ")
+        and (cells := [c.strip() for c in line.strip("|").split("|")])
+        and cells[1].isdigit()
+    }
+    pytest_cases = frameworks["Selenium + pytest"]
+    playwright_cases = frameworks["Playwright (api)"] + frameworks["Playwright (chromium)"]
+    section = README.split("### Check the figures", 1)[1].split("\n## ", 1)[0]
+    assert f"**{pytest_cases}** Selenium and API cases" in section
+    assert f"`{pytest_cases} tests collected`" in section
+    assert f"**{playwright_cases}** Playwright cases" in section
+    assert f"`Total: {playwright_cases} tests`" in section
+    assert f"The {pytest_cases + playwright_cases} test cases" in section
+
+
 def test_the_defect_figure_is_the_number_of_defects_the_suite_can_detect() -> None:
     count = len(ALL_DEFECTS)
     assert len(defect_detection.DETECTORS) == count

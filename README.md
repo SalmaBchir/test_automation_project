@@ -116,6 +116,16 @@ python -m tools.test_management --playwright   # ... with the Playwright results
 
 The generated files in the repository are a snapshot of one run (commit and date in each file); CI regenerates them on every run and attaches them to the `e2e-reports` artifact.
 
+### Check the figures
+
+The 537 test cases are counted once each: the Selenium and API tests run with pytest, then the Playwright API and Chromium tests. Firefox and WebKit run the same 90 browser tests again and are not added. The unit tests of the tools are not counted either.
+
+| Figure | Count it yourself | See it in the CI log |
+|---|---|---|
+| **390** Selenium and API cases: 388 passed, 1 known defect, 1 not run | `pytest --collect-only -q --ignore=tests/unit` prints `390 tests collected` | job *E2E (Chrome)* of `ci.yml`, last line: `388 passed, 1 skipped, 1 xfailed` |
+| **147** Playwright cases, all passed | `cd playwright && npx playwright test --list --project=api --project=chromium` prints `Total: 147 tests` | `playwright.yml`: *API tests (Playwright, no browser)* `57 passed`, *End-to-end (chromium)* `90 passed` |
+| **19 of 19** defects caught | `python -m tools.defect_detection` prints 19 rows, all `yes` | job *Defect detection* of `ci.yml`, same table; the job fails if one is missed |
+
 ## Quality assurance campaigns
 
 Documented campaigns with their own plan, evidence and report, separate from the automated suites.

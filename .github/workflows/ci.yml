@@ -142,7 +142,9 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Run the browser suite
         run: |
-          options=(-n 4 --reruns 1 --only-rerun "$RERUN_ONLY")
+          # The unit tests have their own jobs: leaving them out makes the last line of this log
+          # the figure of the README (passed, skipped, xfailed of the browser and API tests).
+          options=(-n 4 --reruns 1 --only-rerun "$RERUN_ONLY" --ignore=tests/unit)
           if [ -n "$INPUT_BASE_URL" ]; then
             export BASE_URL="$INPUT_BASE_URL"
             pytest "${options[@]}"

@@ -142,7 +142,7 @@ A green suite proves little if it would stay green on a broken application. `pyt
 | `web-reset-keeps-api-tokens` | a password reset on the website leaves earlier API tokens valid | `test_login_flow.py::test_a_password_reset_on_the_website_signs_the_api_out` |
 | `api-delete-keeps-web-session` | an account deleted through the API keeps its browser session | `test_login_flow.py::test_a_new_account_does_not_inherit_the_browser_session_of_a_deleted_one` |
 
-Result of the last local run: 19 of 19 defects detected by the Python suites. The Playwright suite maps 17 of them (the nine of the screens and the eight of the API) and catches all 17; the two defects between the channels need both channels driven by a real browser and stay with the Python integration tests (see [playwright/README.md](../playwright/README.md#does-the-suite-catch-defects)).
+Result of `python -m tools.defect_detection`, which the *Defect detection* job of the CI runs on every push: 19 of 19 defects detected by the Python suites. The Playwright suite maps 17 of them (the nine of the screens and the eight of the API) and catches all 17; the two defects between the channels need both channels driven by a real browser and stay with the Python integration tests (see [playwright/README.md](../playwright/README.md#does-the-suite-catch-defects)).
 
 ## 10. Alignment with Selenium's recommendations
 

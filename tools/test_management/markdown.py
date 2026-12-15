@@ -85,7 +85,7 @@ def banner(results: Results) -> str:
 def _run_table(results: Results) -> str:
     run = results.run
     rows = [
-        ("System under test", f"{run.system_under_test} ({run.base_url})"),
+        ("System under test", f"{run.system_label} ({run.base_url})"),
         ("Environment", run.environment),
         ("Commit", f"`{run.commit}`" if run.commit else "unknown"),
         ("Started", moment(run.started)),
