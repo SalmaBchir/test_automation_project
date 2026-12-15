@@ -9,10 +9,14 @@ openpyxl==3.1.5
 # The OpenAPI document of the demo API must itself be valid
 openapi-spec-validator==0.9.0
 
+# Reads the workflows and the Dependabot configuration in tests/unit/test_repository_automation.py
+PyYAML==6.0.4
+
 # Test tooling
 types-requests==2.33.0.20261030
 types-openpyxl==3.1.5.20261204
 types-jsonschema==4.26.0.20261006
+types-PyYAML==6.0.12.20261206
 hypothesis==6.170.35
 pytest-randomly==5.1.0
 pytest-timeout==2.4.0
