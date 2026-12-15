@@ -49,7 +49,7 @@ The same JSON API is tested from three places. They are kept apart on purpose: a
 | Layer | Folder | Question it answers |
 |---|---|---|
 | Python, requests | `tests/api/` (82 test functions, 176 cases) | Does every response keep the contract, including at the boundaries, under fuzzing, at expiry and under lockout? |
-| Python, requests + Selenium | `tests/integration/api_selenium/` (14 tests) | Do the website and the API serve the same accounts, and does a credential revoked through one channel stop working through the other? |
+| Python, requests + Selenium | `tests/integration/api_selenium/` (14 test functions, 15 cases) | Do the website and the API serve the same accounts, and does a credential revoked through one channel stop working through the other? |
 | TypeScript, Playwright | `playwright/tests/api/` (57 tests, no browser) and `playwright/tests/system/hybrid/` (3 tests) | Does the API give a client what the client relies on (strict Zod schemas), before any browser starts in CI, and does a journey that crosses the two channels hold? |
 
 ### Business-readable scenarios (Cucumber / Gherkin)
@@ -58,7 +58,7 @@ The same JSON API is tested from three places. They are kept apart on purpose: a
 
 ## 3. Prioritisation (risk-based, see [risk-assessment.md](risk-assessment.md))
 
-Markers select the depth of a run: `pytest -m smoke` (5 tests, minutes of feedback), `-m regression` (full functional set), `-m negative` (error paths), `-m ui` (static page content), `-m mailbox` (needs a mailbox backend), `-m bdd`, `-m security`, `-m a11y`, `-m usability`, `-m robustness`. Every browser test also carries `e2e`.
+Markers select the depth of a run: `pytest -m smoke` (the critical path, minutes of feedback), `-m regression` (full functional set), `-m negative` (error paths), `-m ui` (static page content), `-m mailbox` (needs a mailbox backend), `-m bdd`, `-m security`, `-m a11y`, `-m usability`, `-m robustness`. Every browser test also carries `e2e`.
 
 Highest risk, hence smoke (the ratings are in [risk-assessment.md](risk-assessment.md)): login with valid credentials, registration, company creation, subscription, password reset.
 
@@ -98,7 +98,7 @@ Data are generated per test (`DataFactory`, Faker `fr_FR`) with unique, throw-aw
 | Flaky tests staying unnoticed | Scheduled job repeating the suite three times in random order, without re-run |
 | Slow diagnosis | On failure: screenshot, browser network log, step log and a **redacted** DOM snapshot (form values and reset tokens removed) |
 | Locked to one local browser | `SELENIUM_REMOTE_URL` runs the same tests on a Selenium Grid or a container |
-| Dependencies ageing | Dependabot (pip and Actions), `pip-audit`, dependency review on pull requests, CodeQL |
+| Dependencies ageing | Dependabot (pip, npm and Actions), `pip-audit`, dependency review on pull requests, CodeQL |
 
 ## 6. Environments
 
@@ -161,7 +161,7 @@ Checked against the *Test practices* section of the Selenium documentation (enco
 | Fluent API | not applied | page methods return nothing; chaining would add little here |
 | Prefer WebDriver BiDi to the DevTools protocol | partly | console and JavaScript errors use BiDi; the network log still uses the driver's performance log because BiDi network events are not reliable enough in the Python bindings yet |
 | Do not test e-mail, HTTP status codes or captchas through the browser | applied | mailbox and status codes go through `AppClient`; no captcha |
-| No dependency between tests, no performance or link-spidering tests with Selenium | applied | out of scope list in §1 |
+| No dependency between tests, no performance or link-spidering tests with Selenium | applied | performance is measured with JMeter, not Selenium (§1); no link spidering |
 
 Standards used for the structure of this work: ISTQB CTFL 4.0 (test design techniques, risk-based testing), ISTQB CTAL-TAE v2.0 (architecture and automation practices, see [automation-architecture.md](automation-architecture.md)).
 
@@ -169,5 +169,5 @@ Standards used for the structure of this work: ISTQB CTFL 4.0 (test design techn
 
 - The demo app is a re-creation: passing here does not prove the real RapidoCRM behaves identically. A few behaviours (message for an unregistered login, redirect of anonymous users to `/login`) are assumptions from the original tests and could not be re-verified.
 - The "forgot password" screen answers differently for unknown and known addresses. On a real product this lets an attacker enumerate accounts; the test is a strict `xfail` that documents the current behaviour, and it would be worth raising as a finding.
-- Chrome only. Automated accessibility checks only find part of the possible problems; they do not replace a manual review. The [manual campaign](accessibility/README.md) found 6 defects on pages where axe-core is green, 4 of them invisible to axe-core even with all its rules; its NVDA test cases are still to be run by a person.
+- The Selenium suite runs on Chrome only; the Playwright suite covers Chromium, Firefox and WebKit. Automated accessibility checks only find part of the possible problems; they do not replace a manual review. The [manual campaign](accessibility/README.md) found 6 defects on pages where axe-core is green, 4 of them invisible to axe-core even with all its rules; its NVDA test cases are still to be run by a person.
 - The security tests are black-box checks of common weaknesses, not a penetration test.

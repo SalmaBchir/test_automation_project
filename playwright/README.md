@@ -1,13 +1,13 @@
 # Playwright + TypeScript tests
 
-A second, independent framework for the same application as the Selenium suite: **Playwright Test 1.65, TypeScript (strict), Page Object Model, fixtures, Zod, Chromium + Firefox + WebKit** for the screens, and an **API project without a browser** for the JSON API. It verifies the same requirements (`docs/test-management/requirements.toml`) with a different tool, so the two suites can be compared and a defect has to slip past both to go unnoticed.
+A second, independent framework for the same application as the Selenium suite: **Playwright Test, TypeScript (strict), Page Object Model, fixtures, Zod, Chromium + Firefox + WebKit** for the screens, and an **API project without a browser** for the JSON API. It verifies the same requirements (`docs/test-management/requirements.toml`) with a different tool, so the two suites can be compared and a defect has to slip past both to go unnoticed.
 
-|                  |                                                                                                                                                                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tests            | 57 API tests (no browser) and 90 browser tests (7 `@smoke` in Chromium, 3 of them mixing the API and the screens); 39 of the 41 catalogue requirements; 59 component tests of the supporting code |
-| Browsers         | Chromium, Firefox, WebKit for the 90 browser tests; the API project runs once                                                                                                                     |
-| Defect detection | 17 of 17 mapped defects of the demo app caught: the 9 of the screens and 8 of the API (see [below](#does-the-suite-catch-defects))                                                                |
-| Reports          | HTML (with traces), JUnit XML, JSON, QA indicators in the job summary                                                                                                                             |
+|                  |                                                                                                                                                                                                |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tests            | 57 API tests (no browser) and 90 browser tests (7 of them `@smoke` in Chromium; 3 mix the API and the screens); 39 of the 41 catalogue requirements; 59 component tests of the supporting code |
+| Browsers         | Chromium, Firefox, WebKit for the 90 browser tests; the API project runs once                                                                                                                  |
+| Defect detection | 17 of 17 mapped defects of the demo app caught: the 9 of the screens and 8 of the API (see [below](#does-the-suite-catch-defects))                                                             |
+| Reports          | HTML (with traces), JUnit XML, JSON, QA indicators in the job summary                                                                                                                          |
 
 ## Run it
 
@@ -178,7 +178,7 @@ A passing suite only proves something if it turns red when the application is br
 | `api-bola`                                             | 3             |
 | `api-tokens-never-expire`                              | 1             |
 
-Result of a local run (API project and Chromium): **17 of 17 caught**, baseline green. `api-password-hash-exposed` fails seven tests at once because every test that reads an account validates it against a strict schema. The same job runs every night on GitHub Actions and writes the table to the job summary. A Python unit test fails if a defect of the screens is not mapped. The two cross-channel defects are caught by the Python integration tests only (see above).
+Result (API project and Chromium): **17 of 17 caught**, baseline green. The table above is the one of the _Defect detection rate_ job of the nightly workflow. `api-password-hash-exposed` fails seven tests at once because every test that reads an account validates it against a strict schema. That job runs every night on GitHub Actions and writes the table to its job summary. A Python unit test fails if a defect of the screens is not mapped. The two cross-channel defects are caught by the Python integration tests only (see above).
 
 ## CI/CD
 
@@ -194,14 +194,13 @@ Workflows in [`.github/workflows/`](../.github/workflows/); the setup steps are 
 Choices worth knowing:
 
 - **Stability first.** Two workers on the shared runners, one retry (reported as flaky), `forbidOnly`, timeouts on every job, concurrency groups that cancel superseded runs.
-- **Pull requests run all three browsers** because the suite takes under a minute of test time per browser (18 to 46 seconds on the runners). When it grows, keep Chromium and smoke on pull requests and leave Firefox and WebKit to the nightly run; sharding (`--shard=1/4`) and `merge-reports` are already how the reports are assembled.
+- **Pull requests run all three browsers** because the suite takes under a minute of test time per browser on the runners. When it grows, keep Chromium and smoke on pull requests and leave Firefox and WebKit to the nightly run; sharding (`--shard=1/4`) and `merge-reports` are already how the reports are assembled.
 - **Least privilege.** `contents: read` only, no secrets, checkout without persisted credentials.
 - **Not done yet** (roadmap): pinning actions to commit SHAs, zizmor and Gitleaks scans, and a real staging deployment to run `workflow_call` against. They are listed here instead of claimed.
 
-Branch protection (pull request required, the **Playwright gate** and the Python checks required, no direct push) is a repository setting (Settings → Rules → Rulesets), not code: it can only be switched on once the checks have run at least once.
+Branch protection is a repository setting (Settings → Rules → Rulesets), not code. The active ruleset `protect-master` requires a pull request (no direct push to `master`) and these checks: the **Playwright gate** and, from `ci.yml`, lint and types, unit tests (Python 3.12 and 3.13), security scan, API tests and E2E (Chrome).
 
 ## Known limits
 
-- Firefox and WebKit could not be run on the machine where this was written (browser downloads are blocked there): they only run in GitHub Actions.
 - The payment provider (checkout.stripe.com) is stubbed with `page.route`; only the redirect is checked.
 - Automated accessibility (axe-core, WCAG 2.x A/AA, serious and critical) finds part of the problems; the manual campaign is separate ([docs/accessibility/](../docs/accessibility/README.md); `npm run accessibility-evidence` re-records its evidence: a script that presses keys, measures and takes screenshots, but gives no verdict).
