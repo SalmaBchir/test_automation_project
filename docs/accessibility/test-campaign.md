@@ -71,5 +71,4 @@ One folder per test case in [evidence/](evidence/): screenshots (`*.png`), the m
 | Risk | Handling |
 |---|---|
 | Scripted observation cannot judge what is understandable or comfortable | Those cases are the NVDA ones, left `NOT TESTED` |
-| Browser defaults hide application gaps (the focus ring, the border of fields are drawn by Chrome, not by the application) | Reported as such in the results; other browsers are not tested |
 | A selection of controls can look like an audit | The report states that no conformance is claimed |

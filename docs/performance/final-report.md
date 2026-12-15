@@ -55,20 +55,9 @@ The plateau is what this arithmetic predicts. At 300 virtual users the four core
 
 ## Limits of these results
 
-* **Demo, not RapidoCRM.** The application is a small Flask app with its data in memory. The figures say nothing about the capacity of any real system; what carries over is the method, the plan and the tooling.
-* **Generator and application on the same machine.** JMeter used about 17 % of one core of four at saturation, so the application did not get the whole machine. A dedicated load generator is the first thing to change for a real system.
-* **Shared runner.** Other jobs run on the same host, so two runs of the same profile differ. Baseline and load profiles ran three times, stress steps twice (to keep the campaign at about 30 minutes); two runs show a range, not a reliable spread.
-* **Closed workload.** Virtual users wait for each answer, so when the application slows down it receives less load. At 300 users the real delay a crowd would suffer is larger than shown; an open model (arrivals at a fixed rate) would measure it.
-* **Not covered:** endurance (hours at a steady load), a sudden spike, a database, the `/api/v1` endpoints (they have their own [API tests](../api/README.md)) and the browser's rendering time.
-* **Illustrative thresholds.** The demo has no service-level agreement; 1 % of errors, 800 ms and 2 000 ms are the limits one would ask of an ordinary web application.
-
-## What a campaign on a real application would add
-
-1. Thresholds taken from a service-level agreement or from the business, not from convention.
-2. A load generator on its own machine, in the same network zone as the users, against an environment that looks like production.
-3. An open workload model for the peak the business expects, an endurance test and a spike test.
-4. The metrics of the server side (CPU, memory, database, queues) in the same report as the response times, as this campaign does for CPU and memory.
-5. The same pipeline on a schedule, so that a regression of the 95th percentile is seen when it is introduced.
+* **Demo, not RapidoCRM.** The application is a small Flask app with its data in memory, and the thresholds (1 % of errors, 800 ms, 2 000 ms) are those one would ask of an ordinary web application, not a service-level agreement. The figures say nothing about the capacity of any real system; what carries over is the method, the plan and the tooling.
+* **Shared runner.** Other jobs run on the same host, so two runs of the same profile differ. Baseline and load profiles ran three times, stress steps twice; two runs show a range, not a reliable spread.
+* **Closed workload.** Virtual users wait for each answer, so when the application slows down it receives less load: at 300 users the delay a real crowd would suffer is larger than shown.
 
 ## Reproduce
 

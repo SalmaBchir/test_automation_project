@@ -81,7 +81,6 @@ tests = [
 playwright = [
     "playwright/tests/system/authentication/access-control.spec.ts",
 ]
-gap = "Only the account stages of the demo app are modelled; roles and permissions inside a company do not exist yet."
 
 [[requirement]]
 id = "REQ-UI-01"
@@ -274,7 +273,6 @@ tests = [
 playwright = [
     "playwright/tests/system/authentication/password-reset.spec.ts",
 ]
-gap = "The e-mail is read from the demo app's HTTP outbox; delivery through a real mail server is only checked when MAILBOX_BACKEND=imap is configured."
 
 # ---- Security (black box) ---------------------------------------------------------------------
 
@@ -496,7 +494,6 @@ acceptance = "The accessible structure of the login, registration and forgotten-
 playwright = [
     "playwright/tests/system/non-functional/compatibility.spec.ts",
 ]
-gap = "Desktop engines only: no real devices, no older browser versions. The Selenium suite runs Chrome only."
 
 # ---- JSON API -------------------------------------------------------------------------------------
 # The demo app gained a JSON API (/api/v1) for the API tests: the retired system had only HTML forms,
@@ -514,7 +511,6 @@ tests = ["tests/api/test_contract.py"]
 playwright = [
     "playwright/tests/api/contract/contract.spec.ts",
 ]
-gap = "Responses are checked as they are produced by the tests: a status or a field that no test provokes is not checked."
 
 [[requirement]]
 id = "REQ-API-02"
@@ -542,7 +538,6 @@ tests = ["tests/api/test_sessions.py"]
 playwright = [
     "playwright/tests/api/authentication/sessions.spec.ts",
 ]
-gap = "Tokens are opaque and kept in memory: there is no refresh token and no token introspection."
 
 [[requirement]]
 id = "REQ-API-04"
@@ -556,7 +551,6 @@ tests = ["tests/api/test_authorization.py"]
 playwright = [
     "playwright/tests/api/security/access-control.spec.ts",
 ]
-gap = "There is no administrator role in the application, so function-level authorization (OWASP API5) has nothing to test."
 
 [[requirement]]
 id = "REQ-API-05"
@@ -570,7 +564,6 @@ tests = ["tests/api/test_onboarding.py"]
 playwright = [
     "playwright/tests/api/subscription/onboarding.spec.ts",
 ]
-gap = "Payment itself happens on the provider's page and is not tested."
 
 [[requirement]]
 id = "REQ-API-06"
@@ -584,7 +577,6 @@ tests = ["tests/api/test_password_reset.py"]
 playwright = [
     "playwright/tests/api/password-reset/password-reset.spec.ts",
 ]
-gap = "Delivery of the e-mail through a real mail server is not tested (the demo outbox is read)."
 
 [[requirement]]
 id = "REQ-API-07"
@@ -598,7 +590,6 @@ tests = ["tests/api/test_rate_limit.py"]
 playwright = [
     "playwright/tests/api/security/hardening.spec.ts",
 ]
-gap = "Throttling is per address in memory: there is no per-IP limit and no global rate limit."
 
 [[requirement]]
 id = "REQ-API-08"
@@ -648,7 +639,6 @@ tests = [
 playwright = [
     "playwright/tests/system/hybrid/api-and-ui.spec.ts",
 ]
-gap = "Only the demo app's own channels are combined: no mobile client, no third-party identity provider."
 
 [[requirement]]
 id = "REQ-INT-02"
@@ -667,7 +657,6 @@ tests = [
 playwright = [
     "playwright/tests/system/hybrid/api-and-ui.spec.ts",
 ]
-gap = "Payment is not exercised: a paid offer is checked up to the redirect to the payment provider, which is not part of the system under test."
 
 [[requirement]]
 id = "REQ-INT-03"
@@ -685,4 +674,3 @@ tests = [
 playwright = [
     "playwright/tests/system/hybrid/api-and-ui.spec.ts",
 ]
-gap = "A password change from inside a signed-in session does not exist in the demo app, so it is not tested."

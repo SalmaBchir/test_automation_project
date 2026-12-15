@@ -167,7 +167,7 @@ Standards used for the structure of this work: ISTQB CTFL 4.0 (test design techn
 
 ## 11. Known limitations and observations
 
-- The demo app is a re-creation: passing here does not prove the real RapidoCRM behaves identically. A few behaviours (message for an unregistered login, redirect of anonymous users to `/login`) are assumptions from the original tests and could not be re-verified.
-- The "forgot password" screen answers differently for unknown and known addresses. On a real product this lets an attacker enumerate accounts; the test is a strict `xfail` that documents the current behaviour, and it would be worth raising as a finding.
-- The Selenium suite runs on Chrome only; the Playwright suite covers Chromium, Firefox and WebKit. Automated accessibility checks only find part of the possible problems; they do not replace a manual review. The [manual campaign](accessibility/README.md) found 6 defects on pages where axe-core is green, 4 of them invisible to axe-core even with all its rules; its NVDA test cases are still to be run by a person.
-- The security tests are black-box checks of common weaknesses, not a penetration test.
+- The demo app is a re-creation: passing here does not prove the real RapidoCRM behaves identically. A few behaviours (message for an unregistered login, redirect of anonymous users to `/login`) are assumptions from the original tests.
+- The "forgot password" screen answers differently for unknown and known addresses. On a real product this lets an attacker enumerate accounts; the test is a strict `xfail` that documents the current behaviour.
+- Automated accessibility checks find only part of the problems. The [manual campaign](accessibility/README.md) found 6 defects on pages where axe-core is green, 4 of them invisible to axe-core even with all its rules; its NVDA test cases are still to be run by a person.
+

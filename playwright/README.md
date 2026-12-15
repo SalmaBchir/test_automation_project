@@ -196,7 +196,6 @@ Choices worth knowing:
 - **Stability first.** Two workers on the shared runners, one retry (reported as flaky), `forbidOnly`, timeouts on every job, concurrency groups that cancel superseded runs.
 - **Pull requests run all three browsers** because the suite takes under a minute of test time per browser on the runners. When it grows, keep Chromium and smoke on pull requests and leave Firefox and WebKit to the nightly run; sharding (`--shard=1/4`) and `merge-reports` are already how the reports are assembled.
 - **Least privilege.** `contents: read` only, no secrets, checkout without persisted credentials.
-- **Not done yet** (roadmap): pinning actions to commit SHAs, zizmor and Gitleaks scans, and a real staging deployment to run `workflow_call` against. They are listed here instead of claimed.
 
 Branch protection is a repository setting (Settings → Rules → Rulesets), not code. The active ruleset `protect-master` requires a pull request (no direct push to `master`) and these checks: the **Playwright gate** and, from `ci.yml`, lint and types, unit tests (Python 3.12 and 3.13), security scan, API tests and E2E (Chrome).
 

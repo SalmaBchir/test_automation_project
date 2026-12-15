@@ -7,7 +7,7 @@
 
 A QA portfolio built on a CRM web application: **automated tests** (Selenium, Playwright, API) tied to a catalogue of requirements, **test-management documents** generated from real runs, and two documented campaigns, **accessibility** (WCAG 2.2 AA) and **performance** (JMeter). The automated suites and the performance campaign run in CI, and every figure below comes from a committed run.
 
-> **Where the results come from.** The original application (RapidoCRM) is retired, so every result in this repository comes from the bundled **demo app** (`demo_app/`), which mirrors its screens and rules. The figures describe the demo app, not RapidoCRM and not a production system; what carries over is the method, the tests and the tooling. Set `BASE_URL` to test another environment. Approach and limits: [docs/test-strategy.md](docs/test-strategy.md).
+> **Where the results come from.** The original application (RapidoCRM) is retired, so every result in this repository comes from the bundled **demo app** (`demo_app/`), which mirrors its screens and rules. The figures describe the demo app, not RapidoCRM and not a production system; what carries over is the method, the tests and the tooling. Set `BASE_URL` to test another environment. Approach: [docs/test-strategy.md](docs/test-strategy.md).
 
 ## Results
 
