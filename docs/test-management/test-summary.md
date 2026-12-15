@@ -103,19 +103,7 @@ The full matrix, with every test case, is in [requirements-traceability.xlsx](re
 
 | Requirement | Priority | Not verified, or verified only in part |
 |---|---|---|
-| REQ-ACC-01 | High | Only the account stages of the demo app are modelled; roles and permissions inside a company do not exist yet. |
 | REQ-SUB-01 | High | The offer choice is only exercised inside the end-to-end journeys, not offer by offer. The payment on the provider's page is out of scope. |
-| REQ-PWD-02 | High | The e-mail is read from the demo app's HTTP outbox; delivery through a real mail server is only checked when MAILBOX_BACKEND=imap is configured. |
 | REQ-SEC-02 | High | The Secure flag can only be checked when the system under test is served over HTTPS; the check is skipped on the plain-HTTP demo app. |
 | REQ-SEC-05 | High | Known issue inherited from RapidoCRM: the forgot-password screen tells known and unknown addresses apart. The test is a strict expected failure (xfail) until the behaviour is changed. |
 | REQ-A11Y-01 | Medium | Automated checks find only part of the possible problems. A complete review also needs manual keyboard, focus, contrast and screen-reader checks. |
-| REQ-CMP-01 | Medium | Desktop engines only: no real devices, no older browser versions. The Selenium suite runs Chrome only. |
-| REQ-API-01 | High | Responses are checked as they are produced by the tests: a status or a field that no test provokes is not checked. |
-| REQ-API-03 | High | Tokens are opaque and kept in memory: there is no refresh token and no token introspection. |
-| REQ-API-04 | High | There is no administrator role in the application, so function-level authorization (OWASP API5) has nothing to test. |
-| REQ-API-05 | High | Payment itself happens on the provider's page and is not tested. |
-| REQ-API-06 | High | Delivery of the e-mail through a real mail server is not tested (the demo outbox is read). |
-| REQ-API-07 | High | Throttling is per address in memory: there is no per-IP limit and no global rate limit. |
-| REQ-INT-01 | High | Only the demo app's own channels are combined: no mobile client, no third-party identity provider. |
-| REQ-INT-02 | Medium | Payment is not exercised: a paid offer is checked up to the redirect to the payment provider, which is not part of the system under test. |
-| REQ-INT-03 | High | A password change from inside a signed-in session does not exist in the demo app, so it is not tested. |

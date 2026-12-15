@@ -31,16 +31,11 @@ The original application is no longer reachable, so the requirements were recons
 
 Priority is the product-risk level (likelihood × impact, 1-9) of [risk-assessment.md](../risk-assessment.md): 6 and above High, 4-5 Medium, below 4 Low.
 
-**Not tested** (each is also a `gap` in the requirements catalogue where it applies):
+**Not tested, or outside the counts of this plan:**
 
 - payment on the provider's page (only the redirect is checked);
-- performance and load: the [JMeter campaign](../performance/README.md) has its own plan and results, outside the counts of this plan;
-- accessibility with a screen reader: the NVDA test cases of the [manual campaign](../accessibility/README.md) are written but not run; that campaign has its own plan and results, outside the counts of this plan;
-- functions reserved to an administrator in the API (the demo app has no such role), so function-level authorization is not tested;
-- browsers other than Chromium, Firefox and WebKit (desktop engines) and real mobile devices: only the Playwright suite crosses browsers, and the phone-sized window is an emulated viewport;
-- penetration testing and infrastructure;
-- delivery of the reset e-mail through a real mail server (checked only when `MAILBOX_BACKEND=imap` is set);
-- the `Secure` cookie flag (needs HTTPS; skipped on the plain-HTTP demo app).
+- the `Secure` cookie flag (needs HTTPS; skipped on the plain-HTTP demo app, which is the one test not run);
+- performance ([JMeter campaign](../performance/README.md)) and the manual accessibility campaign ([accessibility](../accessibility/README.md), NVDA test cases written but not run): each has its own plan and results.
 
 ## 2. Approach
 

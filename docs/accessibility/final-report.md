@@ -73,14 +73,10 @@ axe-core's findings correspond to A11Y-005 and A11Y-006. It did not see A11Y-001
 
 ## Limits of the campaign
 
-- **No conformance claim.** Thirty-one controls on six views are a selection, not the RGAA grid (106 criteria) nor all WCAG 2.2 A and AA criteria. No page is declared conformant or non-conformant.
-- **No assistive technology was used.** The five NVDA test cases are NOT TESTED; they are where the observations on error messages (OBS-001) and on the subscription buttons (A11Y-003) would be confirmed or dropped.
-- **Scripted observation sees what the browser exposes, not what a person perceives.** Visual judgement (is the layout understandable at 400 %?) is limited to what is measurable: scrolling, overlap, clipping.
+- **No conformance claim.** Thirty-one controls on six views are a selection, not the RGAA grid (106 criteria) nor all WCAG 2.2 A and AA criteria. No page is declared conformant or non-conformant, and the RGAA numbers are indicative, not checked against the official audit grid.
+- **No assistive technology was used.** The five NVDA test cases are NOT TESTED; they are where the observations on error messages (OBS-001) and on the subscription buttons (A11Y-003) would be confirmed or dropped. Scripted observation sees what the browser exposes, not what a person perceives.
 - **Zoom is emulated** by the window size; text-only enlargement was not tested.
-- **One browser, one platform.** The focus ring and the field borders are Chrome defaults (OBS-006); other browsers draw their own.
-- **One account state per page** and one set of data; no test with a very long name, a right-to-left language or a different language setting.
-- **The application is the demo app,** not the retired RapidoCRM: the findings describe the demo and say nothing about another product.
-- **RGAA numbers are indicative,** not checked against the official audit grid.
+- **The application is the demo app,** not the retired RapidoCRM: the findings describe the demo.
 
 ## Conclusion
 

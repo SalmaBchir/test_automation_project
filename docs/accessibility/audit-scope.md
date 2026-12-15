@@ -20,10 +20,7 @@ Dynamic states that are part of the scope: error messages after an invalid submi
 | Not examined | Why |
 |---|---|
 | Profile, history and reset-password pages | Same templates and components as the audited pages; a sample, not the whole site |
-| The JSON API (`/api/v1`) | No user interface |
-| Mobile browsers, touch gestures, screen magnifiers, voice control | No device or tool available for this campaign |
-| Firefox and Safari rendering | The scripted observations ran in Chrome only; NVDA + Firefox is left to a person (ACCESS-027 to 031) |
-| Documents, images, audio and video | The demo app has none |
+| Browsers other than Chrome, mobile browsers, touch, screen magnifiers, voice control | The scripted observations ran in Chrome only; NVDA + Firefox is left to a person (ACCESS-027 to 031) |
 
 ## Referential
 
@@ -32,7 +29,7 @@ Dynamic states that are part of the scope: error messages after an invalid submi
 | **WCAG 2.2 level A and AA** | The criteria the test cases are written against (success criterion numbers in [test-cases.md](test-cases.md)) |
 | **RGAA 4.1.2** | French methodological reference. It is built on WCAG 2.1, so WCAG 2.2-only criteria (focus not obscured, target size, accessible authentication, redundant entry) have no RGAA counterpart |
 
-The RGAA criterion numbers in this campaign are indicative: they were not checked against the official audit grid of the DINUM audit kit. A real RGAA audit uses that grid, a representative page sample and the reference test environments (Firefox and Chrome with NVDA). Nothing here is a declaration of conformance.
+The RGAA criterion numbers in this campaign are indicative: they were not checked against the official audit grid of the DINUM audit kit. Nothing here is a declaration of conformance.
 
 ## Environment
 
