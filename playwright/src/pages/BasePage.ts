@@ -23,4 +23,19 @@ export abstract class BasePage {
   async open(): Promise<void> {
     await this.page.goto(this.path);
   }
+
+  /**
+   * Click a submit button and return once the server has answered the form. A click returns as
+   * soon as the navigation starts, so the next step (reading the mailbox, opening a link) could
+   * otherwise run before the server has handled the form, which WebKit makes visible.
+   */
+  protected async submitAndWaitForAnswer(button: Locator): Promise<void> {
+    await Promise.all([
+      this.page.waitForResponse(
+        (response) =>
+          response.request().method() === 'POST' && response.request().isNavigationRequest(),
+      ),
+      button.click(),
+    ]);
+  }
 }

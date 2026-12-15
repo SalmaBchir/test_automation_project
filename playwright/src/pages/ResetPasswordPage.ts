@@ -17,6 +17,6 @@ export class ResetPasswordPage extends BasePage {
   async chooseNewPassword(password: string, confirmation = password): Promise<void> {
     await this.password.fill(password);
     await this.passwordConfirmation.fill(confirmation);
-    await this.submit.click();
+    await this.submitAndWaitForAnswer(this.submit);
   }
 }

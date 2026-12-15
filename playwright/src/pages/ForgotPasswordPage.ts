@@ -8,6 +8,6 @@ export class ForgotPasswordPage extends BasePage {
 
   async requestLink(email: string): Promise<void> {
     await this.email.fill(email);
-    await this.submit.click();
+    await this.submitAndWaitForAnswer(this.submit);
   }
 }
