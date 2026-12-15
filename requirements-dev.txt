@@ -17,12 +17,12 @@ types-requests==2.33.0.20261030
 types-openpyxl==3.1.5.20261204
 types-jsonschema==4.26.0.20261006
 types-PyYAML==6.0.12.20261206
-hypothesis==6.170.35
+hypothesis==6.173.2
 pytest-randomly==5.1.0
 pytest-timeout==2.4.0
 
 # Quality and security tooling
-ruff==0.17.6
+ruff==0.17.7
 mypy==2.4.1
 bandit==1.9.4
 pip-audit==2.10.1
