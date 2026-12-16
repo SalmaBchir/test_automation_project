@@ -116,6 +116,10 @@ python -m tools.test_management --playwright   # ... with the Playwright results
 
 The generated files in the repository are a snapshot of one run (commit and date in each file); CI regenerates them on every run and attaches them to the `e2e-reports` artifact.
 
+![Requirements traceability matrix: each requirement with its priority, its tests and their results](docs/test-management/traceability-matrix.png)
+
+*Extract of [requirements-traceability.xlsx](docs/test-management/requirements-traceability.xlsx): the first 20 of the 41 requirements, with the tests that verify them and their results.*
+
 ### Check the figures
 
 The 537 test cases are counted once each: the Selenium and API tests run with pytest, then the Playwright API and Chromium tests. Firefox and WebKit run the same 90 browser tests again and are not added. The unit tests of the tools are not counted either.
