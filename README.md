@@ -159,7 +159,7 @@ python -m tools.performance run --jmeter /path/to/apache-jmeter-5.6.3/bin/jmeter
 | `demo_app/` | Flask app used as the system under test (screens and `/api/v1`), with switchable defects |
 | `tools/` | Defect-detection script, test-management document generator, OpenAPI exporter |
 | `docs/` | Test strategy, architecture, risk assessment, exploratory charters, [release notes](docs/release-notes/v1.0.0.md) |
-| `.github/` | Workflows (CI, Playwright, nightly, CodeQL, dependency review), Dependabot, PR and bug-report templates |
+| `.github/` | Workflows (CI, Playwright, nightly, CodeQL, dependency review, Dependabot auto-merge), Dependabot, PR and bug-report templates |
 
 Dependencies only go one way (`tests` → `crm` → `framework`), enforced by a test.
 
