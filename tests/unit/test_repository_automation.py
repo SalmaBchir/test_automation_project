@@ -77,3 +77,15 @@ def test_the_browser_job_leaves_the_unit_tests_to_their_own_jobs() -> None:
     steps = _steps(ROOT / ".github" / "workflows" / "ci.yml")
     run = next(step["run"] for step in steps if step.get("name") == "Run the browser suite")
     assert "--ignore=tests/unit" in run
+
+
+def test_dependabot_auto_merge_only_touches_patch_and_minor_updates() -> None:
+    """A major update is reviewed by a person; nothing but Dependabot's own pull requests merge."""
+    path = ROOT / ".github" / "workflows" / "dependabot-auto-merge.yml"
+    job = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"]["auto-merge"]
+    assert job["if"] == "github.actor == 'dependabot[bot]'"
+    merge = next(step for step in job["steps"] if "gh pr merge" in step.get("run", ""))
+    assert "semver-patch" in merge["if"]
+    assert "semver-minor" in merge["if"]
+    assert "semver-major" not in merge["if"]
+    assert "--auto" in merge["run"]

@@ -98,7 +98,7 @@ Data are generated per test (`DataFactory`, Faker `fr_FR`) with unique, throw-aw
 | Flaky tests staying unnoticed | Scheduled job repeating the suite three times in random order, without re-run |
 | Slow diagnosis | On failure: screenshot, browser network log, step log and a **redacted** DOM snapshot (form values and reset tokens removed) |
 | Locked to one local browser | `SELENIUM_REMOTE_URL` runs the same tests on a Selenium Grid or a container |
-| Dependencies ageing | Dependabot (pip, npm and Actions), `pip-audit`, dependency review on pull requests, CodeQL |
+| Dependencies ageing | Dependabot (pip, npm and Actions; patch and minor updates merge on their own once the required checks pass, major ones are reviewed), `pip-audit`, dependency review on pull requests, CodeQL |
 
 ## 6. Environments
 
