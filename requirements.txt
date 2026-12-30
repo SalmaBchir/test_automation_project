@@ -5,7 +5,7 @@ pytest-xdist==3.9.0
 pytest-bdd==9.0.1
 pytest-check==3.2.0
 pytest-rerunfailures==16.7
-python-dotenv==1.2.4
+python-dotenv==1.2.5
 requests==2.34.2
 faker==40.83.0
 allpairspy==2.5.1
